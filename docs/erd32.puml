@@ -1,0 +1,297 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam monochrome false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam entity {
+  BackgroundColor<<master>> #E8E8E8
+  BackgroundColor<<trx>> #FFFFFF
+  BorderColor black
+}
+skinparam ArrowColor black
+skinparam nodesep 40
+skinparam ranksep 55
+
+' ===== MASTER =====
+entity "peran" <<master>> {
+  *id : bigint <<PK>>
+  --
+  kode : varchar(20) <<UQ>>
+  nama : varchar(50)
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "provinsi" <<master>> {
+  *id : bigint <<PK>>
+  --
+  kode_npv : char(2) <<UQ>>
+  nama : varchar(100)
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "satuan" <<master>> {
+  *id : bigint <<PK>>
+  --
+  induk_id : bigint <<FK>> NULL
+  provinsi_id : bigint <<FK>> NULL
+  tingkat : enum(PUSAT,TP1,TP2)
+  nama : varchar(150)
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "kategori" <<master>> {
+  *id : bigint <<PK>>
+  --
+  kode : varchar(10) <<UQ>>
+  awalan_npv : char(2) NULL
+  nama : varchar(50)
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "jenis_veteran" <<master>> {
+  *id : bigint <<PK>>
+  --
+  kode : varchar(20) <<UQ>>
+  nama : varchar(100)
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "golongan" <<master>> {
+  *id : bigint <<PK>>
+  --
+  jenis_veteran_id : bigint <<FK>>
+  kode : varchar(20)
+  nama : varchar(100)
+  ' UQ gabungan (jenis_veteran_id, kode)
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "jenis_dokumen" <<master>> {
+  *id : bigint <<PK>>
+  --
+  nama : varchar(100)
+  peruntukan : enum(CAVET,AHLI_WARIS)
+  wajib : boolean
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "hubungan_keluarga" <<master>> {
+  *id : bigint <<PK>>
+  --
+  nama : varchar(50)
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "status_cavet" <<master>> {
+  *id : bigint <<PK>>
+  --
+  kode : varchar(30) <<UQ>>
+  nama : varchar(60)
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "status_pengajuan" <<master>> {
+  *id : bigint <<PK>>
+  --
+  kode : varchar(30) <<UQ>>
+  nama : varchar(60)
+  created_at : timestamp
+  updated_at : timestamp
+}
+
+' ===== TRANSAKSI =====
+entity "pengguna" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  peran_id : bigint <<FK>>
+  satuan_id : bigint <<FK>>
+  nama : varchar(150)
+  username : varchar(50) <<UQ>>
+  password : varchar(255)
+  aktif : boolean
+  remember_token : varchar(100) NULL
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "cavet" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  satuan_id : bigint <<FK>>
+  kategori_id : bigint <<FK>>
+  provinsi_id : bigint <<FK>>
+  usul_golongan_id : bigint <<FK>> NULL
+  status_cavet_id : bigint <<FK>>
+  nik : char(16)
+  nama : varchar(150)
+  tempat_lahir : varchar(100)
+  tanggal_lahir : date
+  jenis_kelamin : enum(L,P)
+  alamat : text
+  riwayat_perjuangan : text NULL
+  deleted_at : timestamp NULL
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "dokumen_cavet" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  cavet_id : bigint <<FK>>
+  jenis_dokumen_id : bigint <<FK>>
+  nama_file : varchar(255)
+  path : varchar(500)
+  mime_type : varchar(100)
+  ukuran : integer
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "riwayat_status_cavet" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  cavet_id : bigint <<FK>>
+  status_asal_id : bigint <<FK>> NULL
+  status_tujuan_id : bigint <<FK>>
+  pengguna_id : bigint <<FK>>
+  catatan : text NULL
+  batas_perbaikan : date NULL
+  created_at : timestamp
+}
+entity "verifikasi_cavet" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  cavet_id : bigint <<FK>>
+  pengguna_id : bigint <<FK>>
+  tingkat : enum(TP2,TP1)
+  ttd_atasan : boolean
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "penetapan_cavet" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  cavet_id : bigint <<FK>> <<UQ>>
+  pengguna_id : bigint <<FK>>
+  hasil : enum(MS,TMS)
+  tanggal_sidang : date
+  nomor_berita_acara : varchar(100)
+  alasan_tms : text NULL
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "veteran" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  cavet_id : bigint <<FK>> <<UQ>>
+  golongan_id : bigint <<FK>>
+  npv : varchar(20) <<UQ>>
+  hidup : boolean
+  tanggal_meninggal : date NULL
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "urutan_npv" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  awalan : char(2) <<UQ>>
+  nomor_terakhir : integer
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "pengajuan_ahli_waris" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  veteran_id : bigint <<FK>>
+  status_pengajuan_id : bigint <<FK>>
+  catatan : text NULL
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "ahli_waris" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  nik : char(16) <<UQ>>
+  nama : varchar(150)
+  tanggal_lahir : date
+  alamat : text
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "detail_pengajuan_ahli_waris" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  pengajuan_ahli_waris_id : bigint <<FK>>
+  ahli_waris_id : bigint <<FK>>
+  hubungan_keluarga_id : bigint <<FK>>
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "dokumen_pengajuan" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  pengajuan_ahli_waris_id : bigint <<FK>>
+  jenis_dokumen_id : bigint <<FK>>
+  nama_file : varchar(255)
+  path : varchar(500)
+  mime_type : varchar(100)
+  ukuran : integer
+  created_at : timestamp
+  updated_at : timestamp
+}
+entity "riwayat_status_pengajuan" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  pengajuan_ahli_waris_id : bigint <<FK>>
+  status_asal_id : bigint <<FK>> NULL
+  status_tujuan_id : bigint <<FK>>
+  pengguna_id : bigint <<FK>>
+  catatan : text NULL
+  batas_perbaikan : date NULL
+  created_at : timestamp
+}
+entity "verifikasi_pengajuan" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  pengajuan_ahli_waris_id : bigint <<FK>>
+  pengguna_id : bigint <<FK>>
+  tingkat : enum(TP2,TP1)
+  ttd_atasan : boolean
+  created_at : timestamp
+  updated_at : timestamp
+}
+
+' ===== RELASI =====
+peran ||--o{ pengguna
+satuan ||--o{ pengguna
+satuan |o--o{ satuan : induk
+provinsi ||--o{ satuan
+provinsi ||--o{ cavet
+satuan ||--o{ cavet
+kategori ||--o{ cavet
+status_cavet ||--o{ cavet
+cavet ||--o{ dokumen_cavet
+jenis_dokumen ||--o{ dokumen_cavet
+cavet ||--o{ riwayat_status_cavet
+pengguna ||--o{ riwayat_status_cavet
+status_cavet ||--o{ riwayat_status_cavet : tujuan
+cavet ||--o{ verifikasi_cavet
+pengguna ||--o{ verifikasi_cavet
+cavet ||--o| penetapan_cavet
+pengguna ||--o{ penetapan_cavet
+cavet ||--o| veteran
+jenis_veteran ||--o{ golongan
+golongan ||--o{ veteran
+golongan |o--o{ cavet : usul
+veteran ||--o{ pengajuan_ahli_waris
+status_pengajuan ||--o{ pengajuan_ahli_waris
+pengajuan_ahli_waris ||--o{ detail_pengajuan_ahli_waris
+ahli_waris ||--o{ detail_pengajuan_ahli_waris
+hubungan_keluarga ||--o{ detail_pengajuan_ahli_waris
+pengajuan_ahli_waris ||--o{ dokumen_pengajuan
+jenis_dokumen ||--o{ dokumen_pengajuan
+pengajuan_ahli_waris ||--o{ riwayat_status_pengajuan
+pengajuan_ahli_waris ||--o{ verifikasi_pengajuan
+pengguna ||--o{ verifikasi_pengajuan
+pengguna ||--o{ riwayat_status_pengajuan
+status_pengajuan ||--o{ riwayat_status_pengajuan : tujuan
+@enduml

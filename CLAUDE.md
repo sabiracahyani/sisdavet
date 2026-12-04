@@ -2,12 +2,12 @@
 
 Sistem Informasi Terpusat Data Veteran (skripsi S1 Sistem Informasi, UPN "Veteran" Jakarta). Aplikasi web Laravel untuk alur cavet sampai veteran (NPV) dan pengajuan ahli waris, dengan tiga peran: Operator TP-II, Operator TP-I, Admin Pusat.
 
-Tenggat pengumpulan skripsi dan sistem: 12 Desember 2026. Prioritas: selesai dan bisa dipertahankan, bukan canggih.
+Tenggat pendaftaran: 14 Desember 2026. Kode dibekukan 6 Desember 2026. Setelah itu (UAT 7 sampai 11 Desember) hanya perbaikan bug, tanpa fitur baru. Prioritas: selesai dan bisa dipertahankan, bukan canggih.
 
 ## Sumber kebenaran
 
-1. `PRD.md` adalah acuan utama. Baca bagian yang relevan sebelum mengerjakan fitur (FR, BR, matriks status, Appendix B sampai D).
-2. `erd32.puml` dan `erd32.png` adalah skema basis data. Appendix B PRD adalah versi teksnya.
+1. `docs/PRD.md` adalah acuan utama. Baca bagian yang relevan sebelum mengerjakan fitur (FR, BR, matriks status, Appendix B sampai D).
+2. `docs/erd32.puml` dan `docs/erd32.png` adalah skema basis data. Appendix B PRD adalah versi teksnya.
 3. Bila dua dokumen bertentangan, berhenti dan tanyakan. Jangan memilih sendiri.
 4. Butir bertanda `[Perlu Validasi Dosen]` atau `[Perlu Validasi Pusvet]` belum final. Pakai nilai bawaan di PRD, beri komentar `// TODO validasi: Q-xx`, dan jangan mengeraskan aturannya secara permanen.
 
@@ -24,7 +24,7 @@ Tenggat pengumpulan skripsi dan sistem: 12 Desember 2026. Prioritas: selesai dan
 ## Stack
 
 - Laravel (versi stabil terbaru, catat versinya di README setelah instal), PHP 8.2 atau lebih baru, ekstensi `pdo_pgsql`.
-- PostgreSQL di Neon. Aplikasi berjalan lokal. Tidak ada deploy.
+- PostgreSQL di Neon. Pengembangan berjalan lokal. Deploy ke Vercel dijadwalkan Senin 7 Desember 2026, setelah pembekuan kode. Karena itu session memakai driver `cookie`, dan berkas unggahan memakai disk yang bisa dialihkan lewat konfigurasi (penyimpanan objek di produksi). Seeder demo tidak dijalankan di produksi.
 - Tampilan: Blade dan Tailwind CSS. Tanpa SPA, tanpa React, tanpa Livewire kecuali diputuskan bersama.
 - Login memakai `username` dan kata sandi. Tidak ada registrasi publik. Bila memakai Laravel Breeze, hapus registrasi dan lupa kata sandi lewat email.
 - Pengujian: PHPUnit (feature test) untuk alur utama.
@@ -50,6 +50,8 @@ Koneksi Neon: untuk migration pakai connection string langsung (non-pooled) deng
 - Jenis veteran tidak disimpan di `cavet` atau `veteran`. Turunkan lewat `golongan.jenis_veteran_id`.
 - Urutan migration: tabel master dulu, lalu pengguna, cavet, dokumen, riwayat, verifikasi, penetapan, veteran, ahli waris.
 
+- `provinsi.kode_npv` tidak unik. Seeder provinsi membaca `data/npv_wilayah.csv`: buang BOM, simpan kode sebagai teks, lewati tiga baris "SEMUA PROVINSI". Jangan mengarang atau mengoreksi kode. Kategori AD, AL, AU, Polri memakai nilai PRD sementara (lihat Q-17).
+
 ## Konvensi kode
 
 - Struktur standar Laravel. Logika proses ada di kelas Service (contoh `CavetService`, `PenetapanService`), bukan di controller.
@@ -64,11 +66,11 @@ Koneksi Neon: untuk migration pakai connection string langsung (non-pooled) deng
 
 ## Tampilan
 
-Ikuti `DESIGN.md` untuk arah visual dan komponen. Gunakan skill anti-slop sebagai filter. Bila bentrok soal warna, font, atau tata letak, `DESIGN.md` menang. Akhiri setiap sprint yang menyentuh tampilan dengan laporan PASS atau FAIL dari anti-slop. Setiap aksi yang mengubah status memakai konfirmasi dan pesan hasil yang jelas.
+Ikuti `docs/DESIGN.md` untuk arah visual dan komponen. Gunakan skill anti-slop sebagai filter. Bila bentrok soal warna, font, atau tata letak, `docs/DESIGN.md` menang. Akhiri setiap sprint yang menyentuh tampilan dengan laporan PASS atau FAIL dari anti-slop. Setiap aksi yang mengubah status memakai konfirmasi dan pesan hasil yang jelas.
 
 ## Urutan sprint yang disarankan
 
-0. Instal Laravel, koneksi Neon, migration dan seeder tabel master
+0. Instal Laravel, koneksi Neon, migration seluruh 24 tabel, model beserta relasi, seeder data master dan data demo (tanpa logika proses)
 1. Login, peran, satuan berhierarki, pembatasan akses
 2. Data cavet dan dokumen
 3. Verifikasi TP-II dan TP-I, kembalikan, tolak, 14 hari kerja, riwayat

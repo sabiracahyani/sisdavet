@@ -85,9 +85,9 @@ Rumusan masalah penelitian (dari proposal): (1) bagaimana kondisi sistem pengelo
 | SC-02 | Skenario ujung ke ujung cavet berjalan: input oleh TP-II, verifikasi TP-II, verifikasi TP-I, verifikasi akhir Pusat, penetapan MS, NPV terbit | Satu skenario pengujian lengkap dengan data uji |
 | SC-03 | Skenario ujung ke ujung ahli waris berjalan: pengajuan TP-II, verifikasi TP-II, verifikasi TP-I, penetapan Pusat | Satu skenario pengujian lengkap |
 | SC-04 | Pembatasan akses menurut peran dan hierarki satuan terbukti | Uji akses: TP-II tidak dapat melihat satuan lain, TP-I hanya satuan binaannya |
-| SC-05 | Dashboard menampilkan statistik dan sebaran provinsi sesuai cakupan peran | Uji tampilan dengan data uji lintas provinsi |
+| SC-05 | Dashboard menampilkan statistik, peta sebaran provinsi, dan rincian per provinsi sesuai cakupan peran | Uji tampilan dengan data uji lintas provinsi |
 | SC-06 | Seluruh perpindahan status tercatat pada riwayat (pelaku, waktu, catatan) | Pemeriksaan data riwayat setelah skenario SC-02 dan SC-03 |
-| SC-07 | Sistem dan naskah Bab 1 sampai 5 selesai sebelum batas pengumpulan 12 Desember 2026, dengan naskah masuk pengecekan Turnitin lebih awal | Tonggak jadwal |
+| SC-07 | Sistem dan naskah Bab 1 sampai 5 selesai sebelum batas pendaftaran 14 Desember 2026, dengan naskah masuk pengecekan Turnitin lebih awal | Tonggak jadwal |
 | SC-08 | Pengujian penerimaan pengguna (UAT) dilakukan sesuai kesepakatan dosen. Masukan dosen menyarankan UAT di pusat dan daerah (bila bisa di luar Jabodetabek) **[Perlu Validasi Dosen]** | Dokumen UAT |
 
 Target kuantitatif kinerja (waktu respons, jumlah pengguna serentak) belum ditetapkan dan dicatat pada Open Questions.
@@ -240,7 +240,7 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
 
 ### FR-003 Pendaftaran data cavet
 - **Sumber:** UC-02
-- **Deskripsi:** TP-II mendaftarkan cavet melalui form berisi data pribadi, NIK, kategori pemohon (AD, AL, AU, Polri, atau Umum), alamat dan provinsi domisili, riwayat perjuangan, dan usul golongan. Usul golongan dipilih dari daftar golongan menurut jenis veteran (BR-27) dan wajib terisi sebelum Teruskan **[Perlu Validasi Pusvet]**. Daftar isian final mengikuti formulir FV-1 dan FV-2 **[Perlu Validasi Pusvet]**.
+- **Deskripsi:** TP-II mendaftarkan cavet melalui form berisi data pribadi, NIK, kategori pemohon (AD, AL, AU, Polri, atau Umum), alamat dan provinsi domisili, riwayat perjuangan, dan usul golongan. Usul golongan dipilih dari daftar golongan menurut jenis veteran (BR-27) dan wajib terisi sebelum Teruskan **[Perlu Validasi Pusvet]**. Isian mengikuti formulir FV-1 (termasuk NRP/NIP, pekerjaan, status pendaftar, dan predikat, semuanya boleh kosong). FV-2 diunggah sebagai dokumen dan tidak dimodelkan sebagai tabel. Arti isian predikat **[Perlu Validasi Pusvet]**.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Penyimpanan ditolak dengan pesan isian belum lengkap bila isian wajib kosong atau format NIK salah.
@@ -364,11 +364,14 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
 
 ### FR-016 Dashboard statistik dan sebaran provinsi
 - **Sumber:** UC-10
-- **Deskripsi:** Dashboard menampilkan ringkasan statistik cavet dan veteran. Pengelompokan menurut jenis veteran (PKRI, Trikora, Dwikora, Seroja, Perdamaian) dan sebaran provinsi dihitung dari domisili veteran saat ini, bukan lokasi pendaftaran. Veteran yang sudah meninggal tetap dihitung dan dapat difilter hidup atau meninggal. Cakupan mengikuti hierarki: Pusat melihat seluruh Indonesia, TP hanya wilayahnya. Masukan penguji menekankan dashboard dipetakan per provinsi dan tidak sekadar pajangan.
+- **Deskripsi:** Dashboard menampilkan ringkasan statistik cavet dan veteran. Pengelompokan menurut jenis veteran (PKRI, Trikora, Dwikora, Seroja, Perdamaian) dan sebaran provinsi dihitung dari domisili veteran saat ini, bukan lokasi pendaftaran. Veteran yang sudah meninggal tetap dihitung dan dapat difilter hidup atau meninggal. Cakupan mengikuti hierarki: Pusat melihat seluruh Indonesia, TP hanya wilayahnya. Masukan penguji menekankan dashboard dipetakan per provinsi dan tidak sekadar pajangan. Dosen pembimbing meminta peta wilayah: dashboard Pusat menampilkan peta seluruh Indonesia dengan rincian tiap provinsi, sedangkan dashboard TP-II dan TP-I menampilkan peta dan data veteran dalam cakupan satuannya saja. Peta per provinsi, tidak per kabupaten (A-03).
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Statistik dan sebaran provinsi sesuai cakupan peran.
   - Sebaran provinsi memakai domisili veteran.
+  - Dashboard menampilkan peta Indonesia berwarna menurut jumlah veteran per provinsi.
+  - Klik provinsi menampilkan rincian per jenis veteran dan filter hidup atau meninggal.
+  - Pusat melihat seluruh provinsi. TP-II dan TP-I hanya melihat angka pada provinsi dalam cakupan satuannya.
   - Filter hidup atau meninggal tersedia dan veteran meninggal tetap tercatat dalam hitungan.
   - Angka dashboard sama dengan hasil hitung data pada basis data uji.
 
@@ -714,7 +717,7 @@ Asumsi berikut dipakai untuk membangun ERD v3.2 karena jawaban resminya belum ad
 
 # Constraints
 
-1. **Waktu.** Naskah Bab 1 sampai 5 dan sistem yang sudah dibangun dan diuji harus dikumpulkan paling lambat 12 Desember 2026. Pengecekan Turnitin memakan waktu hingga 5x24 jam, sehingga naskah harus masuk Turnitin sekitar 6 sampai 7 Desember 2026.
+1. **Waktu.** Naskah Bab 1 sampai 5 dan sistem yang sudah dibangun dan diuji harus didaftarkan paling lambat 14 Desember 2026. Pengecekan Turnitin memakan waktu hingga 5x24 jam, sehingga naskah harus masuk Turnitin sekitar 6 sampai 7 Desember 2026.
 2. **Cakupan.** Skala skripsi S1 Sistem Informasi dengan satu pengembang. Prioritas pada penyelesaian, bukan kesempurnaan.
 3. **Teknologi.** Laravel (PHP) dan PostgreSQL di Neon. Untuk migrasi dipakai koneksi langsung (non-pooled) dengan `sslmode=require` dan ekstensi `pdo_pgsql`. Aplikasi berjalan lokal.
 4. **Batas proposal.** Berbasis web, tidak membahas integrasi dengan sistem di luar Kementerian Pertahanan, tidak membahas penyaluran tunjangan, dashboard hanya sebagai alat bantu keputusan.
@@ -728,7 +731,7 @@ Asumsi berikut dipakai untuk membangun ERD v3.2 karena jawaban resminya belum ad
 
 | ID | Risiko | Dampak | Mitigasi |
 |---|---|---|---|
-| R-01 | Jadwal sangat ketat. Implementasi belum dimulai sementara batas pengumpulan 12 Desember 2026 | Sistem atau naskah tidak selesai | Bangun berurutan per sprint, potong fitur non-esensial (UC-11, FR-005), tetapkan tenggat internal untuk Turnitin |
+| R-01 | Jadwal sangat ketat. Implementasi belum dimulai sementara batas pendaftaran 14 Desember 2026 | Sistem atau naskah tidak selesai | Bangun berurutan per sprint, potong fitur non-esensial (UC-11, FR-005), tetapkan tenggat internal untuk Turnitin |
 | R-02 | Banyak butir [Perlu Validasi] belum diputuskan | Rancangan berubah di tengah pengerjaan | Kerjakan lebih dulu bagian yang pasti, beri nilai bawaan dan tandai, kumpulkan pertanyaan ke dosen dan Pusvet dalam satu sesi |
 | R-03 | Usul golongan dan jenis veteran. Sudah diputuskan dan dimasukkan ke ERD v3.2 (Q-22, Q-23) | Rincian golongan Pembela lainnya dan Anumerta belum divalidasi | Seeder memuat lima jenis pada dashboard. Validasi ke Pusvet |
 | R-04 | Latensi basis data jarak jauh (Neon) | Halaman lambat | Eager loading, indeks, pagination, cache dashboard bila perlu |
@@ -737,7 +740,7 @@ Asumsi berikut dipakai untuk membangun ERD v3.2 karena jawaban resminya belum ad
 | R-07 | Berkas unggahan terbuka bagi pengguna tak berhak | Kebocoran data sensitif | Penyimpanan privat dan pemeriksaan hak akses pada setiap unduhan |
 | R-08 | Kebocoran data pribadi pada demo atau naskah | Pelanggaran privasi | Pakai data fiktif, samarkan data pada tangkapan layar |
 | R-09 | Satu pengembang mengerjakan sistem dan naskah bersamaan | Kelelahan dan keterlambatan | Sprint kecil, tentukan prioritas harian, hindari memoles hal tidak penting |
-| R-10 | Kritik penguji atas metode, UAT di pusat dan daerah, dan dashboard per provinsi | Revisi besar saat sidang | Dokumentasikan alasan pilihan metode, rencanakan UAT sesuai arahan, bangun dashboard per provinsi sebagai fitur nyata |
+| R-10 | Kritik penguji atas metode, UAT di pusat dan daerah, dan dashboard per provinsi | Revisi besar saat sidang | Dokumentasikan alasan pilihan metode, rencanakan UAT sesuai arahan, bangun dashboard dengan peta per provinsi sebagai fitur nyata dan wajib, tidak masuk daftar potong |
 
 # Open Questions
 
@@ -762,11 +765,11 @@ Asumsi berikut dipakai untuk membangun ERD v3.2 karena jawaban resminya belum ad
 
 | No | Pertanyaan | Terkait |
 |---|---|---|
-| Q-13 | Daftar isian final cavet (FV-1, FV-2), daftar dokumen wajib cavet, dan cara menentukan kategori pemohon (AD, AL, AU, Polri, Umum) | FR-003, FR-006 |
+| Q-13 | Sebagian terjawab dari materi Direktorat Veteran (isian FV-1 dan daftar dokumen cavet). Sisa: arti isian predikat, apakah FV-7 dan syarat tiap jenis veteran sama, dan cara menentukan kategori pemohon (AD, AL, AU, Polri, Umum) | FR-003, FR-006 |
 | Q-14 | FV-7: dibuat di sistem atau diunggah? Pada tahap mana diunggah (saat teruskan atau saat tolak)? | FR-009 |
 | Q-15 | Checklist tanda tangan atasan: cukup centang atau perlu unggah scan? Apakah ada pejabat penandatangan yang perlu dicatat? | FR-009, A-10 |
 | Q-16 | Apakah TP-II boleh mengembalikan berkas kepada pemohon lewat sistem (status DIKEMBALIKAN) dan apakah batas 14 hari kerja berlaku sama? | FR-010, A-11 |
-| Q-17 | Tabel kode wilayah NPV: periksa baris Papua Barat Daya dan Maluku Utara. Nomor urut berjalan per awalan atau global? | FR-014, A-04 |
+| Q-17 | Tabel kode wilayah NPV. Baris Papua Barat Daya (21) dan Maluku Utara (20) sudah diperiksa dan ada di CSV. Temuan: (a) satu kode dipakai bersama beberapa provinsi dalam satu Kodam (contoh 06 untuk Sumatera Selatan, Bengkulu, dan Bangka Belitung), sehingga kode wilayah tidak unik per provinsi. (b) CSV memberi TNI-AD 22, TNI-AL 23, TNI-AU 24 dan tidak memuat Polri, sedangkan keterangan Pusvet yang dipakai di PRD adalah AD 21, AL 22, AU 23, Polri 24. Kode 21 di CSV milik Papua Barat Daya. Mana yang berlaku, dan berapa kode Polri? Nomor urut berjalan per awalan atau global? Sampai ada jawaban, seeder kategori memakai nilai PRD dan diberi komentar TODO | FR-014, A-04 |
 | Q-18 | **Sebagian diputuskan 1 Des 2026:** jenis veteran terpisah dari golongan (lihat Q-23), cavet mengusulkan golongan (Q-22), Admin Pusat menetapkan golongan saat MS. Sisa: apakah Pusvet menghendaki Pembela lainnya dan Anumerta ikut dikelola | FR-013, FR-016 |
 | Q-19 | Ahli waris: daftar dokumen dan isian final, aturan lebih dari satu istri (keterangan Pusvet bertentangan dengan bunyi regulasi yang dibaca), kapan status veteran menjadi meninggal, siapa yang boleh melihat alasan penolakan, dan apakah Pusat boleh mengembalikan berkas | FR-018, FR-020 |
 | Q-20 | Struktur satuan: berapa tingkat, apakah satu TP-II hanya berinduk ke satu TP-I, apakah satu TP-I mencakup lebih dari satu provinsi? | A-12 |
@@ -812,7 +815,7 @@ Konvensi: nama tabel tunggal, snake_case. Semua tabel memiliki `id` (bigint, pri
 | Tabel | Kolom |
 |---|---|
 | peran | kode (UQ), nama |
-| provinsi | kode_npv (UQ, char 2), nama |
+| provinsi | kode_npv (char 2, tidak unik karena satu kode dipakai beberapa provinsi dalam satu Kodam), nama |
 | satuan | induk_id (FK satuan, NULL), provinsi_id (FK provinsi, NULL untuk Pusat), tingkat (PUSAT, TP1, TP2), nama |
 | kategori | kode (UQ), awalan_npv (char 2, NULL untuk Umum), nama |
 | jenis_veteran | kode (UQ), nama |
@@ -827,7 +830,7 @@ Konvensi: nama tabel tunggal, snake_case. Semua tabel memiliki `id` (bigint, pri
 | Tabel | Kolom |
 |---|---|
 | pengguna | peran_id (FK), satuan_id (FK), nama, username (UQ), password, aktif, remember_token (NULL) |
-| cavet | satuan_id (FK), kategori_id (FK), provinsi_id (FK, domisili), usul_golongan_id (FK golongan, NULL), status_cavet_id (FK), nik (char 16, tidak unik), nama, tempat_lahir, tanggal_lahir, jenis_kelamin, alamat, riwayat_perjuangan (NULL), deleted_at (NULL). Wajib terisi saat Teruskan, divalidasi di aplikasi |
+| cavet | satuan_id (FK), kategori_id (FK), provinsi_id (FK, domisili), usul_golongan_id (FK golongan, NULL), status_cavet_id (FK), nik (char 16, tidak unik), nama, tempat_lahir, tanggal_lahir, jenis_kelamin, alamat, nrp_nip (NULL), pekerjaan (NULL), status_pendaftar (NULL, PENSIUNAN atau VETERAN_MURNI), predikat (NULL), riwayat_perjuangan (NULL), deleted_at (NULL). Wajib terisi saat Teruskan, divalidasi di aplikasi |
 | dokumen_cavet | cavet_id (FK), jenis_dokumen_id (FK), nama_file, path, mime_type, ukuran |
 | riwayat_status_cavet | cavet_id (FK), status_asal_id (FK, NULL), status_tujuan_id (FK), pengguna_id (FK), catatan (NULL), batas_perbaikan (NULL) |
 | verifikasi_cavet | cavet_id (FK), pengguna_id (FK), tingkat (TP2 atau TP1), ttd_atasan (boolean) |
@@ -874,10 +877,10 @@ Catatan implementasi:
 |---|---|---|
 | peran | TP-II, TP-I, Admin Pusat | Keputusan proyek |
 | kategori | AD (21), AL (22), AU (23), Polri (24), Umum (tanpa awalan, memakai kode provinsi) | Keterangan Pusvet |
-| provinsi | Seluruh provinsi beserta kode wilayah NPV | Tabel NPV Wilayah Kodam dari Pusvet. **[Perlu Validasi Pusvet]** (periksa baris Papua Barat Daya dan Maluku Utara) |
+| provinsi | 38 provinsi beserta kode wilayah NPV, dibaca dari `data/npv_wilayah.csv` (kolom no, kodam, provinsi, kode_npv). Berkas berawalan BOM, buang BOM saat membaca. Kode disimpan sebagai teks agar angka nol di depan tidak hilang. Tiga baris "SEMUA PROVINSI" (TNI-AD, TNI-AL, TNI-AU) bukan provinsi dan tidak di-seed ke tabel provinsi | Tabel NPV Wilayah Kodam dari Pusvet. **[Perlu Validasi Pusvet]** (lihat Q-17) |
 | jenis_veteran | PKRI, Pembela Trikora, Pembela Dwikora, Pembela Seroja, Perdamaian | UU 15/2012 Pasal 3 sampai 4 dan PP 67/2014. Pembela lainnya (Keputusan Presiden) dan Anumerta tidak di-seed **[Perlu Validasi Pusvet]** |
 | golongan | Golongan A sampai E untuk PKRI, Trikora, Dwikora, dan Seroja (masing-masing lima). Satu golongan tunggal untuk Perdamaian | PP 67/2014 Pasal 3 sampai 8. Cek versi terbaru karena PP 67/2014 telah diubah PP 23/2016 dan PP 31/2018 **[Perlu Validasi Pusvet]** |
-| jenis_dokumen | Daftar dokumen wajib cavet, dokumen FV-7, dokumen pengajuan ahli waris (surat kematian, KK, KEP veteran, dokumen Tundayatu) | **[Perlu Validasi Pusvet]** |
+| jenis_dokumen | Cavet wajib: FV-1 (scan bertanda tangan dan cap jempol), FV-2, FV-3, fotokopi piagam saksi (minimal 2 orang), fotokopi surat perintah, SKCK, fotokopi KTP, fotokopi KK, pas foto 4x6 (3 lembar). Cavet tidak wajib: FV-4 (sponsorsip komandan satuan), fotokopi tanda anggota kesatuan, fotokopi piagam Tahor jenis bintang dari angkatan, fotokopi piagam Satyalencana GOM, FV-7 (diunggah TP-I). Ahli waris: surat kematian, KK, KEP veteran, dokumen Tundayatu | Materi Direktorat Veteran Kemhan (laman resmi kemhan.go.id, URL dan tanggal akses dicatat Sabira) dan Standar Pelayanan PPID Kemhan. Piagam saksi dan FV-3 tidak berlaku untuk Cavet Perdamaian, ditandai tidak wajib di basis data dan dicek TP-II di checklist. FV-7 dan dokumen ahli waris **[Perlu Validasi Pusvet]** |
 | hubungan_keluarga | Suami atau istri, anak kandung, orang tua kandung | Sesuai regulasi yang dibaca. Aturan lebih dari satu istri menunggu validasi |
 | status_cavet | DRAFT, DIAJUKAN_KE_TP1, DIKEMBALIKAN, DITOLAK, DITERUSKAN_KE_PUSAT, MENUNGGU_PENETAPAN, MS, TMS | UC-02 dan seterusnya |
 | status_pengajuan | DRAFT, DIAJUKAN_KE_TP1, DIKEMBALIKAN, DITERUSKAN_KE_PUSAT, DISETUJUI, DITOLAK | **[Perlu Validasi Dosen]** |

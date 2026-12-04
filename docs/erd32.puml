@@ -26,7 +26,7 @@ entity "peran" <<master>> {
 entity "provinsi" <<master>> {
   *id : bigint <<PK>>
   --
-  kode_npv : char(2) <<UQ>>
+  kode_npv : char(2)
   nama : varchar(100)
   created_at : timestamp
   updated_at : timestamp
@@ -129,6 +129,10 @@ entity "cavet" <<trx>> {
   tanggal_lahir : date
   jenis_kelamin : enum(L,P)
   alamat : text
+  nrp_nip : varchar(30) NULL
+  pekerjaan : varchar(100) NULL
+  status_pendaftar : varchar(20) NULL
+  predikat : varchar(100) NULL
   riwayat_perjuangan : text NULL
   deleted_at : timestamp NULL
   created_at : timestamp

@@ -23,7 +23,7 @@ Tenggat pendaftaran: 14 Desember 2026. Kode dibekukan 6 Desember 2026. Setelah i
 
 ## Stack
 
-- Laravel (versi stabil terbaru, catat versinya di README setelah instal), PHP 8.2 atau lebih baru, ekstensi `pdo_pgsql`.
+- Laravel 13 (terpasang 13.45.0), PHP 8.3, ekstensi `pdo_pgsql`.
 - PostgreSQL di Neon. Pengembangan berjalan lokal. Deploy ke Vercel dijadwalkan Senin 7 Desember 2026, setelah pembekuan kode. Karena itu session memakai driver `cookie`, dan berkas unggahan memakai disk yang bisa dialihkan lewat konfigurasi (penyimpanan objek di produksi). Seeder demo tidak dijalankan di produksi.
 - Tampilan: Blade dan Tailwind CSS. Tanpa SPA, tanpa React, tanpa Livewire kecuali diputuskan bersama.
 - Login memakai `username` dan kata sandi. Tidak ada registrasi publik. Bila memakai Laravel Breeze, hapus registrasi dan lupa kata sandi lewat email.

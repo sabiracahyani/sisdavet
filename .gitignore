@@ -1,0 +1,37 @@
+# Rahasia dan konfigurasi lokal. Repo ini publik.
+.env
+.env.*
+!.env.example
+!.env.testing.example
+auth.json
+
+# Dependensi
+/vendor
+/node_modules
+
+# Hasil build dan berkas sementara Laravel
+/public/build
+/public/hot
+/public/storage
+/public/fonts-manifest.dev.json
+/storage/*.key
+/storage/pail
+/bootstrap/cache/*.php
+.phpunit.result.cache
+/.phpunit.cache
+*.log
+database/*.sqlite
+
+# Editor dan sistem operasi
+/.idea
+/.vscode
+/.zed
+/.nova
+/.cursor/
+/.codex
+.phpactor.json
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+.DS_Store
+Thumbs.db

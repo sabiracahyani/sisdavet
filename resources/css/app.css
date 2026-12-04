@@ -1,0 +1,26 @@
+/* Font dipasang lokal lewat npm, tanpa CDN (docs/DESIGN.md bagian 3). */
+@import '@fontsource-variable/public-sans';
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* Token dari docs/DESIGN.md bagian 2, 4, dan 9. Halaman memakai token ini, bukan warna mentah. */
+@theme {
+    --font-sans: 'Public Sans Variable', system-ui, sans-serif;
+
+    --color-brand-900: #660B05;
+    --color-brand-700: #8C1A10;
+    --color-brand-100: #F7E4E1;
+    --color-brand-50: #FCF3F1;
+    --color-ink: #1E1A19;
+    --color-muted: #5C5350;
+    --color-line: #DDD5D2;
+    --color-line-strong: #8C817D;
+    --color-bg: #F7F4F3;
+    --color-surface: #FFFFFF;
+    --color-danger: #B3261E;
+
+    --radius-control: 6px;
+    --radius-card: 8px;
+}

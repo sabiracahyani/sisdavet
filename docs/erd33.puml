@@ -207,6 +207,7 @@ entity "pengajuan_ahli_waris" <<trx>> {
   --
   veteran_id : bigint <<FK>>
   status_pengajuan_id : bigint <<FK>>
+  tanggal_meninggal : date NULL
   catatan : text NULL
   created_at : timestamp
   updated_at : timestamp

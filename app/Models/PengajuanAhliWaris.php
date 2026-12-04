@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class PengajuanAhliWaris extends Model
 {
@@ -24,7 +25,23 @@ class PengajuanAhliWaris extends Model
         return $query->whereHas('veteran.cavet', fn (Builder $cavet) => $cavet->whereIn('satuan_id', $idSatuan));
     }
 
-    protected $fillable = ['veteran_id', 'status_pengajuan_id', 'catatan'];
+    protected $fillable = ['veteran_id', 'status_pengajuan_id', 'tanggal_meninggal', 'catatan'];
+
+    protected function casts(): array
+    {
+        return ['tanggal_meninggal' => 'date'];
+    }
+
+    /**
+     * Satuan yang mendaftarkan cavet asal veteran. Dipakai untuk cakupan akses (BR-08):
+     * pengajuan ditangani satuan yang sama dengan pendaftar veterannya.
+     */
+    public function satuanPendaftarId(): int
+    {
+        $this->loadMissing('veteran.cavet:id,satuan_id');
+
+        return $this->veteran->cavet->satuan_id;
+    }
 
     public function veteran(): BelongsTo
     {
@@ -56,6 +73,11 @@ class PengajuanAhliWaris extends Model
     public function riwayatStatus(): HasMany
     {
         return $this->hasMany(RiwayatStatusPengajuan::class, 'pengajuan_ahli_waris_id');
+    }
+
+    public function riwayatTerakhir(): HasOne
+    {
+        return $this->hasOne(RiwayatStatusPengajuan::class, 'pengajuan_ahli_waris_id')->latestOfMany();
     }
 
     public function verifikasi(): HasMany

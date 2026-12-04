@@ -17,6 +17,17 @@ class StatusPengajuan extends Model
         return ['kode' => KodeStatusPengajuan::class];
     }
 
+    /**
+     * Id baris status menurut kodenya. Id tetap (diisi di migration), jadi aman disimpan per permintaan.
+     */
+    public static function idDari(KodeStatusPengajuan $kode): int
+    {
+        static $peta = null;
+        $peta ??= static::pluck('id', 'kode')->all();
+
+        return $peta[$kode->value];
+    }
+
     public function pengajuan(): HasMany
     {
         return $this->hasMany(PengajuanAhliWaris::class, 'status_pengajuan_id');

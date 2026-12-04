@@ -175,8 +175,9 @@
                                    class="{{ $kelasIsian('berkas') }} p-2 file:mr-3 file:rounded-control file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-900"
                                    aria-describedby="berkas-bantuan @error('berkas') berkas-galat @enderror" @error('berkas') aria-invalid="true" @enderror>
                         </x-field>
-                        {{-- Baris ketiga subgrid x-field adalah baris kotak isian. --}}
-                        <div class="md:row-start-3 md:mt-1">
+                        {{-- Baris ketiga subgrid x-field adalah baris kotak isian. Kolom ditulis eksplisit karena item
+                             dengan baris tetap ditempatkan lebih dulu dan akan mengambil kolom pertama. --}}
+                        <div class="md:col-start-3 md:row-start-3 md:mt-1">
                             <x-button type="submit" data-teks-proses="Mengunggah">Unggah dokumen</x-button>
                         </div>
                     </form>

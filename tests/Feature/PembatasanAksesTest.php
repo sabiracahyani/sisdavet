@@ -129,19 +129,23 @@ class PembatasanAksesTest extends TestCase
 
     public function test_menu_hanya_memuat_halaman_yang_sudah_ada(): void
     {
-        // Menu muncul setelah rutenya dibuat. Ahli waris dan manajemen pengguna belum dibangun.
+        // Menu muncul setelah rutenya dibuat. Manajemen pengguna belum dibangun.
         $this->actingAs($this->pengguna('admin.pusat'))
             ->get(route('dashboard'))
             ->assertSee('Dashboard')
             ->assertSee('Verifikasi akhir')
             ->assertSee('Data veteran')
-            ->assertDontSee('Penetapan ahli waris')
+            ->assertSee('Penetapan ahli waris')
+            ->assertDontSee('Ajukan ahli waris')
             ->assertDontSee('Manajemen pengguna');
 
         // Menu tiap peran berbeda (Appendix C).
         $this->actingAs($this->pengguna('operator.tp2'))
             ->get(route('dashboard'))
             ->assertSee('Verifikasi berkas')
-            ->assertDontSee('Verifikasi akhir');
+            ->assertSee('Ajukan ahli waris')
+            ->assertSee('Verifikasi ahli waris')
+            ->assertDontSee('Verifikasi akhir')
+            ->assertDontSee('Penetapan ahli waris');
     }
 }

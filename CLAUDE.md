@@ -7,7 +7,7 @@ Tenggat pendaftaran: 14 Desember 2026. Kode dibekukan 6 Desember 2026. Setelah i
 ## Sumber kebenaran
 
 1. `docs/PRD.md` adalah acuan utama. Baca bagian yang relevan sebelum mengerjakan fitur (FR, BR, matriks status, Appendix B sampai D).
-2. `docs/erd32.puml` dan `docs/erd32.png` adalah skema basis data. Appendix B PRD adalah versi teksnya.
+2. `docs/erd33.puml` dan `docs/erd33.png` adalah skema basis data. Appendix B PRD adalah versi teksnya.
 3. Bila dua dokumen bertentangan, berhenti dan tanyakan. Jangan memilih sendiri.
 4. Butir bertanda `[Perlu Validasi Dosen]` atau `[Perlu Validasi Pusvet]` belum final. Pakai nilai bawaan di PRD, beri komentar `// TODO validasi: Q-xx`, dan jangan mengeraskan aturannya secara permanen.
 

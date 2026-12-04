@@ -27,7 +27,7 @@
                         {{ $jenis->wajib ? 'Wajib' : 'Tidak wajib' }}
                     @endif
                 </td>
-                <td class="break-all">
+                <td class="wrap-anywhere">
                     @if ($dok)
                         {{ $dok->nama_file }}
                     @else

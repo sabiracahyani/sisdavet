@@ -40,6 +40,11 @@ class VeteranController extends Controller
             // Kolom alasan_tms tidak diperlukan di sini. Penetapan veteran selalu MS.
             'cavet.penetapan' => fn ($q) => $q->select(['id', 'cavet_id', 'pengguna_id', 'hasil', 'tanggal_sidang', 'nomor_berita_acara', 'created_at']),
             'cavet.penetapan.pengguna:id,nama',
+            // Pengajuan ahli waris veteran ini. Ahli waris dari pengajuan DISETUJUI tampil sebagai ahli waris tercatat (FR-020).
+            'pengajuanAhliWaris' => fn ($q) => $q->latest('id'),
+            'pengajuanAhliWaris.status',
+            'pengajuanAhliWaris.detail.ahliWaris',
+            'pengajuanAhliWaris.detail.hubunganKeluarga',
         ]);
 
         return view('veteran.show', ['veteran' => $veteran]);

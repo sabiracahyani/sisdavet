@@ -6,6 +6,7 @@
     @php
         $cavet = $veteran->cavet;
         $penetapan = $cavet->penetapan;
+        $disetujui = $veteran->pengajuanAhliWaris->first(fn ($p) => $p->status->kode === App\Enums\KodeStatusPengajuan::DISETUJUI);
     @endphp
 
     <x-page-header :judul="$cavet->nama" :keterangan="'Veteran '.$veteran->golongan->jenisVeteran->nama">
@@ -17,6 +18,9 @@
             <x-status-badge :label="$veteran->hidup ? 'Hidup' : 'Meninggal'" :nada="$veteran->hidup ? 'berhasil' : 'slate'" />
         </x-slot:lencana>
         <x-slot:aksi>
+            @can('create', [App\Models\PengajuanAhliWaris::class, $veteran])
+                <x-button :href="route('ahli-waris.create', ['veteran' => $veteran->id])">Ajukan ahli waris</x-button>
+            @endcan
             <x-button varian="sekunder" :href="route('cavet.show', $cavet)">Lihat berkas cavet asal</x-button>
         </x-slot:aksi>
     </x-page-header>
@@ -83,5 +87,65 @@
                 </dl>
             </section>
         @endif
+
+        {{-- Ahli waris tercatat berasal dari pengajuan yang DISETUJUI Admin Pusat (FR-020). --}}
+        <section aria-labelledby="judul-ahli-waris" class="space-y-4">
+            <h2 id="judul-ahli-waris" class="text-xl font-semibold">Ahli waris</h2>
+
+            @if ($disetujui)
+                <x-table keterangan="Ahli waris tercatat untuk veteran {{ $cavet->nama }}">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nama</th>
+                            <th scope="col">NIK</th>
+                            <th scope="col">Hubungan</th>
+                            <th scope="col">Tanggal lahir</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($disetujui->detail as $detail)
+                            <tr>
+                                <td class="font-semibold">{{ $detail->ahliWaris->nama }}</td>
+                                <td class="angka-tetap whitespace-nowrap">{{ $detail->ahliWaris->nik }}</td>
+                                <td>{{ $detail->hubunganKeluarga->nama }}</td>
+                                <td class="whitespace-nowrap">{{ $detail->ahliWaris->tanggal_lahir->translatedFormat('j M Y') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </x-table>
+            @else
+                <div class="rounded-card border border-line bg-surface p-6">
+                    <p class="font-semibold">Belum ada ahli waris tercatat.</p>
+                    <p class="mt-1 text-sm text-muted">Ahli waris tercatat setelah pengajuan ahli waris disetujui Admin Pusat.</p>
+                </div>
+            @endif
+
+            @if ($veteran->pengajuanAhliWaris->isNotEmpty())
+                <x-table keterangan="Pengajuan ahli waris untuk veteran {{ $cavet->nama }}">
+                    <thead>
+                        <tr>
+                            <th scope="col">Dibuat</th>
+                            <th scope="col">Jumlah ahli waris</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($veteran->pengajuanAhliWaris as $p)
+                            <tr>
+                                <td class="whitespace-nowrap">{{ $p->created_at->translatedFormat('j M Y') }}</td>
+                                <td>{{ $p->detail->count() }}</td>
+                                <td><x-status-badge :status="$p->status->kode" /></td>
+                                <td class="whitespace-nowrap">
+                                    <x-button varian="tautan" :href="route('ahli-waris.show', $p)">
+                                        Lihat pengajuan<span class="sr-only"> tanggal {{ $p->created_at->translatedFormat('j M Y') }}</span>
+                                    </x-button>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </x-table>
+            @endif
+        </section>
     </div>
 </x-layouts.app>

@@ -386,7 +386,7 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
 
 ### FR-018 Pengajuan pendaftaran ahli waris
 - **Sumber:** UC-13
-- **Deskripsi:** TP-II mengajukan hak ahli waris dari veteran yang berstatus MS dan memiliki NPV. Data veteran diambil dari NPV. Form memuat data ahli waris (nama, NIK, hubungan dengan veteran) dan tanggal meninggal veteran, dengan daftar isian final **[Perlu Validasi Pusvet]**. Dokumen pengajuan diunggah (surat kematian, KK, KEP veteran, dokumen Tundayatu) **[Perlu Validasi Pusvet]**. Pengajuan diteruskan berjenjang dari TP-II ke TP-I lalu ke Pusat.
+- **Deskripsi:** TP-II mengajukan hak ahli waris dari veteran yang berstatus MS dan memiliki NPV. Data veteran diambil dari NPV. Form memuat data ahli waris (nama, NIK, hubungan dengan veteran) dan tanggal meninggal veteran, dengan daftar isian final **[Perlu Validasi Pusvet]**. Tanggal meninggal disimpan pada pengajuan (`pengajuan_ahli_waris.tanggal_meninggal`) dan ikut diverifikasi berjenjang. Data veteran belum berubah selama pengajuan diproses (keputusan D-5, 4 Desember 2026). Dokumen pengajuan diunggah (surat kematian, KK, KEP veteran, dokumen Tundayatu) **[Perlu Validasi Pusvet]**. Pengajuan diteruskan berjenjang dari TP-II ke TP-I lalu ke Pusat.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Veteran dicari berdasarkan NPV atau NIK dalam cakupan satuan aktor.
@@ -412,6 +412,7 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
 - **Kriteria penerimaan:**
   - Daftar menampilkan pengajuan berstatus DITERUSKAN_KE_PUSAT.
   - Hasil DISETUJUI mengubah status menjadi DISETUJUI dan data ahli waris tercatat pada veteran.
+  - Pada hasil DISETUJUI, sistem menyalin tanggal meninggal dari pengajuan ke `veteran.tanggal_meninggal` dan mengubah `veteran.hidup` menjadi meninggal, dalam satu transaksi bersama perubahan status dan riwayat (D-5). Hasil DITOLAK tidak mengubah data veteran. **[Perlu Validasi Pusvet]** (Q-19)
   - Hasil DITOLAK mengubah status menjadi DITOLAK.
   - Perubahan status tercatat pada riwayat.
 
@@ -562,7 +563,7 @@ Seluruh aturan diambil dari dokumen skenario use case dan keterangan Pusvet atau
 | BR-18 | Sebaran provinsi dihitung dari domisili veteran saat ini, bukan lokasi pendaftaran. Veteran meninggal tetap dihitung dengan filter hidup atau meninggal. | UC-10, keterangan Pusvet |
 | BR-19 | Pengelompokan dashboard menurut jenis veteran: PKRI, Trikora, Dwikora, Seroja, Perdamaian. Jenis veteran dihitung dari golongan veteran (BR-27). | UC-10 |
 | BR-27 | Jenis veteran dan golongan adalah dua hal berbeda. Menurut UU 15/2012 dan PP 67/2014, jenis veteran terdiri atas Pejuang Kemerdekaan RI (PKRI), Pembela Kemerdekaan RI (Trikora, Dwikora, Seroja, dan pembela lainnya), Perdamaian RI, dan Anumerta RI. Golongan A sampai E ditentukan menurut masa perjuangan atau masa bakti pada tiap jenis, sehingga satu golongan hanya berlaku pada satu jenis. Perdamaian dan Anumerta berada dalam satu golongan. Rincian masa per golongan tidak disimpan di sistem. | UC-02, UC-08, UC-10, UU 15/2012, PP 67/2014 |
-| BR-20 | Data veteran bersifat baca saja pada sistem ini. Pencabutan status dan perubahan identitas setelah penetapan di luar scope. | UC-09 |
+| BR-20 | Data veteran bersifat baca saja pada sistem ini. Pencabutan status dan perubahan identitas setelah penetapan di luar scope. Satu pengecualian (D-5): status hidup dan tanggal meninggal diubah oleh sistem saat pengajuan ahli waris DISETUJUI, bukan disunting langsung oleh pengguna. | UC-09, UC-15 |
 | BR-21 | Pengajuan ahli waris hanya untuk veteran berstatus MS dengan NPV. Satu veteran tidak boleh memiliki dua pengajuan aktif. | UC-13 |
 | BR-22 | Pengajuan ahli waris diverifikasi berjenjang TP-II, TP-I, lalu Pusat dengan alur yang sama seperti cavet. Dokumen persyaratan yang berbeda. TP-II dan TP-I boleh mengembalikan dan menolak. Pusat tidak mengembalikan berkas. Hasil sidang Pusat dicatat sebagai DISETUJUI atau DITOLAK. | UC-13, UC-14, UC-15 |
 | BR-23 | Penerbitan keputusan Tundayatu dan pembayaran oleh Taspen berada di luar sistem. Tundayatu adalah tunjangan janda, duda, atau yatim piatu, bukan dokumen. | UC-15, keterangan Pusvet |
@@ -659,8 +660,9 @@ Teruskan --> DITERUSKAN_KE_PUSAT
         |
         v
 Admin Pusat catat hasil
-   |-- DISETUJUI: data ahli waris tercatat pada veteran
-   |-- DITOLAK
+   |-- DISETUJUI: data ahli waris tercatat pada veteran,
+   |              tanggal meninggal disalin ke veteran, status veteran menjadi meninggal
+   |-- DITOLAK: data veteran tidak berubah
 ```
 
 Penerbitan keputusan Tundayatu dan pembayaran oleh Taspen berada di luar sistem.
@@ -837,7 +839,7 @@ Konvensi: nama tabel tunggal, snake_case. Semua tabel memiliki `id` (bigint, pri
 | penetapan_cavet | cavet_id (FK, UQ), pengguna_id (FK), hasil (MS atau TMS), tanggal_sidang, nomor_berita_acara, alasan_tms (NULL) |
 | veteran | cavet_id (FK, UQ), golongan_id (FK), npv (UQ), hidup (boolean), tanggal_meninggal (NULL) |
 | urutan_npv | awalan (UQ, char 2), nomor_terakhir |
-| pengajuan_ahli_waris | veteran_id (FK), status_pengajuan_id (FK), catatan (NULL) |
+| pengajuan_ahli_waris | veteran_id (FK), status_pengajuan_id (FK), tanggal_meninggal (NULL di DB, wajib saat Teruskan TP-II, D-5), catatan (NULL) |
 | ahli_waris | nik (UQ, char 16), nama, tanggal_lahir, alamat |
 | detail_pengajuan_ahli_waris | pengajuan_ahli_waris_id (FK), ahli_waris_id (FK), hubungan_keluarga_id (FK). Unik gabungan (pengajuan_ahli_waris_id, ahli_waris_id) |
 | dokumen_pengajuan | pengajuan_ahli_waris_id (FK), jenis_dokumen_id (FK), nama_file, path, mime_type, ukuran |

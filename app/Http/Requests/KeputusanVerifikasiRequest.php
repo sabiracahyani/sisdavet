@@ -7,6 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Validasi bentuk isian keputusan verifikasi: Teruskan, Kembalikan, Tolak (FR-009 sampai FR-011).
+ * Dipakai juga verifikasi pengajuan ahli waris (FR-019), yang tidak memerlukan FV-7.
  * Syarat alur (centang wajib, batas waktu, dokumen wajib) diperiksa di CavetService.
  * Hak akses diperiksa di CavetPolicy::verifikasi.
  */
@@ -21,7 +22,7 @@ class KeputusanVerifikasiRequest extends FormRequest
     {
         $aturan = ['ttd_atasan' => ['nullable', 'boolean']];
 
-        if ($this->routeIs('verifikasi.kembalikan', 'verifikasi.tolak')) {
+        if ($this->routeIs('verifikasi.kembalikan', 'verifikasi.tolak', 'ahli-waris.verifikasi.kembalikan', 'ahli-waris.verifikasi.tolak')) {
             $aturan['catatan'] = ['required', 'string', 'max:2000'];
         }
 

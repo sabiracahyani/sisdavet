@@ -4,9 +4,13 @@ use App\Http\Controllers\Auth\SesiController;
 use App\Http\Controllers\CavetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumenCavetController;
+use App\Http\Controllers\DokumenPengajuanController;
 use App\Http\Controllers\PenetapanController;
+use App\Http\Controllers\PenetapanPengajuanController;
+use App\Http\Controllers\PengajuanAhliWarisController;
 use App\Http\Controllers\VerifikasiAkhirController;
 use App\Http\Controllers\VerifikasiCavetController;
+use App\Http\Controllers\VerifikasiPengajuanController;
 use App\Http\Controllers\VeteranController;
 use Illuminate\Support\Facades\Route;
 
@@ -61,6 +65,38 @@ Route::middleware('auth')->group(function () {
     // Data veteran baca saja untuk semua peran dalam cakupannya (BR-20). Tidak ada rute ubah atau hapus.
     Route::get('/veteran', [VeteranController::class, 'index'])->name('veteran.index');
     Route::get('/veteran/{veteran}', [VeteranController::class, 'show'])->whereNumber('veteran')->name('veteran.show');
+
+    // Pengajuan ahli waris (UC-13 sampai UC-15). Pola sama dengan cavet. Transisi diperiksa di PengajuanAhliWarisService.
+    Route::prefix('ahli-waris')->name('ahli-waris.')->where(['pengajuan' => '[0-9]+', 'detail' => '[0-9]+', 'dokumen' => '[0-9]+'])
+        ->group(function () {
+            Route::middleware('peran:TP2')->group(function () {
+                Route::get('/ajukan', [PengajuanAhliWarisController::class, 'create'])->name('create');
+                Route::post('/', [PengajuanAhliWarisController::class, 'store'])->name('store');
+                Route::put('/{pengajuan}', [PengajuanAhliWarisController::class, 'update'])->name('update');
+                Route::post('/{pengajuan}/ahli-waris', [PengajuanAhliWarisController::class, 'tambahAhliWaris'])->name('pewaris.store');
+                Route::delete('/{pengajuan}/ahli-waris/{detail}', [PengajuanAhliWarisController::class, 'hapusAhliWaris'])->name('pewaris.destroy');
+                Route::post('/{pengajuan}/dokumen', [DokumenPengajuanController::class, 'store'])->name('dokumen.store');
+            });
+
+            Route::middleware('peran:TP2,TP1')->prefix('verifikasi')->name('verifikasi.')
+                ->controller(VerifikasiPengajuanController::class)->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::post('/{pengajuan}/teruskan', 'teruskan')->name('teruskan');
+                    Route::post('/{pengajuan}/kembalikan', 'kembalikan')->name('kembalikan');
+                    Route::post('/{pengajuan}/tolak', 'tolak')->name('tolak');
+                    Route::post('/{pengajuan}/ajukan-ulang', 'ajukanUlang')->name('ajukan-ulang');
+                });
+
+            // Pusat tidak mengembalikan berkas pengajuan (BR-22).
+            Route::middleware('peran:PUSAT')->prefix('penetapan')->name('penetapan.')->group(function () {
+                Route::get('/', [PenetapanPengajuanController::class, 'index'])->name('index');
+                Route::post('/{pengajuan}', [PenetapanPengajuanController::class, 'store'])->name('store');
+            });
+
+            // Detail dan unduh dokumen untuk semua peran dalam cakupannya.
+            Route::get('/{pengajuan}', [PengajuanAhliWarisController::class, 'show'])->name('show');
+            Route::get('/{pengajuan}/dokumen/{dokumen}', [DokumenPengajuanController::class, 'show'])->name('dokumen.unduh');
+        });
 
     Route::get('/cavet/{cavet}', [CavetController::class, 'show'])->whereNumber('cavet')->name('cavet.show');
     Route::get('/cavet/{cavet}/dokumen/{dokumen}', [DokumenCavetController::class, 'show'])

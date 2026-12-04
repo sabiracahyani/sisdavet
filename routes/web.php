@@ -4,7 +4,10 @@ use App\Http\Controllers\Auth\SesiController;
 use App\Http\Controllers\CavetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumenCavetController;
+use App\Http\Controllers\PenetapanController;
+use App\Http\Controllers\VerifikasiAkhirController;
 use App\Http\Controllers\VerifikasiCavetController;
+use App\Http\Controllers\VeteranController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman awal diarahkan ke dashboard. Pengguna yang belum masuk diarahkan ke halaman masuk.
@@ -43,6 +46,21 @@ Route::middleware('auth')->group(function () {
             Route::post('/{cavet}/tolak', 'tolak')->name('tolak');
             Route::post('/{cavet}/ajukan-ulang', 'ajukanUlang')->name('ajukan-ulang');
         });
+
+    // Verifikasi akhir dan penetapan hanya Admin Pusat. Pusat tidak mengembalikan berkas (BR-05).
+    Route::middleware('peran:PUSAT')->where(['cavet' => '[0-9]+'])->group(function () {
+        Route::get('/verifikasi-akhir', [VerifikasiAkhirController::class, 'index'])->name('verifikasi-akhir.index');
+        Route::get('/verifikasi-akhir/{cavet}', [VerifikasiAkhirController::class, 'show'])->name('verifikasi-akhir.show');
+        Route::post('/verifikasi-akhir/{cavet}', [VerifikasiAkhirController::class, 'selesai'])->name('verifikasi-akhir.selesai');
+
+        Route::get('/penetapan', [PenetapanController::class, 'index'])->name('penetapan.index');
+        Route::get('/penetapan/{cavet}', [PenetapanController::class, 'show'])->name('penetapan.show');
+        Route::post('/penetapan/{cavet}', [PenetapanController::class, 'store'])->name('penetapan.store');
+    });
+
+    // Data veteran baca saja untuk semua peran dalam cakupannya (BR-20). Tidak ada rute ubah atau hapus.
+    Route::get('/veteran', [VeteranController::class, 'index'])->name('veteran.index');
+    Route::get('/veteran/{veteran}', [VeteranController::class, 'show'])->whereNumber('veteran')->name('veteran.show');
 
     Route::get('/cavet/{cavet}', [CavetController::class, 'show'])->whereNumber('cavet')->name('cavet.show');
     Route::get('/cavet/{cavet}/dokumen/{dokumen}', [DokumenCavetController::class, 'show'])

@@ -8,9 +8,9 @@ use App\Enums\PeruntukanDokumen;
 use App\Http\Requests\KeputusanVerifikasiRequest;
 use App\Models\Cavet;
 use App\Models\JenisDokumen;
-use App\Models\StatusCavet;
 use App\Policies\CavetPolicy;
 use App\Services\CavetService;
+use App\Support\AntreanCavet;
 use App\Support\HariKerja;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,27 +25,11 @@ class VerifikasiCavetController extends Controller
 
     public function index(Request $request): View
     {
-        $pengguna = $request->user();
-        $cari = trim((string) $request->query('cari', ''));
-        $idStatus = array_map(
-            fn (KodeStatusCavet $kode) => StatusCavet::idDari($kode),
-            CavetPolicy::statusAntrean($pengguna->kodePeran()),
-        );
-
         // Antrean urut dari yang paling lama menunggu.
-        $cavet = Cavet::dalamCakupan($pengguna)
-            ->whereIn('status_cavet_id', $idStatus)
-            ->with(['satuan:id,nama', 'status', 'riwayatTerakhir'])
-            ->when($cari !== '', function ($q) use ($cari) {
-                $pola = addcslashes($cari, '%_\\');
-                $q->where(fn ($q) => $q->where('nama', 'ilike', "%{$pola}%")->orWhere('nik', 'like', "{$pola}%"));
-            })
-            ->oldest('updated_at')
-            ->oldest('id')
-            ->paginate(config('sisdavet.per_halaman')[0])
-            ->withQueryString();
-
-        return view('verifikasi.index', ['cavet' => $cavet, 'cari' => $cari]);
+        return view('verifikasi.index', [
+            'cavet' => AntreanCavet::untuk($request, CavetPolicy::statusAntrean($request->user()->kodePeran())),
+            'cari' => trim((string) $request->query('cari', '')),
+        ]);
     }
 
     public function show(Request $request, Cavet $cavet): View

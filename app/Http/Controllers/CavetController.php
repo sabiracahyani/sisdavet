@@ -83,6 +83,18 @@ class CavetController extends Controller
             'riwayatStatus' => fn ($q) => $q->with(['statusAsal', 'statusTujuan', 'pengguna.satuan'])->latest('created_at')->latest('id'),
         ]);
 
+        // Alasan TMS hanya dibaca dari database untuk Admin Pusat (BR-06, NFR-S4).
+        // Untuk peran lain kolomnya tidak dipilih sama sekali, jadi tidak mungkin ikut tampil.
+        $kolomPenetapan = ['id', 'cavet_id', 'pengguna_id', 'hasil', 'tanggal_sidang', 'nomor_berita_acara', 'created_at'];
+        if (Gate::allows('lihatAlasanTms', Cavet::class)) {
+            $kolomPenetapan[] = 'alasan_tms';
+        }
+        $cavet->load([
+            'penetapan' => fn ($q) => $q->select($kolomPenetapan),
+            'penetapan.pengguna:id,nama',
+            'veteran:id,cavet_id,npv',
+        ]);
+
         // Riwayat terakhir memuat catatan untuk cavet DIKEMBALIKAN atau DITOLAK.
         $cavet->setRelation('riwayatTerakhir', $cavet->riwayatStatus->first());
 

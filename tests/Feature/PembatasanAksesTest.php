@@ -129,11 +129,19 @@ class PembatasanAksesTest extends TestCase
 
     public function test_menu_hanya_memuat_halaman_yang_sudah_ada(): void
     {
-        // Sprint 1 baru memiliki dashboard. Menu lain muncul setelah rutenya dibuat.
+        // Menu muncul setelah rutenya dibuat. Ahli waris dan manajemen pengguna belum dibangun.
         $this->actingAs($this->pengguna('admin.pusat'))
             ->get(route('dashboard'))
             ->assertSee('Dashboard')
-            ->assertDontSee('Verifikasi akhir')
+            ->assertSee('Verifikasi akhir')
+            ->assertSee('Data veteran')
+            ->assertDontSee('Penetapan ahli waris')
             ->assertDontSee('Manajemen pengguna');
+
+        // Menu tiap peran berbeda (Appendix C).
+        $this->actingAs($this->pengguna('operator.tp2'))
+            ->get(route('dashboard'))
+            ->assertSee('Verifikasi berkas')
+            ->assertDontSee('Verifikasi akhir');
     }
 }

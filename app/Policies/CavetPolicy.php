@@ -77,6 +77,26 @@ class CavetPolicy
         };
     }
 
+    // Verifikasi akhir Pusat untuk cavet DITERUSKAN_KE_PUSAT (FR-012).
+    public function verifikasiAkhir(Pengguna $pengguna, Cavet $cavet): bool
+    {
+        return $pengguna->punyaPeran(KodePeran::PUSAT)
+            && $cavet->status->kode === KodeStatusCavet::DITERUSKAN_KE_PUSAT;
+    }
+
+    // Pencatatan hasil sidang untuk cavet MENUNGGU_PENETAPAN (FR-013).
+    public function tetapkan(Pengguna $pengguna, Cavet $cavet): bool
+    {
+        return $pengguna->punyaPeran(KodePeran::PUSAT)
+            && $cavet->status->kode === KodeStatusCavet::MENUNGGU_PENETAPAN;
+    }
+
+    // Alasan TMS hanya untuk Admin Pusat (BR-06, NFR-S4).
+    public function lihatAlasanTms(Pengguna $pengguna): bool
+    {
+        return $pengguna->punyaPeran(KodePeran::PUSAT);
+    }
+
     private function milikSatuanTp2(Pengguna $pengguna, Cavet $cavet): bool
     {
         return $pengguna->punyaPeran(KodePeran::TP2) && $cavet->satuan_id === $pengguna->satuan_id;

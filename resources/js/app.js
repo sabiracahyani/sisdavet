@@ -134,3 +134,41 @@ document.querySelectorAll('dialog[data-buka-otomatis]').forEach((dialog) => {
     }
     dialog.showModal();
 });
+
+// Layar penetapan: isian golongan tampil untuk MS, alasan untuk TMS.
+// Server tetap memvalidasi keduanya, jadi tampilan ini hanya memudahkan.
+const formPenetapan = document.querySelector('[data-form-penetapan]');
+
+function hasilDipilih() {
+    return formPenetapan.querySelector('[data-pilih-hasil]:checked')?.value ?? '';
+}
+
+function tampilkanIsianHasil() {
+    const hasil = hasilDipilih();
+    document.querySelectorAll('[data-untuk-hasil]').forEach((bagian) => {
+        bagian.hidden = bagian.dataset.untukHasil !== hasil;
+    });
+}
+
+if (formPenetapan) {
+    formPenetapan.querySelectorAll('[data-pilih-hasil]').forEach((radio) => radio.addEventListener('change', tampilkanIsianHasil));
+    tampilkanIsianHasil();
+
+    // Ringkasan di dialog konfirmasi diambil dari isian form saat tombol Tetapkan hasil ditekan.
+    document.querySelector('[data-buka-dialog="dialog-penetapan"]')?.addEventListener('click', () => {
+        const hasil = hasilDipilih();
+        const isi = (kunci, teks) => {
+            document.querySelector(`[data-ringkasan="${kunci}"]`).textContent = teks || 'Belum diisi';
+        };
+        const golongan = formPenetapan.querySelector('#golongan_id');
+        const tanggal = formPenetapan.querySelector('#tanggal_sidang').valueAsDate;
+
+        isi('hasil', { MS: 'Memenuhi syarat (MS)', TMS: 'Tidak memenuhi syarat (TMS)' }[hasil] ?? 'Belum dipilih');
+        isi('golongan', golongan.value ? golongan.selectedOptions[0].textContent.trim() : '');
+        isi('tanggal_sidang', tanggal ? tanggal.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
+        isi('nomor_berita_acara', formPenetapan.querySelector('#nomor_berita_acara').value.trim());
+        document.querySelectorAll('[data-ringkasan-baris]').forEach((el) => {
+            el.hidden = el.dataset.ringkasanBaris !== hasil;
+        });
+    });
+}

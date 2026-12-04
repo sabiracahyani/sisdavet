@@ -20,11 +20,17 @@
             <span aria-hidden="true">/</span> {{ $cavet->nama }}
         </x-slot:remah>
         <x-slot:lencana><x-status-badge :status="$cavet->status->kode" /></x-slot:lencana>
-        @if ($bolehVerifikasi || $bolehUbah || $bolehHapus)
+        @if ($bolehVerifikasi || $bolehUbah || $bolehHapus || auth()->user()->can('verifikasiAkhir', $cavet) || auth()->user()->can('tetapkan', $cavet))
             <x-slot:aksi>
                 @if ($bolehVerifikasi)
                     <x-button :href="route('verifikasi.show', $cavet)">Buka verifikasi</x-button>
                 @endif
+                @can('verifikasiAkhir', $cavet)
+                    <x-button :href="route('verifikasi-akhir.show', $cavet)">Buka verifikasi akhir</x-button>
+                @endcan
+                @can('tetapkan', $cavet)
+                    <x-button :href="route('penetapan.show', $cavet)">Catat hasil sidang</x-button>
+                @endcan
                 @if ($bolehUbah)
                     <x-button varian="sekunder" :href="route('cavet.edit', $cavet)">Ubah data</x-button>
                 @endif
@@ -93,6 +99,44 @@
                     </dl>
                 </section>
             @endforeach
+
+            {{-- Hasil penetapan (FR-013). Alasan TMS hanya dimuat untuk Admin Pusat di CavetController. --}}
+            @if ($cavet->penetapan)
+                @php $penetapan = $cavet->penetapan; @endphp
+                <section aria-labelledby="bagian-penetapan" class="rounded-card border border-line bg-surface p-4 md:p-6">
+                    <h2 id="bagian-penetapan" class="text-xl font-semibold">Hasil penetapan</h2>
+                    <dl class="mt-4 grid gap-x-6 gap-y-4 md:grid-cols-2">
+                        <div>
+                            <dt class="text-sm text-muted">Hasil</dt>
+                            <dd class="mt-1"><x-status-badge :status="$cavet->status->kode" /></dd>
+                        </div>
+                        @if ($cavet->veteran)
+                            <div>
+                                <dt class="text-sm text-muted">NPV</dt>
+                                <dd class="mt-0.5">
+                                    <a href="{{ route('veteran.show', $cavet->veteran) }}" class="angka-tetap font-semibold text-brand-900 hover:underline">{{ $cavet->veteran->npv_tampil }}</a>
+                                </dd>
+                            </div>
+                        @endif
+                        <div>
+                            <dt class="text-sm text-muted">Tanggal sidang</dt>
+                            <dd class="mt-0.5">{{ $penetapan->tanggal_sidang->translatedFormat('j F Y') }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-muted">Nomor berita acara</dt>
+                            <dd class="mt-0.5">{{ $penetapan->nomor_berita_acara }}</dd>
+                        </div>
+                        @can('lihatAlasanTms', App\Models\Cavet::class)
+                            @if ($penetapan->hasil === App\Enums\HasilPenetapan::TMS)
+                                <div class="md:col-span-2">
+                                    <dt class="text-sm text-muted">Alasan TMS <span class="text-xs">(hanya terlihat oleh Admin Pusat)</span></dt>
+                                    <dd class="mt-0.5 whitespace-pre-line">{{ $penetapan->alasan_tms }}</dd>
+                                </div>
+                            @endif
+                        @endcan
+                    </dl>
+                </section>
+            @endif
         </div>
     @endif
 

@@ -140,6 +140,15 @@ class CavetService
     }
 
     /**
+     * Admin Pusat menyelesaikan verifikasi akhir sebelum sidang (FR-012).
+     * Pusat tidak mengembalikan berkas (BR-05), jadi hanya ada satu jalan keluar.
+     */
+    public function selesaikanVerifikasiAkhir(Cavet $cavet, Pengguna $pengguna): Cavet
+    {
+        return $this->ubahStatus($cavet, $pengguna, KodeStatusCavet::MENUNGGU_PENETAPAN, asalHarus: KodeStatusCavet::DITERUSKAN_KE_PUSAT);
+    }
+
+    /**
      * TP-I meneruskan ke Pusat dengan mengunggah FV-7. TODO validasi: Q-14
      * FV-7 disimpan lebih dulu. Bila perubahan status gagal, FV-7 tetap tertaut sebagai dokumen.
      */
@@ -246,13 +255,13 @@ class CavetService
     }
 
     /**
-     * Satu-satunya jalan mengubah status cavet.
+     * Satu-satunya jalan mengubah status cavet. Dipakai juga oleh PenetapanService.
      * Baris cavet dikunci, status asal dibaca ulang, transisi dicek terhadap matriks PRD,
      * lalu status dan satu baris riwayat ditulis dalam satu transaksi (FR-021).
      *
      * @param  callable(Cavet): void|null  $syarat  pemeriksaan dan penulisan tambahan di dalam transaksi
      */
-    private function ubahStatus(
+    public function ubahStatus(
         Cavet $cavet,
         Pengguna $pengguna,
         KodeStatusCavet $tujuan,

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\JenisKelamin;
 use App\Enums\StatusPendaftar;
+use App\Models\Concerns\DibatasiSatuan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +15,9 @@ class Cavet extends Model
 {
     // Soft delete hanya di tabel ini (cavet DRAFT).
     use SoftDeletes;
+
+    // Cakupan data menurut satuan pendaftar.
+    use DibatasiSatuan;
 
     protected $table = 'cavet';
 

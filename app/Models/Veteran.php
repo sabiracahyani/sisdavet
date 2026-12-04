@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Veteran extends Model
 {
     protected $table = 'veteran';
+
+    /** Cakupan mengikuti satuan pendaftar cavet asal (BR-08). Null berarti semua. */
+    public function scopeDalamCakupan(Builder $query, Pengguna $pengguna): Builder
+    {
+        $idSatuan = $pengguna->satuanTerjangkauIds();
+
+        if ($idSatuan === null) {
+            return $query;
+        }
+
+        return $query->whereHas('cavet', fn (Builder $cavet) => $cavet->whereIn('satuan_id', $idSatuan));
+    }
 
     protected $fillable = ['cavet_id', 'golongan_id', 'npv', 'hidup', 'tanggal_meninggal'];
 

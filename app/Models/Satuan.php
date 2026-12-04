@@ -3,13 +3,22 @@
 namespace App\Models;
 
 use App\Enums\TingkatSatuan;
+use App\Models\Concerns\DibatasiSatuan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Satuan extends Model
 {
+    use DibatasiSatuan;
+
     protected $table = 'satuan';
+
+    // Cakupan satuan memakai id satuan itu sendiri.
+    protected function kolomSatuanCakupan(): string
+    {
+        return 'id';
+    }
 
     protected $fillable = ['induk_id', 'provinsi_id', 'tingkat', 'nama'];
 

@@ -7,7 +7,7 @@
 | Versi | 1.0 (draf untuk bimbingan) |
 | Tanggal | 1 Desember 2026 |
 | Status | Draf. Butir bertanda [Perlu Validasi Dosen] atau [Perlu Validasi Pusvet] belum diputuskan |
-| Sumber kebenaran | Dokumen skenario use case (UC-01 sampai UC-15), diagram use case, ERD v3.2, hasil wawancara, proposal skripsi, catatan bimbingan, dan keterangan Pusvet serta dosen pembimbing |
+| Sumber kebenaran | Dokumen skenario use case (UC-01 sampai UC-15), diagram use case, ERD v3.3, hasil wawancara, proposal skripsi, catatan bimbingan, dan keterangan Pusvet serta dosen pembimbing |
 
 Aturan dokumen ini:
 
@@ -674,7 +674,7 @@ Penerbitan keputusan Tundayatu dan pembayaran oleh Taspen berada di luar sistem.
 
 # Data Requirements
 
-Detail skema ada pada Appendix B (ERD v3.2). Kebutuhan informasi per kelompok data:
+Detail skema ada pada Appendix B (ERD v3.3). Kebutuhan informasi per kelompok data:
 
 | Kelompok | Informasi yang harus disimpan |
 |---|---|
@@ -808,7 +808,7 @@ Asumsi berikut dipakai untuk membangun ERD v3.2 karena jawaban resminya belum ad
 
 Sumber rinci langkah per use case: dokumen "Skenario Use Case Sistem Informasi Terpusat Data Veteran (Draf Bimbingan)". Diagram: `uc_col.png`.
 
-## Appendix B. Skema basis data (ERD v3.2)
+## Appendix B. Skema basis data (ERD v3.3)
 
 Konvensi: nama tabel tunggal, snake_case. Semua tabel memiliki `id` (bigint, primary key) dan `created_at`, `updated_at`, kecuali tabel riwayat yang hanya memiliki `created_at`. `deleted_at` hanya pada `cavet`. FK = foreign key. UQ = unique. NULL = boleh kosong.
 
@@ -854,7 +854,7 @@ Catatan implementasi:
 - Indeks unik parsial pada `cavet.nik` untuk pendaftaran aktif (status belum final dan belum dihapus), dibuat lewat pernyataan SQL pada migration. Daftar status final mengikuti jawaban Q-02.
 - Enum disimpan sebagai string dan dipetakan ke enum PHP.
 - Penerbitan NPV memakai kunci baris `urutan_npv` dalam transaksi yang sama dengan penetapan MS.
-- Gambar diagram: `erd32.png`. Kode sumber: `erd32.puml`.
+- Gambar diagram: `erd33.png`. Kode sumber: `erd33.puml`.
 
 ## Appendix C. Daftar halaman dan menu per peran
 
@@ -911,7 +911,7 @@ Catatan implementasi:
 ## Appendix F. Dokumen rujukan
 
 1. Skenario Use Case Sistem Informasi Terpusat Data Veteran (Draf Bimbingan), UC-01 sampai UC-15.
-2. Diagram use case (`uc_col.png`) dan ERD v3.2 (`erd32.png`, `erd32.puml`).
+2. Diagram use case (`uc_col.png`) dan ERD v3.3 (`erd33.png`, `erd33.puml`).
 3. Proposal skripsi, Maret 2026.
 4. Hasil wawancara dengan petugas Direktorat Veteran.
 5. Catatan revisi seminar proposal dan catatan bimbingan.

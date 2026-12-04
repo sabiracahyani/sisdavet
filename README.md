@@ -2,7 +2,7 @@
 
 Sistem Informasi Terpusat Data Veteran. Proyek skripsi S1 Sistem Informasi, UPN "Veteran" Jakarta.
 
-Acuan: `docs/PRD.md` (kebutuhan), `docs/erd32.puml` (skema), `docs/DESIGN.md` (tampilan), `docs/MILESTONES.md` (jadwal).
+Acuan: `docs/PRD.md` (kebutuhan), `docs/erd33.puml` (skema), `docs/DESIGN.md` (tampilan), `docs/MILESTONES.md` (jadwal).
 
 ## Stack
 

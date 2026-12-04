@@ -1,6 +1,6 @@
 # Milestone pengerjaan
 
-Diperbarui: Kamis 3 Desember 2026, 21.00. Acuan: `CLAUDE.md`, `docs/PRD.md`, `docs/erd32.puml`, `docs/DESIGN.md`.
+Diperbarui: Kamis 3 Desember 2026, 21.00. Acuan: `CLAUDE.md`, `docs/PRD.md`, `docs/erd33.puml`, `docs/DESIGN.md`.
 
 Dokumen ini hanya mengatur urutan dan batas pengerjaan. Isi fitur tetap mengikuti PRD. Tidak ada fitur, tabel, kolom, peran, atau status baru di sini.
 

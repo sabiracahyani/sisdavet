@@ -19,6 +19,11 @@ return [
     'dokumen_tipe' => ['pdf', 'jpg', 'jpeg', 'png'],
     'dokumen_maks_kb' => 5120,
 
+    // Batas perbaikan berkas yang dikembalikan (BR-03, FR-022).
+    // Hari kerja Senin sampai Jumat. Libur nasional belum dihitung karena PRD tidak menyediakan datanya.
+    // TODO validasi: hari libur nasional dan cuti bersama
+    'batas_perbaikan_hari_kerja' => 14,
+
     // Pilihan jumlah baris per halaman pada daftar (DESIGN.md bagian 6).
     'per_halaman' => [15, 30, 50],
 

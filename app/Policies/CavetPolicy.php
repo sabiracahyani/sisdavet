@@ -52,6 +52,31 @@ class CavetPolicy
             && $cavet->status->kode === KodeStatusCavet::DRAFT;
     }
 
+    /**
+     * Membuka layar verifikasi: TP-II atau TP-I, dalam cakupan, dan status cavet ada di antreannya.
+     * Transisi yang sah tetap diperiksa lagi di CavetService.
+     */
+    public function verifikasi(Pengguna $pengguna, Cavet $cavet): bool
+    {
+        return $this->view($pengguna, $cavet)
+            && in_array($cavet->status->kode, self::statusAntrean($pengguna->kodePeran()), true);
+    }
+
+    /**
+     * Status yang tampil di antrean verifikasi tiap peran (FR-009).
+     * DIKEMBALIKAN ikut tampil agar ajukan ulang dan tolak lewat batas bisa dilakukan.
+     *
+     * @return KodeStatusCavet[]
+     */
+    public static function statusAntrean(KodePeran $peran): array
+    {
+        return match ($peran) {
+            KodePeran::TP2 => [KodeStatusCavet::DRAFT, KodeStatusCavet::DIKEMBALIKAN],
+            KodePeran::TP1 => [KodeStatusCavet::DIAJUKAN_KE_TP1, KodeStatusCavet::DIKEMBALIKAN],
+            KodePeran::PUSAT => [],
+        };
+    }
+
     private function milikSatuanTp2(Pengguna $pengguna, Cavet $cavet): bool
     {
         return $pengguna->punyaPeran(KodePeran::TP2) && $cavet->satuan_id === $pengguna->satuan_id;

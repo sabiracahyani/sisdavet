@@ -4,11 +4,15 @@ namespace Tests\Concerns;
 
 use App\Enums\JenisKelamin;
 use App\Enums\KodeStatusCavet;
+use App\Enums\PeruntukanDokumen;
 use App\Models\Cavet;
+use App\Models\DokumenCavet;
 use App\Models\Golongan;
+use App\Models\JenisDokumen;
 use App\Models\Kategori;
 use App\Models\Pengguna;
 use App\Models\Provinsi;
+use App\Models\RiwayatStatusCavet;
 use App\Models\Satuan;
 use App\Models\StatusCavet;
 use App\Models\Veteran;
@@ -43,6 +47,64 @@ trait MembuatDataUji
             'jenis_kelamin' => JenisKelamin::L,
             'alamat' => 'Alamat fiktif',
         ]);
+    }
+
+    /**
+     * Lengkapi isian dan dokumen wajib agar cavet bisa diteruskan.
+     * Baris dokumen dibuat langsung tanpa berkas fisik.
+     */
+    protected function lengkapiCavetUji(Cavet $cavet): Cavet
+    {
+        $cavet->update([
+            'usul_golongan_id' => Golongan::value('id'),
+            'riwayat_perjuangan' => 'Riwayat perjuangan fiktif untuk pengujian.',
+        ]);
+
+        JenisDokumen::where('peruntukan', PeruntukanDokumen::CAVET)->where('wajib', true)->pluck('id')
+            ->each(fn ($idJenis) => DokumenCavet::create([
+                'cavet_id' => $cavet->id,
+                'jenis_dokumen_id' => $idJenis,
+                'nama_file' => 'fiktif.pdf',
+                'path' => "cavet/{$cavet->id}/fiktif-{$idJenis}.pdf",
+                'mime_type' => 'application/pdf',
+                'ukuran' => 1024,
+            ]));
+
+        return $cavet;
+    }
+
+    /**
+     * Ubah cavet menjadi DIKEMBALIKAN dengan baris riwayat dan batas perbaikan tertentu.
+     */
+    protected function jadikanDikembalikan(Cavet $cavet, string $batas, Pengguna $pelaku): Cavet
+    {
+        $asal = $cavet->status_cavet_id;
+        $tujuan = StatusCavet::idDari(KodeStatusCavet::DIKEMBALIKAN);
+        $cavet->update(['status_cavet_id' => $tujuan]);
+
+        RiwayatStatusCavet::create([
+            'cavet_id' => $cavet->id,
+            'status_asal_id' => $asal,
+            'status_tujuan_id' => $tujuan,
+            'pengguna_id' => $pelaku->id,
+            'catatan' => 'Catatan pengembalian fiktif.',
+            'batas_perbaikan' => $batas,
+        ]);
+
+        return $cavet->fresh();
+    }
+
+    /**
+     * Salin akun demo ke satuan lain, untuk menguji akses di luar cakupan.
+     */
+    protected function penggunaDiSatuan(string $usernameAsal, string $namaSatuan): Pengguna
+    {
+        $salinan = $this->pengguna($usernameAsal)->replicate();
+        $salinan->username = $usernameAsal.'.'.str($namaSatuan)->slug();
+        $salinan->satuan_id = $this->satuan($namaSatuan)->id;
+        $salinan->save();
+
+        return $salinan->fresh();
     }
 
     protected function buatVeteranUji(Satuan $satuan, string $nik, string $npv): Veteran

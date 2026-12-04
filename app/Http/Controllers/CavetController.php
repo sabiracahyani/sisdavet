@@ -33,7 +33,7 @@ class CavetController extends Controller
             : config('sisdavet.per_halaman')[0];
 
         $cavet = Cavet::dalamCakupan($pengguna)
-            ->with(['satuan:id,nama', 'status'])
+            ->with(['satuan:id,nama', 'status', 'riwayatTerakhir'])
             ->when($cari !== '', function ($q) use ($cari) {
                 $pola = addcslashes($cari, '%_\\');
                 $q->where(fn ($q) => $q->where('nama', 'ilike', "%{$pola}%")->orWhere('nik', 'like', "{$pola}%"));
@@ -83,15 +83,12 @@ class CavetController extends Controller
             'riwayatStatus' => fn ($q) => $q->with(['statusAsal', 'statusTujuan', 'pengguna.satuan'])->latest('created_at')->latest('id'),
         ]);
 
-        // Catatan penolakan untuk cavet DITOLAK (FR-004).
-        $catatanPenolakan = $cavet->status->kode === KodeStatusCavet::DITOLAK
-            ? $cavet->riwayatStatus->firstWhere('status_tujuan_id', $cavet->status_cavet_id)?->catatan
-            : null;
+        // Riwayat terakhir memuat catatan untuk cavet DIKEMBALIKAN atau DITOLAK.
+        $cavet->setRelation('riwayatTerakhir', $cavet->riwayatStatus->first());
 
         return view('cavet.show', [
             'cavet' => $cavet,
             'tab' => $tab,
-            'catatanPenolakan' => $catatanPenolakan,
             'jenisDokumen' => JenisDokumen::where('peruntukan', PeruntukanDokumen::CAVET)->orderBy('id')->get(),
         ]);
     }
@@ -99,6 +96,7 @@ class CavetController extends Controller
     public function edit(Cavet $cavet): View
     {
         Gate::authorize('update', $cavet);
+        $cavet->load('riwayatTerakhir');
 
         return view('cavet.edit', ['cavet' => $cavet, ...$this->pilihanForm()]);
     }

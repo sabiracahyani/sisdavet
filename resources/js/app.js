@@ -61,6 +61,10 @@ document.querySelectorAll('dialog').forEach((dialog) => {
     dialog.addEventListener('close', () => dialog.pembuka?.focus());
 });
 
+function tombolKirim(form) {
+    return [...form.elements].filter((el) => el.tagName === 'BUTTON' && el.type === 'submit');
+}
+
 // Form dengan data-kirim-sekali: tombol kirim dinonaktifkan saat diproses agar tidak terkirim dua kali.
 document.addEventListener('submit', (event) => {
     const form = event.target;
@@ -74,8 +78,9 @@ document.addEventListener('submit', (event) => {
     form.dataset.sedangDikirim = '1';
 
     // Ditunda satu putaran agar nilai tombol kirim tetap ikut terkirim.
+    // form.elements juga memuat tombol di luar form yang memakai atribut form="id".
     setTimeout(() => {
-        form.querySelectorAll('button[type="submit"]').forEach((tombol) => {
+        tombolKirim(form).forEach((tombol) => {
             tombol.disabled = true;
             tombol.setAttribute('aria-busy', 'true');
             if (tombol.dataset.teksProses) {
@@ -92,9 +97,40 @@ window.addEventListener('pageshow', (event) => {
     }
     document.querySelectorAll('form[data-sedang-dikirim]').forEach((form) => {
         delete form.dataset.sedangDikirim;
-        form.querySelectorAll('button[type="submit"]').forEach((tombol) => {
+        tombolKirim(form).forEach((tombol) => {
             tombol.disabled = false;
             tombol.removeAttribute('aria-busy');
         });
     });
+});
+
+// Layar verifikasi: centang tanda tangan atasan mengaktifkan tombol keputusan (data-perlu-ttd)
+// dan nilainya disalin ke input tersembunyi di setiap form dialog (data-salin-ttd).
+// Tombol dengan data-terkunci tetap nonaktif, misalnya Teruskan saat dokumen wajib belum lengkap.
+// Server tetap memeriksa centang ini, jadi aturan tidak bergantung pada JavaScript.
+const centangTtd = document.querySelector('[data-ttd-atasan]');
+
+function sinkronTtd() {
+    const dicentang = centangTtd.checked;
+    document.querySelectorAll('[data-perlu-ttd]').forEach((tombol) => {
+        tombol.disabled = !dicentang || tombol.hasAttribute('data-terkunci');
+    });
+    document.querySelectorAll('[data-salin-ttd]').forEach((input) => {
+        input.value = dicentang ? '1' : '0';
+    });
+}
+
+if (centangTtd) {
+    centangTtd.addEventListener('change', sinkronTtd);
+    sinkronTtd();
+}
+
+// Dialog yang gagal divalidasi dibuka lagi setelah halaman dimuat ulang agar pesan galatnya terlihat.
+// Centang dipulihkan karena dialog keputusan hanya bisa dibuka setelah kotak dicentang.
+document.querySelectorAll('dialog[data-buka-otomatis]').forEach((dialog) => {
+    if (centangTtd) {
+        centangTtd.checked = true;
+        sinkronTtd();
+    }
+    dialog.showModal();
 });

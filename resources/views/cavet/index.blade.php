@@ -77,7 +77,20 @@
                         <td class="font-semibold">{{ $baris->nama }}</td>
                         <td class="angka-tetap whitespace-nowrap">{{ $baris->nik }}</td>
                         <td>{{ $baris->satuan->nama }}</td>
-                        <td><x-status-badge :status="$baris->status->kode" /></td>
+                        <td>
+                            {{-- Cavet DIKEMBALIKAN dan DITOLAK tampil beserta catatannya (FR-010, FR-011). --}}
+                            <div class="flex flex-wrap items-center gap-2">
+                                <x-status-badge :status="$baris->status->kode" />
+                                @if ($baris->status->kode === App\Enums\KodeStatusCavet::DIKEMBALIKAN)
+                                    <x-sisa-hari :batas="$baris->riwayatTerakhir?->batas_perbaikan" />
+                                @endif
+                            </div>
+                            @if (in_array($baris->status->kode, [App\Enums\KodeStatusCavet::DIKEMBALIKAN, App\Enums\KodeStatusCavet::DITOLAK], true) && $baris->riwayatTerakhir?->catatan)
+                                <p class="mt-1 max-w-xs truncate text-xs text-muted" title="{{ $baris->riwayatTerakhir->catatan }}">
+                                    Catatan: {{ $baris->riwayatTerakhir->catatan }}
+                                </p>
+                            @endif
+                        </td>
                         <td class="whitespace-nowrap">
                             <div class="flex gap-4">
                                 <x-button varian="tautan" :href="route('cavet.show', $baris)">

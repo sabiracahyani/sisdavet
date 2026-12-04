@@ -9,7 +9,8 @@
         <x-slot:lencana><x-status-badge :status="$cavet->status->kode" /></x-slot:lencana>
     </x-page-header>
 
-    {{-- TODO Sprint 3: untuk status DIKEMBALIKAN tampilkan catatan pengembali dan sisa hari kerja (FR-004, FR-022). --}}
+    {{-- Untuk status DIKEMBALIKAN tampil catatan pengembali dan sisa hari kerja (FR-004, FR-022). --}}
+    @include('cavet._pengembalian')
 
     @include('cavet._form', [
         'aksi' => route('cavet.update', $cavet),

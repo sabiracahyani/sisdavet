@@ -72,6 +72,15 @@ class Cavet extends Model
         return $this->hasMany(RiwayatStatusCavet::class, 'cavet_id');
     }
 
+    /**
+     * Baris riwayat terbaru. Untuk cavet DIKEMBALIKAN atau DITOLAK, baris ini memuat
+     * catatan dan batas perbaikan karena statusnya belum berubah sejak itu.
+     */
+    public function riwayatTerakhir(): HasOne
+    {
+        return $this->hasOne(RiwayatStatusCavet::class, 'cavet_id')->latestOfMany();
+    }
+
     public function verifikasi(): HasMany
     {
         return $this->hasMany(VerifikasiCavet::class, 'cavet_id');

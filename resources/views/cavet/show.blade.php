@@ -8,6 +8,7 @@
         $bolehUbah = auth()->user()->can('update', $cavet);
         $bolehHapus = auth()->user()->can('delete', $cavet);
         $bolehUnggah = auth()->user()->can('unggahDokumen', $cavet);
+        $bolehVerifikasi = auth()->user()->can('verifikasi', $cavet);
         $daftarTab = ['data' => 'Data', 'dokumen' => 'Dokumen', 'riwayat' => 'Riwayat'];
         $dokumenPerJenis = $cavet->dokumen->keyBy('jenis_dokumen_id');
         $isi = fn ($nilai) => filled($nilai) ? $nilai : null;
@@ -19,8 +20,11 @@
             <span aria-hidden="true">/</span> {{ $cavet->nama }}
         </x-slot:remah>
         <x-slot:lencana><x-status-badge :status="$cavet->status->kode" /></x-slot:lencana>
-        @if ($bolehUbah || $bolehHapus)
+        @if ($bolehVerifikasi || $bolehUbah || $bolehHapus)
             <x-slot:aksi>
+                @if ($bolehVerifikasi)
+                    <x-button :href="route('verifikasi.show', $cavet)">Buka verifikasi</x-button>
+                @endif
                 @if ($bolehUbah)
                     <x-button varian="sekunder" :href="route('cavet.edit', $cavet)">Ubah data</x-button>
                 @endif
@@ -31,16 +35,7 @@
         @endif
     </x-page-header>
 
-    @if ($cavet->status->kode === App\Enums\KodeStatusCavet::DITOLAK)
-        <div class="mb-6 rounded-card border border-danger bg-bahaya-latar p-4 text-sm text-bahaya-teks">
-            <p class="font-semibold">Berkas ini ditolak dan tidak dapat diubah atau diajukan ulang.</p>
-            @if ($catatanPenolakan)
-                <p class="mt-1">Catatan penolakan: {{ $catatanPenolakan }}</p>
-            @endif
-            {{-- TODO validasi: Q-02 (BR-11) --}}
-            <p class="mt-1">Pendaftaran baru dilakukan sebagai cavet baru dengan NIK yang sama.</p>
-        </div>
-    @endif
+    @include('cavet._pengembalian')
 
     <nav aria-label="Bagian detail cavet" class="mb-6 flex gap-1 border-b border-line">
         @foreach ($daftarTab as $kunci => $label)
@@ -116,7 +111,7 @@
                     </p>
 
                     <form method="post" action="{{ route('cavet.dokumen.store', $cavet) }}" enctype="multipart/form-data"
-                          data-kirim-sekali novalidate class="mt-4 grid items-start gap-4 md:grid-cols-[1fr_1fr_auto]">
+                          data-kirim-sekali novalidate class="mt-4 grid gap-x-4 md:grid-cols-[1fr_1fr_auto] max-md:[&>*]:mb-4">
                         @csrf
                         <x-field label="Jenis dokumen" name="jenis_dokumen_id" wajib>
                             <select id="jenis_dokumen_id" name="jenis_dokumen_id" required class="{{ $kelasIsian('jenis_dokumen_id') }} h-11 md:h-10 px-3"
@@ -136,49 +131,15 @@
                                    class="{{ $kelasIsian('berkas') }} p-2 file:mr-3 file:rounded-control file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-900"
                                    aria-describedby="berkas-bantuan @error('berkas') berkas-galat @enderror" @error('berkas') aria-invalid="true" @enderror>
                         </x-field>
-                        <div class="md:pt-6">
+                        {{-- Baris ketiga subgrid x-field adalah baris kotak isian. --}}
+                        <div class="md:row-start-3 md:mt-1">
                             <x-button type="submit" data-teks-proses="Mengunggah">Unggah dokumen</x-button>
                         </div>
                     </form>
                 </section>
             @endif
 
-            {{-- Daftar semua jenis dokumen cavet agar terlihat dokumen wajib yang belum ada. TODO validasi: Q-13 --}}
-            <x-table keterangan="Dokumen cavet {{ $cavet->nama }}">
-                <thead>
-                    <tr>
-                        <th scope="col">Jenis dokumen</th>
-                        <th scope="col">Keterangan</th>
-                        <th scope="col">Nama berkas</th>
-                        <th scope="col">Ukuran</th>
-                        <th scope="col">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($jenisDokumen as $jenis)
-                        @php $dok = $dokumenPerJenis->get($jenis->id); @endphp
-                        <tr>
-                            <td class="font-semibold">{{ $jenis->nama }}</td>
-                            <td class="whitespace-nowrap">
-                                @if ($jenis->nama === App\Models\JenisDokumen::NAMA_FV7)
-                                    Diunggah TP-I
-                                @else
-                                    {{ $jenis->wajib ? 'Wajib' : 'Tidak wajib' }}
-                                @endif
-                            </td>
-                            <td class="break-all">{{ $dok?->nama_file ?? '' }}@unless ($dok)<span class="text-muted">Belum diunggah</span>@endunless</td>
-                            <td class="whitespace-nowrap">{{ $dok?->ukuranTampil() }}</td>
-                            <td class="whitespace-nowrap">
-                                @if ($dok)
-                                    <x-button varian="tautan" :href="route('cavet.dokumen.unduh', [$cavet, $dok])">
-                                        Unduh<span class="sr-only"> {{ $jenis->nama }}</span>
-                                    </x-button>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </x-table>
+            @include('cavet._tabel-dokumen')
         </div>
     @endif
 

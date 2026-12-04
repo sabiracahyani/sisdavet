@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\SesiController;
 use App\Http\Controllers\CavetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumenCavetController;
+use App\Http\Controllers\VerifikasiCavetController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman awal diarahkan ke dashboard. Pengguna yang belum masuk diarahkan ke halaman masuk.
@@ -31,6 +32,17 @@ Route::middleware('auth')->group(function () {
         Route::delete('/cavet/{cavet}', [CavetController::class, 'destroy'])->name('cavet.destroy');
         Route::post('/cavet/{cavet}/dokumen', [DokumenCavetController::class, 'store'])->name('cavet.dokumen.store');
     });
+
+    // Verifikasi berkas berjenjang TP-II dan TP-I. Transisi yang sah diperiksa di CavetService.
+    Route::middleware('peran:TP2,TP1')->prefix('verifikasi')->name('verifikasi.')->where(['cavet' => '[0-9]+'])
+        ->controller(VerifikasiCavetController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{cavet}', 'show')->name('show');
+            Route::post('/{cavet}/teruskan', 'teruskan')->name('teruskan');
+            Route::post('/{cavet}/kembalikan', 'kembalikan')->name('kembalikan');
+            Route::post('/{cavet}/tolak', 'tolak')->name('tolak');
+            Route::post('/{cavet}/ajukan-ulang', 'ajukanUlang')->name('ajukan-ulang');
+        });
 
     Route::get('/cavet/{cavet}', [CavetController::class, 'show'])->whereNumber('cavet')->name('cavet.show');
     Route::get('/cavet/{cavet}/dokumen/{dokumen}', [DokumenCavetController::class, 'show'])

@@ -28,7 +28,7 @@
 
     <section aria-labelledby="bagian-pribadi" class="{{ $kelasBagian }}">
         <h2 id="bagian-pribadi" class="text-xl font-semibold">Data pribadi</h2>
-        <div class="mt-4 grid gap-4 md:grid-cols-2">
+        <div class="mt-4 -mb-4 grid gap-x-4 md:grid-cols-2 [&>*]:mb-4">
             <x-field label="NIK" name="nik" wajib bantuan="16 digit angka sesuai KTP." :nilai="$cavet->nik"
                      inputmode="numeric" maxlength="16" autocomplete="off" class="angka-tetap" />
             <x-field label="Nama lengkap" name="nama" wajib :nilai="$cavet->nama" maxlength="150" />
@@ -36,7 +36,8 @@
             <x-field label="Tanggal lahir" name="tanggal_lahir" type="date" wajib
                      :nilai="$cavet->tanggal_lahir?->format('Y-m-d')" :max="now()->subDay()->format('Y-m-d')" />
 
-            <fieldset class="space-y-1" @if ($errors->has('jenis_kelamin')) aria-describedby="jenis_kelamin-galat" @endif>
+            {{-- row-span-4 menyamai tinggi x-field di sebelahnya. --}}
+            <fieldset class="row-span-4 space-y-1" @if ($errors->has('jenis_kelamin')) aria-describedby="jenis_kelamin-galat" @endif>
                 <legend class="text-sm font-semibold">Jenis kelamin <span class="font-normal text-muted">(wajib)</span></legend>
                 <div class="flex gap-6 pt-1">
                     @foreach (App\Enums\JenisKelamin::cases() as $jk)
@@ -84,8 +85,8 @@
 
     <section aria-labelledby="bagian-alamat" class="{{ $kelasBagian }}">
         <h2 id="bagian-alamat" class="text-xl font-semibold">Alamat dan domisili</h2>
-        <div class="mt-4 grid gap-4 md:grid-cols-2">
-            <div class="md:col-span-2">
+        <div class="mt-4 -mb-4 grid gap-x-4 md:grid-cols-2 [&>*]:mb-4">
+            <div class="row-span-4 grid grid-rows-subgrid md:col-span-2">
                 <x-field label="Alamat" name="alamat" wajib>
                     <textarea id="alamat" name="alamat" rows="3" maxlength="1000" required class="{{ $kelasIsian('alamat') }} py-2"
                               @if ($deskripsi('alamat')) aria-describedby="{{ $deskripsi('alamat') }}" aria-invalid="true" @endif>{{ old('alamat', $cavet->alamat) }}</textarea>

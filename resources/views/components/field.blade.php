@@ -1,10 +1,11 @@
 {{--
     Isian form sesuai DESIGN.md bagian 6: label di atas, teks bantu di bawah label,
     pesan galat di bawah isian dengan ikon, penanda "(wajib)" berupa kata.
-    Tanpa slot, komponen membuat <input>. Dengan slot, isian lain (select, textarea) diletakkan di slot
-    dan wajib memakai id="{{ $name }}" serta aria-describedby yang sama.
+    Tanpa slot, komponen membuat <input> dengan nilai awal dari old() lalu prop nilai.
+    Dengan slot, isian lain (select, textarea) diletakkan di slot dan wajib memakai id="{{ $name }}"
+    serta aria-describedby ke "{{ $name }}-bantuan" dan "{{ $name }}-galat" bila ada.
 --}}
-@props(['label', 'name', 'wajib' => false, 'bantuan' => null, 'type' => 'text'])
+@props(['label', 'name', 'wajib' => false, 'bantuan' => null, 'type' => 'text', 'nilai' => null])
 
 @php
     $galat = $errors->first($name);
@@ -26,7 +27,7 @@
 
     @if ($slot->isEmpty())
         <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}"
-               @if ($type !== 'password') value="{{ old($name) }}" @endif
+               @if ($type !== 'password') value="{{ old($name, $nilai) }}" @endif
                @if ($wajib) required @endif
                @if ($deskripsi) aria-describedby="{{ $deskripsi }}" @endif
                @if ($galat) aria-invalid="true" @endif

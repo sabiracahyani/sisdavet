@@ -16,6 +16,16 @@ class DokumenCavet extends Model
         return ['ukuran' => 'integer'];
     }
 
+    // Ukuran untuk tampilan, misalnya "820 KB" atau "1,4 MB".
+    public function ukuranTampil(): string
+    {
+        $kb = $this->ukuran / 1024;
+
+        return $kb < 1024
+            ? number_format(max(1, round($kb)), 0, ',', '.').' KB'
+            : number_format($kb / 1024, 1, ',', '.').' MB';
+    }
+
     public function cavet(): BelongsTo
     {
         return $this->belongsTo(Cavet::class, 'cavet_id');

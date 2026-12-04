@@ -17,6 +17,17 @@ class StatusCavet extends Model
         return ['kode' => KodeStatusCavet::class];
     }
 
+    /**
+     * Id baris status menurut kodenya. Id tetap (diisi di migration), jadi aman disimpan per permintaan.
+     */
+    public static function idDari(KodeStatusCavet $kode): int
+    {
+        static $peta = null;
+        $peta ??= static::pluck('id', 'kode')->all();
+
+        return $peta[$kode->value];
+    }
+
     public function cavet(): HasMany
     {
         return $this->hasMany(Cavet::class, 'status_cavet_id');

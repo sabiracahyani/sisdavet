@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Auth\SesiController;
+use App\Http\Controllers\CavetController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DokumenCavetController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman awal diarahkan ke dashboard. Pengguna yang belum masuk diarahkan ke halaman masuk.
@@ -16,4 +18,22 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/keluar', [SesiController::class, 'destroy'])->name('logout');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    // Data cavet. Daftar dan detail untuk semua peran dalam cakupannya.
+    // Tambah, ubah, hapus, dan unggah hanya TP-II. Aturan status dan satuan diperiksa di CavetPolicy.
+    Route::get('/cavet', [CavetController::class, 'index'])->name('cavet.index');
+
+    Route::middleware('peran:TP2')->group(function () {
+        Route::get('/cavet/tambah', [CavetController::class, 'create'])->name('cavet.create');
+        Route::post('/cavet', [CavetController::class, 'store'])->name('cavet.store');
+        Route::get('/cavet/{cavet}/ubah', [CavetController::class, 'edit'])->name('cavet.edit');
+        Route::put('/cavet/{cavet}', [CavetController::class, 'update'])->name('cavet.update');
+        Route::delete('/cavet/{cavet}', [CavetController::class, 'destroy'])->name('cavet.destroy');
+        Route::post('/cavet/{cavet}/dokumen', [DokumenCavetController::class, 'store'])->name('cavet.dokumen.store');
+    });
+
+    Route::get('/cavet/{cavet}', [CavetController::class, 'show'])->whereNumber('cavet')->name('cavet.show');
+    Route::get('/cavet/{cavet}/dokumen/{dokumen}', [DokumenCavetController::class, 'show'])
+        ->whereNumber(['cavet', 'dokumen'])
+        ->name('cavet.dokumen.unduh');
 });

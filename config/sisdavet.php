@@ -14,4 +14,12 @@ return [
     // Disk penyimpanan dokumen unggahan. Lokal memakai disk privat "local".
     'disk_dokumen' => env('DOKUMEN_DISK', 'local'),
 
+    // Tipe dan ukuran berkas unggahan ditetapkan pengembang dan bisa diubah di sini.
+    // TODO validasi: A-14
+    'dokumen_tipe' => ['pdf', 'jpg', 'jpeg', 'png'],
+    'dokumen_maks_kb' => 5120,
+
+    // Pilihan jumlah baris per halaman pada daftar (DESIGN.md bagian 6).
+    'per_halaman' => [15, 30, 50],
+
 ];

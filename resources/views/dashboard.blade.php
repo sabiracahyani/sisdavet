@@ -1,13 +1,233 @@
+{{--
+    Dashboard (FR-001, FR-016). Semua angka dihitung DashboardService dari basis data.
+    Peta dan tabel memakai angka yang sama. Klik provinsi berupa tautan biasa (?provinsi=id), tanpa JavaScript.
+--}}
+@use('App\Services\DashboardService')
+@use('App\Support\PetaProvinsi')
+@php
+    $labelJenis = DashboardService::LABEL_JENIS;
+    $pilihanFilter = ['semua' => 'Semua', 'hidup' => 'Hidup', 'meninggal' => 'Meninggal'];
+    $keteranganFilter = ['semua' => 'hidup dan meninggal', 'hidup' => 'yang masih hidup', 'meninggal' => 'yang sudah meninggal'];
+    // Untuk kalimat "belum ada", agar tidak terbaca sebagai veteran yang hidup sekaligus meninggal.
+    $frasaBelumAda = ['semua' => 'veteran', 'hidup' => 'veteran yang masih hidup', 'meninggal' => 'veteran yang sudah meninggal'];
+
+    // Tautan dashboard dengan filter saat ini dipertahankan.
+    $tautan = fn (array $ubah = []) => route('dashboard', array_filter(
+        array_merge(['status' => $filter === 'semua' ? null : $filter, 'provinsi' => $terpilih?->id], $ubah),
+        fn ($nilai) => $nilai !== null,
+    ));
+
+    $pusat = $satuanCakupan === null;
+    $dalamCakupan = $provinsi->where('dalamCakupan', true);
+    $berisi = $dalamCakupan->where('jumlah', '>', 0)->sortBy([['jumlah', 'desc'], ['nama', 'asc']])->values();
+    $nolDalamCakupan = $dalamCakupan->where('jumlah', 0)->count();
+
+    // Provinsi terpilih digambar terakhir agar garis tepinya tidak tertutup provinsi tetangga.
+    $urutanPeta = $provinsi->filter(fn ($p) => $p->bentuk !== null)
+        ->sortBy(fn ($p) => $terpilih && $p->id === $terpilih->id ? 1 : 0);
+@endphp
+
 <x-layouts.app judul="Dashboard">
     <x-page-header judul="Dashboard"
                    :keterangan="$pengguna->kodePeran()->label().', '.$pengguna->satuan->nama" />
 
+    {{-- Filter hidup atau meninggal berlaku untuk ubin, peta, tabel, dan rincian (FR-016). --}}
+    <nav aria-label="Filter status hidup veteran" class="mb-4 flex flex-wrap items-center gap-3">
+        <span class="text-sm font-semibold">Tampilkan veteran</span>
+        <div class="inline-flex rounded-control border border-line-strong bg-surface p-0.5">
+            @foreach ($pilihanFilter as $kunci => $label)
+                <a href="{{ $tautan(['status' => $kunci === 'semua' ? null : $kunci]) }}"
+                   @if ($filter === $kunci) aria-current="true" @endif
+                   class="inline-flex h-10 md:h-9 items-center rounded-[4px] px-4 text-sm font-semibold transition-colors duration-150
+                          {{ $filter === $kunci ? 'bg-brand-900 text-white' : 'text-brand-900 hover:bg-brand-50' }}">
+                    {{ $label }}
+                </a>
+            @endforeach
+        </div>
+    </nav>
+
+    {{-- Ubin ringkasan: total dan lima jenis veteran (BR-19). --}}
+    <section aria-labelledby="judul-ubin" class="mb-6">
+        <h2 id="judul-ubin" class="sr-only">Ringkasan veteran {{ $keteranganFilter[$filter] }}</h2>
+        <dl class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+            <div class="rounded-card border border-brand-900 bg-surface p-4">
+                <dt class="text-sm font-semibold">Total veteran</dt>
+                <dd class="mt-1 text-[30px] leading-tight font-semibold text-brand-900 tabular-nums">{{ number_format($total, 0, ',', '.') }}</dd>
+            </div>
+            @foreach ($jenis as $j)
+                <div class="rounded-card border border-line bg-surface p-4">
+                    <dt class="text-sm font-semibold">{{ $labelJenis[$j->kode] }}
+                        <span class="block text-xs font-normal text-muted">{{ $j->nama }}</span>
+                    </dt>
+                    <dd class="mt-1 text-[30px] leading-tight font-semibold tabular-nums">{{ number_format($ringkasan[$j->kode], 0, ',', '.') }}</dd>
+                </div>
+            @endforeach
+        </dl>
+        <p class="mt-2 text-xs text-muted">
+            Veteran {{ $keteranganFilter[$filter] }} {{ $pusat ? 'di seluruh Indonesia' : 'dari satuan dalam cakupan Anda' }}.
+            Provinsi dihitung dari domisili veteran, bukan lokasi satuan pendaftar.
+        </p>
+    </section>
+
+    {{-- Peta sebaran dan rincian provinsi terpilih. --}}
+    <section aria-labelledby="judul-peta" class="mb-6 rounded-card border border-line bg-surface">
+        <div class="grid lg:grid-cols-3">
+            <div class="p-6 lg:col-span-2">
+                <h2 id="judul-peta" class="text-xl font-semibold">Sebaran veteran per provinsi</h2>
+                <p class="mt-1 text-sm text-muted">
+                    Pilih provinsi pada peta atau tabel untuk melihat rincian per jenis veteran.
+                    @unless ($pusat)
+                        Provinsi berwarna abu-abu berada di luar cakupan satuan Anda.
+                    @endunless
+                </p>
+
+                <svg viewBox="{{ $petaViewBox }}" class="mt-4 h-auto w-full
+                     [&_a:hover_path]:stroke-ink [&_a:hover_path]:stroke-[1.5px]
+                     [&_a:focus-visible]:outline-none [&_a:focus-visible_path]:stroke-ink [&_a:focus-visible_path]:stroke-[3px]"
+                     role="group" aria-label="Peta sebaran veteran per provinsi. Angka yang sama tersedia pada tabel di bawah.">
+                    @foreach ($urutanPeta as $p)
+                        @php($aktif = $terpilih && $p->id === $terpilih->id)
+                        @if ($p->dalamCakupan)
+                            <a href="{{ $tautan(['provinsi' => $p->id]) }}#rincian"
+                               aria-label="{{ $p->nama }}, {{ $p->jumlah }} veteran"
+                               @if ($aktif) aria-current="true" @endif>
+                                <path d="{{ $p->bentuk }}" fill="{{ PetaProvinsi::warna($p->jumlah, $ambang) }}"
+                                      stroke="{{ $aktif ? '#1E1A19' : '#8C817D' }}" stroke-width="{{ $aktif ? 2 : 0.6 }}"
+                                      vector-effect="non-scaling-stroke"><title>{{ $p->nama }}: {{ $p->jumlah }} veteran</title></path>
+                            </a>
+                        @else
+                            <path d="{{ $p->bentuk }}" fill="{{ PetaProvinsi::WARNA_DI_LUAR_CAKUPAN }}"
+                                  stroke="#DDD5D2" stroke-width="0.6" vector-effect="non-scaling-stroke"
+                                  aria-hidden="true"><title>{{ $p->nama }}: di luar cakupan</title></path>
+                        @endif
+                    @endforeach
+                </svg>
+
+                {{-- Legenda kelas warna. Batas kelas dihitung dari jumlah tertinggi dalam cakupan. --}}
+                <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs" aria-label="Legenda jumlah veteran">
+                    <span class="font-semibold">Jumlah veteran</span>
+                    @foreach ($legenda as $kelas)
+                        <span class="inline-flex items-center gap-2">
+                            <span class="size-4 rounded-[2px] border border-line-strong" style="background-color: {{ $kelas['warna'] }}"></span>
+                            {{ $kelas['label'] }}
+                        </span>
+                    @endforeach
+                    @unless ($pusat)
+                        <span class="inline-flex items-center gap-2">
+                            <span class="size-4 rounded-[2px] border border-line" style="background-color: {{ PetaProvinsi::WARNA_DI_LUAR_CAKUPAN }}"></span>
+                            Di luar cakupan
+                        </span>
+                    @endunless
+                </div>
+                <p class="mt-3 text-xs text-muted">
+                    Batas provinsi: Deny Herianto, Indonesia GeoJSON 38 Provinces,
+                    <a href="https://creativecommons.org/licenses/by/4.0/" class="underline underline-offset-2" rel="license noopener">CC BY 4.0</a>,
+                    disederhanakan. Bukan batas wilayah resmi.
+                </p>
+            </div>
+
+            <div id="rincian" class="scroll-mt-6 border-t border-line p-6 lg:border-t-0 lg:border-l">
+                @if ($terpilih === null)
+                    <h3 class="text-xl font-semibold">Rincian provinsi</h3>
+                    <p class="mt-2 text-sm">Belum ada provinsi yang dipilih.</p>
+                    <p class="mt-1 text-sm text-muted">Pilih provinsi pada peta atau nama provinsi pada tabel peringkat.</p>
+                @elseif (! $terpilih->dalamCakupan)
+                    <h3 class="text-xl font-semibold">{{ $terpilih->nama }}</h3>
+                    <p class="mt-2 text-sm">Provinsi ini di luar cakupan satuan Anda, jadi angkanya tidak ditampilkan.</p>
+                @else
+                    <h3 class="text-xl font-semibold">{{ $terpilih->nama }}</h3>
+                    <p class="mt-1 text-sm text-muted">Veteran {{ $keteranganFilter[$filter] }} berdomisili di provinsi ini.</p>
+                    <dl class="mt-4 divide-y divide-line text-sm">
+                        @foreach ($jenis as $j)
+                            <div class="flex items-baseline justify-between gap-4 py-2">
+                                <dt>{{ $labelJenis[$j->kode] }}</dt>
+                                <dd class="font-semibold tabular-nums">{{ $terpilih->perJenis[$j->kode] }}</dd>
+                            </div>
+                        @endforeach
+                        <div class="flex items-baseline justify-between gap-4 py-2">
+                            <dt class="font-semibold">Jumlah</dt>
+                            <dd class="text-xl font-semibold text-brand-900 tabular-nums">{{ $terpilih->jumlah }}</dd>
+                        </div>
+                    </dl>
+                    <p class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                        @foreach ($pilihanFilter as $kunci => $label)
+                            @continue($kunci === $filter)
+                            <x-button varian="tautan" :href="$tautan(['status' => $kunci === 'semua' ? null : $kunci]).'#rincian'">
+                                Lihat {{ strtolower($label) }}
+                            </x-button>
+                        @endforeach
+                        <x-button varian="tautan" :href="$tautan(['provinsi' => null])">Tutup rincian</x-button>
+                    </p>
+                @endif
+            </div>
+        </div>
+    </section>
+
+    {{-- Tabel peringkat: angka yang sama dengan peta, sebagai alternatif yang bisa dibaca (DESIGN.md). --}}
+    <section aria-labelledby="judul-peringkat" class="mb-6">
+        <h2 id="judul-peringkat" class="mb-3 text-xl font-semibold">Peringkat provinsi</h2>
+
+        @if ($berisi->isEmpty())
+            <div class="rounded-card border border-line bg-surface p-6">
+                <p class="font-semibold">Belum ada {{ $frasaBelumAda[$filter] }} dalam cakupan Anda.</p>
+                <p class="mt-1 text-sm text-muted">Data veteran terbit saat Admin Pusat menetapkan cavet Memenuhi syarat.</p>
+            </div>
+        @else
+            <x-table keterangan="Peringkat provinsi menurut jumlah veteran {{ $keteranganFilter[$filter] }}">
+                <thead>
+                    <tr>
+                        <th scope="col" class="w-12">No</th>
+                        <th scope="col">Provinsi domisili</th>
+                        @foreach ($jenis as $j)
+                            <th scope="col" class="text-right">{{ $labelJenis[$j->kode] }}</th>
+                        @endforeach
+                        <th scope="col" class="text-right">Jumlah</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($berisi as $p)
+                        <tr @class(['bg-brand-50' => $terpilih && $p->id === $terpilih->id])>
+                            <td class="tabular-nums text-muted">{{ $loop->iteration }}</td>
+                            <td>
+                                <x-button varian="tautan" :href="$tautan(['provinsi' => $p->id]).'#rincian'"
+                                          :aria-current="$terpilih && $p->id === $terpilih->id ? 'true' : null">
+                                    {{ $p->nama }}
+                                </x-button>
+                            </td>
+                            @foreach ($jenis as $j)
+                                <td class="text-right tabular-nums">{{ $p->perJenis[$j->kode] }}</td>
+                            @endforeach
+                            <td class="text-right font-semibold tabular-nums">{{ $p->jumlah }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </x-table>
+            @if ($nolDalamCakupan > 0)
+                <p class="mt-2 text-xs text-muted">{{ $nolDalamCakupan }} provinsi lain dalam cakupan Anda belum memiliki {{ $frasaBelumAda[$filter] }}.</p>
+            @endif
+        @endif
+    </section>
+
     <div class="grid gap-6 lg:grid-cols-3">
+        {{-- Statistik cavet dalam cakupan. Tidak dipengaruhi filter hidup atau meninggal. --}}
+        <section aria-labelledby="judul-cavet" class="rounded-card border border-line bg-surface p-6 lg:col-span-2">
+            <h2 id="judul-cavet" class="text-xl font-semibold">Cavet menurut status</h2>
+            <p class="mt-1 text-sm text-muted">Seluruh cavet dalam cakupan Anda, tidak termasuk draft yang sudah dihapus.</p>
+            <dl class="mt-4 grid gap-x-6 sm:grid-cols-2">
+                @foreach ($cavetPerStatus as $status)
+                    <div class="flex items-baseline justify-between gap-4 border-b border-line py-2 text-sm">
+                        <dt>{{ $status->label }}</dt>
+                        <dd class="font-semibold tabular-nums">{{ $status->jumlah }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        </section>
+
         {{-- Cakupan data adalah informasi nyata dari hierarki satuan (FR-002). --}}
-        <section aria-labelledby="judul-cakupan" class="rounded-card border border-line bg-surface p-6 lg:col-span-1">
+        <section aria-labelledby="judul-cakupan" class="rounded-card border border-line bg-surface p-6">
             <h2 id="judul-cakupan" class="text-xl font-semibold">Cakupan data Anda</h2>
 
-            @if ($satuanCakupan === null)
+            @if ($pusat)
                 <p class="mt-2 text-sm">Seluruh satuan di Indonesia.</p>
             @elseif ($satuanCakupan->isEmpty())
                 <p class="mt-2 text-sm">Belum ada TP-II yang berinduk ke {{ $pengguna->satuan->nama }}.</p>
@@ -22,13 +242,6 @@
                     @endforeach
                 </ul>
             @endif
-        </section>
-
-        <section aria-labelledby="judul-ringkasan" class="rounded-card border border-line bg-surface p-6 lg:col-span-2">
-            <h2 id="judul-ringkasan" class="text-xl font-semibold">Ringkasan statistik</h2>
-            {{-- TODO Sprint 5: ubin per jenis veteran dan sebaran provinsi (FR-016). --}}
-            <p class="mt-2 text-sm">Ringkasan statistik cavet dan veteran belum tersedia pada versi ini.</p>
-            <p class="mt-1 text-sm text-muted">Bagian ini akan menampilkan jumlah veteran per jenis dan sebaran per provinsi dalam cakupan Anda.</p>
         </section>
     </div>
 </x-layouts.app>

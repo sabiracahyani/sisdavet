@@ -24,5 +24,11 @@ class DatabaseSeeder extends Seeder
         if (! App::environment('production')) {
             $this->call(DemoSeeder::class);
         }
+
+        // Veteran demo fiktif untuk dashboard. Pengujian otomatis membuat datanya sendiri
+        // agar hitungan di tiap pengujian tidak tercampur data demo.
+        if (! App::environment(['production', 'testing'])) {
+            $this->call(DemoVeteranSeeder::class);
+        }
     }
 }

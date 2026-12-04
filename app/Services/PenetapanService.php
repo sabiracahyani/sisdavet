@@ -73,10 +73,10 @@ class PenetapanService
      * Awalan dari kategori (AD 21, AL 22, AU 23, Polri 24), atau dari provinsi.kode_npv domisili untuk Umum.
      * Nomor urut berjalan per awalan (A-04). Baris urutan_npv dikunci (lockForUpdate) sehingga dua penetapan
      * bersamaan dengan awalan sama menunggu giliran dan tidak mendapat nomor yang sama.
-     * Harus dipanggil di dalam transaksi.
+     * Harus dipanggil di dalam transaksi. Dipakai juga DemoVeteranSeeder agar NPV demo tidak bentrok dengan NPV baru.
      */
     // TODO validasi: Q-17 (kode wilayah, kode Polri, nomor urut per awalan atau global, panjang nomor)
-    private function terbitkanNpv(Cavet $cavet): string
+    public function terbitkanNpv(Cavet $cavet): string
     {
         $cavet->loadMissing('kategori', 'provinsi');
         $awalan = $cavet->kategori->awalan_npv ?? $cavet->provinsi->kode_npv;

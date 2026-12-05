@@ -26,6 +26,7 @@ class VerifikasiPengajuanController extends Controller
         return view('ahli-waris.antrean', [
             'pengajuan' => AntreanPengajuan::untuk($request, PengajuanAhliWarisPolicy::statusAntrean($request->user()->kodePeran())),
             'cari' => trim((string) $request->query('cari', '')),
+            'ringkasan' => AntreanPengajuan::ringkasan($request->user()),
             'judul' => 'Verifikasi ahli waris',
             'keterangan' => $tp1
                 ? 'Pengajuan yang diajukan TP-II di bawah satuan Anda, dan pengajuan yang sedang diperbaiki.'

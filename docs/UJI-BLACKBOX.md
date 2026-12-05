@@ -137,6 +137,11 @@ Catatan BB-35: akun demo hanya ada satu per peran dan semuanya berada di jalur T
 | BB-61 | Cari dengan NPV | Data veteran, cari NPV dengan atau tanpa titik | Veteran yang sesuai tampil | | |
 | BB-62 | Cari dengan NIK | Cari NIK 16 digit | Veteran yang sesuai tampil | | |
 | BB-63 | Baca saja | Buka detail veteran | Tidak ada tombol ubah atau hapus data veteran | | |
+| BB-99 | Filter jenis veteran | Data veteran, pilih Jenis veteran Seroja, Terapkan | Hanya veteran Seroja yang tampil. Jumlah "N veteran sesuai filter" sama dengan isi daftar | | |
+| BB-100 | Filter provinsi dan status | Pilih Provinsi domisili dan Status Meninggal, Terapkan | Hanya veteran meninggal yang berdomisili di provinsi itu yang tampil | | |
+| BB-101 | Pilihan provinsi sesuai cakupan | Sebagai `operator.tp2`, buka pilihan Provinsi domisili | Hanya provinsi domisili veteran dari TP-II Bandung yang tersedia | | |
+| BB-102 | Unduh CSV | Dengan filter aktif, pilih Unduh CSV, buka berkas di Excel | Isi sama dengan daftar pada filter itu. NIK 16 digit dan NPV tampil utuh | | |
+| BB-103 | Unduh CSV di luar cakupan | Sebagai `operator.tp2`, Unduh CSV tanpa filter | Tidak ada veteran dari TP-II Surabaya atau Malang | | |
 
 ## UC-10 Lihat Dashboard (FR-016, SC-05)
 
@@ -176,6 +181,7 @@ Catatan BB-35: akun demo hanya ada satu per peran dan semuanya berada di jalur T
 | BB-85 | Ajukan ulang | Sebagai `operator.tp2`, Ajukan ulang | Status kembali Diajukan ke TP-I | | |
 | BB-86 | Teruskan ke Pusat | Sebagai `operator.tp1`, centang, Teruskan ke Pusat | Status Diteruskan ke Pusat | | |
 | BB-87 | Tolak pengajuan | Pada pengajuan lain, Tolak dengan catatan | Status Ditolak, catatan tercatat. Veteran itu boleh diajukan lagi | | |
+| BB-104 | Ringkasan pengajuan | Buka Verifikasi ahli waris sebagai `operator.tp2`, lalu Penetapan ahli waris sebagai `admin.pusat` | Ubin Total, Dalam proses, Disetujui, Ditolak tampil. Angka TP hanya dari satuan dalam cakupan, angka Pusat dari semua satuan | | |
 
 ## UC-15 Tetapkan Pengajuan Ahli Waris (FR-020)
 
@@ -215,13 +221,13 @@ Catatan BB-35: akun demo hanya ada satu per peran dan semuanya berada di jalur T
 | UC-05, UC-06, UC-12 Verifikasi Berkas Cavet | 12 | | |
 | UC-07 Verifikasi Akhir | 2 | | |
 | UC-08 Kelola Hasil Penetapan | 7 | | |
-| UC-09 Lihat Data Veteran | 3 | | |
+| UC-09 Lihat Data Veteran | 8 | | |
 | UC-10 Lihat Dashboard | 6 | | |
 | UC-13 Ajukan Ahli Waris | 10 | | |
-| UC-14 Verifikasi Ahli Waris | 8 | | |
+| UC-14 Verifikasi Ahli Waris | 9 | | |
 | UC-15 Tetapkan Ahli Waris | 8 | | |
 | Riwayat status | 3 | | |
-| **Total** | **98** | | |
+| **Total** | **104** | | |
 
 ## Temuan
 

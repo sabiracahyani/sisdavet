@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\KodeStatusPengajuan;
 use App\Models\PengajuanAhliWaris;
+use App\Models\Pengguna;
 use App\Models\StatusPengajuan;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -42,5 +43,30 @@ class AntreanPengajuan
             ->oldest('id')
             ->paginate(config('sisdavet.per_halaman')[0])
             ->withQueryString();
+    }
+
+    /**
+     * Jumlah seluruh pengajuan dalam cakupan pengguna, tidak hanya yang ada di antrean.
+     * Dalam proses berarti belum ditetapkan dan belum ditolak (termasuk draft dan yang dikembalikan).
+     *
+     * @return array{total: int, disetujui: int, ditolak: int, proses: int}
+     */
+    public static function ringkasan(Pengguna $pengguna): array
+    {
+        $jumlah = PengajuanAhliWaris::dalamCakupan($pengguna)
+            ->groupBy('status_pengajuan_id')
+            ->selectRaw('status_pengajuan_id, count(*) as jumlah')
+            ->pluck('jumlah', 'status_pengajuan_id');
+
+        $total = (int) $jumlah->sum();
+        $disetujui = (int) ($jumlah[StatusPengajuan::idDari(KodeStatusPengajuan::DISETUJUI)] ?? 0);
+        $ditolak = (int) ($jumlah[StatusPengajuan::idDari(KodeStatusPengajuan::DITOLAK)] ?? 0);
+
+        return [
+            'total' => $total,
+            'disetujui' => $disetujui,
+            'ditolak' => $ditolak,
+            'proses' => $total - $disetujui - $ditolak,
+        ];
     }
 }

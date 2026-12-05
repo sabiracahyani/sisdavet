@@ -4,8 +4,8 @@
 |---|---|
 | Judul skripsi | Rancang Bangun Sistem Informasi Terpusat untuk Meningkatkan Konsistensi Data Veteran pada Kementerian Pertahanan RI |
 | Penulis | Sabira Putri Cahyani (NIM 2310512048), Fakultas Ilmu Komputer, UPN "Veteran" Jakarta |
-| Versi | 1.0 (draf untuk bimbingan) |
-| Tanggal | 1 Desember 2026 |
+| Versi | 1.1 (draf untuk bimbingan) |
+| Tanggal | 1 Desember 2026, diperbarui 5 Desember 2026 (lihat Catatan perubahan) |
 | Status | Draf. Butir bertanda [Perlu Validasi Dosen] atau [Perlu Validasi Pusvet] belum diputuskan |
 | Sumber kebenaran | Dokumen skenario use case (UC-01 sampai UC-15), diagram use case, ERD v3.3, hasil wawancara, proposal skripsi, catatan bimbingan, dan keterangan Pusvet serta dosen pembimbing |
 
@@ -16,6 +16,12 @@ Aturan dokumen ini:
 3. Penanda **[Perlu Validasi Dosen]** dan **[Perlu Validasi Pusvet]** menandai butir yang masih dapat berubah.
 4. Istilah "cavet" berarti calon veteran. "NPV" berarti Nomor Pokok Veteran. "MS" berarti Memenuhi Syarat dan "TMS" berarti Tidak Memenuhi Syarat. "TP-II" dan "TP-I" adalah tingkat pelaksana pendaftaran di bawah Pusat. "Pusat" adalah Pusat Veteran (Pusvet) Kementerian Pertahanan.
 
+
+Catatan perubahan:
+
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 1.1 | 5 Desember 2026 | Tambahan dari perbandingan dengan tampilan sistem informasi veteran Pusvet yang berjalan saat ini: filter dan ekspor CSV pada data veteran (FR-015), dan ringkasan jumlah pengajuan ahli waris (FR-019, FR-020). Semuanya hanya membaca data. Tidak ada tabel, kolom, peran, status, atau transisi baru. **[Perlu Validasi Dosen]** |
 ---
 
 # Product Overview
@@ -355,12 +361,14 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
 
 ### FR-015 Melihat data veteran
 - **Sumber:** UC-09
-- **Deskripsi:** Pengguna melihat data veteran hasil penetapan MS dalam cakupan hierarkinya. Antarmuka bersifat baca saja. Pencarian dapat memakai NPV atau NIK (UC-13 langkah 1).
+- **Deskripsi:** Pengguna melihat data veteran hasil penetapan MS dalam cakupan hierarkinya. Antarmuka bersifat baca saja. Pencarian dapat memakai NPV atau NIK (UC-13 langkah 1). Daftar dapat disaring menurut jenis veteran, provinsi domisili, dan status hidup atau meninggal, lalu diunduh sebagai berkas CSV untuk rekap. Filter dan ekspor ditambahkan pada versi 1.1 mengikuti menu Cari Data Veteran pada sistem Pusvet yang berjalan **[Perlu Validasi Dosen]**.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Daftar hanya memuat veteran dalam cakupan hierarki aktor.
   - Pencarian berdasarkan NPV atau NIK mengembalikan veteran yang sesuai.
   - Tidak ada fitur ubah atau hapus data veteran.
+  - Filter jenis veteran (diturunkan lewat golongan), provinsi domisili, dan status hidup atau meninggal dapat dipakai sendiri atau digabung dengan pencarian. Pilihan provinsi hanya memuat provinsi domisili veteran dalam cakupan aktor.
+  - Unduh CSV berisi baris yang sama dengan daftar pada filter yang aktif, tanpa batas halaman, dan tidak memuat veteran di luar cakupan aktor. NIK dan NPV tetap utuh saat dibuka di Excel.
 
 ### FR-016 Dashboard statistik dan sebaran provinsi
 - **Sumber:** UC-10
@@ -404,6 +412,7 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
   - Hasil TP-II berupa status DIAJUKAN_KE_TP1, DIKEMBALIKAN, atau DITOLAK. Hasil TP-I berupa DITERUSKAN_KE_PUSAT, DIKEMBALIKAN, atau DITOLAK. Pengembalian dan penolakan wajib memakai catatan.
   - Pengajuan DIKEMBALIKAN dapat diperbaiki TP-II dalam batas 14 hari kerja (FR-022) lalu diajukan kembali.
   - Setiap perubahan status dan hasil checklist tercatat pada riwayat dan data verifikasi.
+  - Halaman verifikasi menampilkan ringkasan jumlah seluruh pengajuan dalam cakupan aktor: total, dalam proses, disetujui, dan ditolak (versi 1.1) **[Perlu Validasi Dosen]**.
 
 ### FR-020 Penetapan pengajuan ahli waris
 - **Sumber:** UC-15
@@ -415,6 +424,7 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
   - Pada hasil DISETUJUI, sistem menyalin tanggal meninggal dari pengajuan ke `veteran.tanggal_meninggal` dan mengubah `veteran.hidup` menjadi meninggal, dalam satu transaksi bersama perubahan status dan riwayat (D-5). Hasil DITOLAK tidak mengubah data veteran. **[Perlu Validasi Pusvet]** (Q-19)
   - Hasil DITOLAK mengubah status menjadi DITOLAK.
   - Perubahan status tercatat pada riwayat.
+  - Halaman penetapan menampilkan ringkasan jumlah seluruh pengajuan: total, dalam proses, disetujui, dan ditolak (versi 1.1) **[Perlu Validasi Dosen]**.
 
 ### FR-021 Riwayat status
 - **Sumber:** UC-02, UC-05, UC-06, UC-12, UC-07, UC-08, UC-13, UC-14, UC-15
@@ -867,7 +877,7 @@ Catatan implementasi:
 | Verifikasi Berkas | UC-05, UC-06, UC-12 | Ya | Ya | - |
 | Verifikasi Akhir | UC-07 | - | - | Ya |
 | Penetapan | UC-08 | - | - | Ya |
-| Data Veteran | UC-09 | Ya | Ya | Ya |
+| Data Veteran (daftar, filter, unduh CSV, detail) | UC-09 | Ya | Ya | Ya |
 | Ajukan Ahli Waris | UC-13 | Ya | - | - |
 | Verifikasi Ahli Waris | UC-14 | Ya | Ya | - |
 | Penetapan Ahli Waris | UC-15 | - | - | Ya |

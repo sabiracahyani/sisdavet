@@ -64,6 +64,8 @@ Route::middleware('auth')->group(function () {
 
     // Data veteran baca saja untuk semua peran dalam cakupannya (BR-20). Tidak ada rute ubah atau hapus.
     Route::get('/veteran', [VeteranController::class, 'index'])->name('veteran.index');
+    // Ekspor CSV mengikuti filter daftar dan cakupan satuan pengguna.
+    Route::get('/veteran/ekspor', [VeteranController::class, 'ekspor'])->name('veteran.ekspor');
     Route::get('/veteran/{veteran}', [VeteranController::class, 'show'])->whereNumber('veteran')->name('veteran.show');
 
     // Pengajuan ahli waris (UC-13 sampai UC-15). Pola sama dengan cavet. Transisi diperiksa di PengajuanAhliWarisService.

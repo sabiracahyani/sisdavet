@@ -187,9 +187,9 @@ Buat komponen Blade yang dipakai ulang: `x-status-badge`, `x-button`, `x-field`,
 
 ## 10. Yang diambil dan yang ditinggalkan dari tampilan Pusvet
 
-Diambil: identitas merah, sidebar menu per modul, ubin ringkasan per jenis veteran, bilah filter dan pencarian di atas tabel, peta sebaran provinsi.
+Diambil: identitas merah, sidebar menu per modul, ubin ringkasan per jenis veteran, bilah filter dan pencarian di atas tabel, peta sebaran provinsi. Sejak PRD versi 1.1 juga: filter pada data veteran, tombol Unduh CSV pada data veteran (tombol sekunder di kanan atas), dan ubin ringkasan jumlah pengajuan di halaman ahli waris.
 
-Ditinggalkan: header bergradien merah terang, label form di kiri, menu tanpa label, tombol ekspor (Copy, Excel, PDF, Word) karena tidak ada di PRD, dan isian form yang tidak ada di PRD.
+Ditinggalkan: header bergradien merah terang, label form di kiri, menu tanpa label, tombol ekspor Copy, Excel, PDF, dan Word (hanya CSV yang diambil, karena terbaca Excel tanpa paket tambahan), dan isian form yang tidak ada di PRD.
 
 ## 11. Dilarang
 

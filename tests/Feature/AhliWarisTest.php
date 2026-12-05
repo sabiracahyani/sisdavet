@@ -289,4 +289,26 @@ class AhliWarisTest extends TestCase
         $this->actingAs($this->pengguna('operator.tp2'))->get(route('ahli-waris.show', $pengajuan))->assertOk()->assertDontSee('Alasan rahasia fiktif.');
         $this->actingAs($this->pengguna('operator.tp1'))->get(route('ahli-waris.show', $pengajuan))->assertOk()->assertDontSee('Alasan rahasia fiktif.');
     }
+
+    public function test_ringkasan_pengajuan_mengikuti_cakupan(): void
+    {
+        $this->pengajuanLengkap($this->veteranBandung('3273000000006101', '09000201'));
+        $setuju = $this->pengajuanLengkap($this->veteranBandung('3273000000006102', '09000202'));
+        $this->aturStatus($setuju, KodeStatusPengajuan::DISETUJUI);
+        $tolak = $this->pengajuanLengkap($this->veteranBandung('3273000000006103', '09000203'));
+        $this->aturStatus($tolak, KodeStatusPengajuan::DITOLAK);
+
+        // Satu pengajuan di Surabaya, di luar cakupan TP-II Bandung dan TP-I Jawa Barat.
+        $surabaya = $this->buatVeteranUji($this->satuan('TP-II Surabaya (contoh)'), '3578000000006104', '09000204');
+        PengajuanAhliWaris::create(['veteran_id' => $surabaya->id, 'status_pengajuan_id' => StatusPengajuan::idDari(KodeStatusPengajuan::DITERUSKAN_KE_PUSAT)]);
+
+        $ringkasanTp = ['total' => 3, 'disetujui' => 1, 'ditolak' => 1, 'proses' => 1];
+        $this->actingAs($this->pengguna('operator.tp2'))->get(route('ahli-waris.verifikasi.index'))->assertOk()
+            ->assertViewHas('ringkasan', $ringkasanTp)
+            ->assertSee('Total pengajuan');
+        $this->actingAs($this->pengguna('operator.tp1'))->get(route('ahli-waris.verifikasi.index'))
+            ->assertViewHas('ringkasan', $ringkasanTp);
+        $this->actingAs($this->pengguna('admin.pusat'))->get(route('ahli-waris.penetapan.index'))
+            ->assertViewHas('ringkasan', ['total' => 4, 'disetujui' => 1, 'ditolak' => 1, 'proses' => 2]);
+    }
 }

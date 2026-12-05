@@ -22,6 +22,7 @@ class PenetapanPengajuanController extends Controller
         return view('ahli-waris.antrean', [
             'pengajuan' => AntreanPengajuan::untuk($request, PengajuanAhliWarisPolicy::statusAntrean(KodePeran::PUSAT)),
             'cari' => trim((string) $request->query('cari', '')),
+            'ringkasan' => AntreanPengajuan::ringkasan($request->user()),
             'judul' => 'Penetapan ahli waris',
             'keterangan' => 'Pengajuan yang diteruskan TP-I. Catat hasil sidang Pusat setelah sidang dilaksanakan.',
             'ruteIndex' => 'ahli-waris.penetapan.index',

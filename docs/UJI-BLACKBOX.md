@@ -153,6 +153,8 @@ Catatan BB-35: akun demo hanya ada satu per peran dan semuanya berada di jalur T
 | BB-67 | Sebaran memakai domisili | Bandingkan jumlah DKI Jakarta dengan Data veteran (provinsi domisili) | Angka sama walau satuan pendaftarnya TP-II Bandung atau Bogor | | |
 | BB-68 | Cakupan TP-II | Sebagai `operator.tp2`, buka Dashboard | Provinsi di luar cakupan berwarna abu-abu tanpa angka | | |
 | BB-69 | Cakupan TP-I | Sebagai `operator.tp1`, buka Dashboard | Angka hanya dari veteran TP-II Bandung dan Bogor | | |
+| BB-105 | Filter tahun penetapan | Pilih Tahun penetapan 2025, Terapkan | Ubin, warna peta, tabel peringkat, dan rincian hanya menghitung veteran yang ditetapkan tahun 2025. Keterangan menyebut tahunnya | | |
+| BB-106 | Gabungan tahun dan status | Dengan tahun 2025 aktif, pilih Meninggal, lalu klik satu provinsi | Tahun tetap terpilih. Angka hanya veteran meninggal yang ditetapkan tahun 2025 | | |
 
 ## UC-13 Ajukan Pendaftaran Ahli Waris (FR-018)
 
@@ -222,12 +224,12 @@ Catatan BB-35: akun demo hanya ada satu per peran dan semuanya berada di jalur T
 | UC-07 Verifikasi Akhir | 2 | | |
 | UC-08 Kelola Hasil Penetapan | 7 | | |
 | UC-09 Lihat Data Veteran | 8 | | |
-| UC-10 Lihat Dashboard | 6 | | |
+| UC-10 Lihat Dashboard | 8 | | |
 | UC-13 Ajukan Ahli Waris | 10 | | |
 | UC-14 Verifikasi Ahli Waris | 9 | | |
 | UC-15 Tetapkan Ahli Waris | 8 | | |
 | Riwayat status | 3 | | |
-| **Total** | **104** | | |
+| **Total** | **106** | | |
 
 ## Temuan
 

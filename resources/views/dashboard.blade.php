@@ -11,9 +11,13 @@
     // Untuk kalimat "belum ada", agar tidak terbaca sebagai veteran yang hidup sekaligus meninggal.
     $frasaBelumAda = ['semua' => 'veteran', 'hidup' => 'veteran yang masih hidup', 'meninggal' => 'veteran yang sudah meninggal'];
 
+    // Ditambahkan ke kalimat keterangan bila filter tahun penetapan aktif.
+    // Kata sambung "dan" bila filter status sudah memakai "yang", agar tidak terbaca "yang ... yang".
+    $frasaTahun = $tahun ? ($filter === 'semua' ? ' yang' : ' dan').' ditetapkan tahun '.$tahun : '';
+
     // Tautan dashboard dengan filter saat ini dipertahankan.
     $tautan = fn (array $ubah = []) => route('dashboard', array_filter(
-        array_merge(['status' => $filter === 'semua' ? null : $filter, 'provinsi' => $terpilih?->id], $ubah),
+        array_merge(['status' => $filter === 'semua' ? null : $filter, 'tahun' => $tahun, 'provinsi' => $terpilih?->id], $ubah),
         fn ($nilai) => $nilai !== null,
     ));
 
@@ -31,8 +35,9 @@
     <x-page-header judul="Dashboard"
                    :keterangan="$pengguna->kodePeran()->label().', '.$pengguna->satuan->nama" />
 
-    {{-- Filter hidup atau meninggal berlaku untuk ubin, peta, tabel, dan rincian (FR-016). --}}
-    <nav aria-label="Filter status hidup veteran" class="mb-4 flex flex-wrap items-center gap-3">
+    {{-- Filter hidup atau meninggal dan tahun penetapan berlaku untuk ubin, peta, tabel, dan rincian (FR-016). --}}
+    <div class="mb-4 flex flex-wrap items-center gap-x-8 gap-y-3">
+    <nav aria-label="Filter status hidup veteran" class="flex flex-wrap items-center gap-3">
         <span class="text-sm font-semibold">Tampilkan veteran</span>
         <div class="inline-flex rounded-control border border-line-strong bg-surface p-0.5">
             @foreach ($pilihanFilter as $kunci => $label)
@@ -46,9 +51,32 @@
         </div>
     </nav>
 
+    {{-- Tanpa JavaScript: pilih tahun lalu Terapkan. Filter status dan provinsi terpilih ikut dibawa. --}}
+    <form method="get" action="{{ route('dashboard') }}" class="flex flex-wrap items-center gap-3" aria-label="Filter tahun penetapan">
+        @if ($filter !== 'semua')
+            <input type="hidden" name="status" value="{{ $filter }}">
+        @endif
+        @if ($terpilih)
+            <input type="hidden" name="provinsi" value="{{ $terpilih->id }}">
+        @endif
+        <label for="tahun" class="text-sm font-semibold">Tahun penetapan</label>
+        <select id="tahun" name="tahun"
+                class="h-11 md:h-10 px-3 rounded-control border border-line-strong bg-surface text-base md:text-sm text-ink">
+            <option value="">Semua tahun</option>
+            @foreach ($pilihanTahun as $t)
+                <option value="{{ $t }}" @selected($tahun === $t)>{{ $t }}</option>
+            @endforeach
+        </select>
+        <x-button varian="sekunder" type="submit">Terapkan</x-button>
+        @if ($tahun)
+            <x-button varian="tautan" :href="$tautan(['tahun' => null])">Semua tahun</x-button>
+        @endif
+    </form>
+    </div>
+
     {{-- Ubin ringkasan: total dan lima jenis veteran (BR-19). --}}
     <section aria-labelledby="judul-ubin" class="mb-6">
-        <h2 id="judul-ubin" class="sr-only">Ringkasan veteran {{ $keteranganFilter[$filter] }}</h2>
+        <h2 id="judul-ubin" class="sr-only">Ringkasan veteran {{ $keteranganFilter[$filter] }}{{ $frasaTahun }}</h2>
         <dl class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
             <div class="rounded-card border border-brand-900 bg-surface p-4">
                 <dt class="text-sm font-semibold">Total veteran</dt>
@@ -64,7 +92,7 @@
             @endforeach
         </dl>
         <p class="mt-2 text-xs text-muted">
-            Veteran {{ $keteranganFilter[$filter] }} {{ $pusat ? 'di seluruh Indonesia' : 'dari satuan dalam cakupan Anda' }}.
+            Veteran {{ $keteranganFilter[$filter] }}{{ $frasaTahun }} {{ $pusat ? 'di seluruh Indonesia' : 'dari satuan dalam cakupan Anda' }}.
             Provinsi dihitung dari domisili veteran, bukan lokasi satuan pendaftar.
         </p>
     </section>
@@ -136,7 +164,7 @@
                     <p class="mt-2 text-sm">Provinsi ini di luar cakupan satuan Anda, jadi angkanya tidak ditampilkan.</p>
                 @else
                     <h3 class="text-xl font-semibold">{{ $terpilih->nama }}</h3>
-                    <p class="mt-1 text-sm text-muted">Veteran {{ $keteranganFilter[$filter] }} berdomisili di provinsi ini.</p>
+                    <p class="mt-1 text-sm text-muted">Veteran {{ $keteranganFilter[$filter] }}{{ $frasaTahun }} berdomisili di provinsi ini.</p>
                     <dl class="mt-4 divide-y divide-line text-sm">
                         @foreach ($jenis as $j)
                             <div class="flex items-baseline justify-between gap-4 py-2">
@@ -169,11 +197,11 @@
 
         @if ($berisi->isEmpty())
             <div class="rounded-card border border-line bg-surface p-6">
-                <p class="font-semibold">Belum ada {{ $frasaBelumAda[$filter] }} dalam cakupan Anda.</p>
+                <p class="font-semibold">Belum ada {{ $frasaBelumAda[$filter] }}{{ $frasaTahun }} dalam cakupan Anda.</p>
                 <p class="mt-1 text-sm text-muted">Data veteran terbit saat Admin Pusat menetapkan cavet Memenuhi syarat.</p>
             </div>
         @else
-            <x-table keterangan="Peringkat provinsi menurut jumlah veteran {{ $keteranganFilter[$filter] }}">
+            <x-table keterangan="Peringkat provinsi menurut jumlah veteran {{ $keteranganFilter[$filter] }}{{ $frasaTahun }}">
                 <thead>
                     <tr>
                         <th scope="col" class="w-12">No</th>
@@ -203,7 +231,7 @@
                 </tbody>
             </x-table>
             @if ($nolDalamCakupan > 0)
-                <p class="mt-2 text-xs text-muted">{{ $nolDalamCakupan }} provinsi lain dalam cakupan Anda belum memiliki {{ $frasaBelumAda[$filter] }}.</p>
+                <p class="mt-2 text-xs text-muted">{{ $nolDalamCakupan }} provinsi lain dalam cakupan Anda belum memiliki {{ $frasaBelumAda[$filter] }}{{ $frasaTahun }}.</p>
             @endif
         @endif
     </section>

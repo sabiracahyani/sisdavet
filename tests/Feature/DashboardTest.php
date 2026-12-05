@@ -174,4 +174,61 @@ class DashboardTest extends TestCase
         $this->assertSame($jumlah, Veteran::distinct('npv')->count('npv'));
         $this->assertSame(0, Cavet::where('nik', 'not like', '99%')->count());
     }
+
+    public function test_filter_tahun_penetapan_sama_dengan_hitungan_langsung(): void
+    {
+        $this->seed(DemoVeteranSeeder::class);
+
+        foreach (['operator.tp2', 'admin.pusat'] as $username) {
+            $pengguna = $this->pengguna($username);
+            $veteranCakupan = Veteran::dalamCakupan($pengguna)
+                ->with('cavet:id,provinsi_id', 'cavet.penetapan:id,cavet_id,tanggal_sidang', 'golongan.jenisVeteran:id,kode')
+                ->get();
+            $tahunHarapan = $veteranCakupan->map(fn ($v) => (int) $v->cavet->penetapan->tanggal_sidang->format('Y'))
+                ->unique()->sortDesc()->values()->all();
+
+            $awal = $this->actingAs($pengguna)->get(route('dashboard'))->assertOk();
+            $this->assertSame($tahunHarapan, $awal->viewData('pilihanTahun'), "Pilihan tahun {$username}");
+            $this->assertGreaterThan(1, count($tahunHarapan), 'Data demo harus memuat lebih dari satu tahun.');
+
+            foreach ($tahunHarapan as $tahun) {
+                foreach (['semua' => null, 'meninggal' => false] as $kunci => $hidup) {
+                    $respons = $this->actingAs($pengguna)->get(route('dashboard', ['tahun' => $tahun, 'status' => $kunci]))->assertOk();
+                    $harapan = $veteranCakupan
+                        ->filter(fn ($v) => (int) $v->cavet->penetapan->tanggal_sidang->format('Y') === $tahun)
+                        ->when($hidup !== null, fn ($v) => $v->where('hidup', $hidup));
+
+                    $this->assertSame($tahun, $respons->viewData('tahun'));
+                    $this->assertSame($harapan->count(), $respons->viewData('total'), "Total {$username} {$tahun} {$kunci}");
+                    foreach (DashboardService::URUTAN_JENIS as $kode) {
+                        $this->assertSame(
+                            $harapan->filter(fn ($v) => $v->golongan->jenisVeteran->kode === $kode)->count(),
+                            $respons->viewData('ringkasan')[$kode],
+                            "Jenis {$kode} {$username} {$tahun} {$kunci}",
+                        );
+                    }
+                    foreach ($respons->viewData('provinsi')->where('dalamCakupan', true) as $baris) {
+                        $this->assertSame(
+                            $harapan->filter(fn ($v) => $v->cavet->provinsi_id === $baris->id)->count(),
+                            $baris->jumlah,
+                            "Provinsi {$baris->nama} {$username} {$tahun} {$kunci}",
+                        );
+                    }
+                }
+            }
+        }
+
+        // Tahun tanpa data atau bukan angka diabaikan: kembali ke semua tahun.
+        $pusat = $this->pengguna('admin.pusat');
+        $this->actingAs($pusat)->get(route('dashboard', ['tahun' => 1990]))->assertOk()
+            ->assertViewHas('tahun', null)
+            ->assertViewHas('total', Veteran::count());
+        $this->actingAs($pusat)->get(route('dashboard', ['tahun' => 'abc']))->assertOk()->assertViewHas('tahun', null);
+
+        // Tautan peta dan tombol status membawa tahun yang dipilih, dan keterangan menyebut tahunnya.
+        $tahun = $this->actingAs($pusat)->get(route('dashboard'))->viewData('pilihanTahun')[0];
+        $this->actingAs($pusat)->get(route('dashboard', ['tahun' => $tahun]))
+            ->assertSee(e(route('dashboard', ['status' => 'hidup', 'tahun' => $tahun])), false)
+            ->assertSee("yang ditetapkan tahun {$tahun}");
+    }
 }

@@ -37,9 +37,10 @@ class DashboardService
      * Jumlah veteran per provinsi domisili dan per jenis, dalam satu query.
      *
      * @param  bool|null  $hidup  true hanya hidup, false hanya meninggal, null semua
+     * @param  int|null  $tahun  tahun penetapan MS (tanggal sidang), null semua tahun
      * @return Collection<int, object{provinsi_id: int, kode_jenis: string, jumlah: int}>
      */
-    public function hitungVeteran(Pengguna $pengguna, ?bool $hidup): Collection
+    public function hitungVeteran(Pengguna $pengguna, ?bool $hidup, ?int $tahun = null): Collection
     {
         $idSatuan = $pengguna->satuanTerjangkauIds();
 
@@ -50,6 +51,11 @@ class DashboardService
             ->whereNull('cavet.deleted_at')
             ->when($idSatuan !== null, fn ($q) => $q->whereIn('cavet.satuan_id', $idSatuan))
             ->when($hidup !== null, fn ($q) => $q->where('veteran.hidup', $hidup))
+            // Tahun diambil dari tanggal sidang penetapan MS yang melahirkan data veteran.
+            // TODO validasi: dasar tahun (tanggal sidang atau tanggal KEP) belum dikonfirmasi Pusvet.
+            ->when($tahun !== null, fn ($q) => $q
+                ->join('penetapan_cavet', 'penetapan_cavet.cavet_id', '=', 'cavet.id')
+                ->whereYear('penetapan_cavet.tanggal_sidang', $tahun))
             ->groupBy('cavet.provinsi_id', 'jenis_veteran.kode')
             ->get(['cavet.provinsi_id', 'jenis_veteran.kode as kode_jenis', DB::raw('count(*) as jumlah')])
             ->map(function ($baris) {
@@ -71,9 +77,9 @@ class DashboardService
      *     cavetPerStatus: Collection,
      * }
      */
-    public function untuk(Pengguna $pengguna, ?bool $hidup): array
+    public function untuk(Pengguna $pengguna, ?bool $hidup, ?int $tahun = null): array
     {
-        $hitungan = $this->hitungVeteran($pengguna, $hidup);
+        $hitungan = $this->hitungVeteran($pengguna, $hidup, $tahun);
         $jenis = JenisVeteran::whereIn('kode', self::URUTAN_JENIS)->get(['id', 'kode', 'nama'])
             ->sortBy(fn ($j) => array_search($j->kode, self::URUTAN_JENIS, true))
             ->values();
@@ -94,6 +100,27 @@ class DashboardService
             'ambang' => PetaProvinsi::ambang($maksimum),
             'cavetPerStatus' => $this->cavetPerStatus($pengguna),
         ];
+    }
+
+    /**
+     * Tahun penetapan yang punya veteran dalam cakupan pengguna, terbaru dulu. Dipakai sebagai pilihan filter.
+     *
+     * @return int[]
+     */
+    public function pilihanTahun(Pengguna $pengguna): array
+    {
+        $idSatuan = $pengguna->satuanTerjangkauIds();
+
+        return DB::table('veteran')
+            ->join('cavet', 'cavet.id', '=', 'veteran.cavet_id')
+            ->join('penetapan_cavet', 'penetapan_cavet.cavet_id', '=', 'cavet.id')
+            ->whereNull('cavet.deleted_at')
+            ->when($idSatuan !== null, fn ($q) => $q->whereIn('cavet.satuan_id', $idSatuan))
+            ->selectRaw('distinct extract(year from penetapan_cavet.tanggal_sidang)::int as tahun')
+            ->orderByDesc('tahun')
+            ->pluck('tahun')
+            ->map(fn ($t) => (int) $t)
+            ->all();
     }
 
     /**

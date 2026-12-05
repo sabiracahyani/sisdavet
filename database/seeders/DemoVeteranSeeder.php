@@ -110,12 +110,14 @@ class DemoVeteranSeeder extends Seeder
                             'catatan' => 'Data demo fiktif dari seeder.',
                         ]);
 
+                        // Tahun sidang dibuat bervariasi (2024 sampai 2026) agar filter tahun di dashboard terlihat.
+                        $tahunSidang = 2024 + $nomor % 3;
                         PenetapanCavet::create([
                             'cavet_id' => $cavet->id,
                             'pengguna_id' => $admin->id,
                             'hasil' => HasilPenetapan::MS,
-                            'tanggal_sidang' => '2026-11-20',
-                            'nomor_berita_acara' => "BA-CONTOH/{$nomor}/2026",
+                            'tanggal_sidang' => "{$tahunSidang}-11-20",
+                            'nomor_berita_acara' => "BA-CONTOH/{$nomor}/{$tahunSidang}",
                         ]);
 
                         // Relasi dipasang langsung agar terbitkanNpv tidak memuatnya ulang.

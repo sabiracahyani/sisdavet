@@ -22,7 +22,11 @@ class DashboardController extends Controller
             ? (string) $request->query('status')
             : 'semua';
 
-        $data = $dashboard->untuk($pengguna, self::FILTER[$filter]);
+        // Filter tahun penetapan. Hanya tahun yang ada datanya dalam cakupan yang diterima, selain itu semua tahun.
+        $pilihanTahun = $dashboard->pilihanTahun($pengguna);
+        $tahun = in_array((int) $request->query('tahun'), $pilihanTahun, true) ? (int) $request->query('tahun') : null;
+
+        $data = $dashboard->untuk($pengguna, self::FILTER[$filter], $tahun);
 
         // Provinsi yang diklik pada peta atau tabel. Id yang tidak dikenal diabaikan.
         $terpilih = $data['provinsi']->firstWhere('id', (int) $request->query('provinsi'));
@@ -36,6 +40,8 @@ class DashboardController extends Controller
             'pengguna' => $pengguna,
             'satuanCakupan' => $satuanCakupan,
             'filter' => $filter,
+            'tahun' => $tahun,
+            'pilihanTahun' => $pilihanTahun,
             'terpilih' => $terpilih,
             'petaViewBox' => PetaProvinsi::data()['viewBox'],
             'legenda' => PetaProvinsi::legenda($data['ambang']),

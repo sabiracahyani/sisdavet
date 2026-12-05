@@ -21,7 +21,7 @@ Catatan perubahan:
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
-| 1.1 | 5 Desember 2026 | Tambahan dari perbandingan dengan tampilan sistem informasi veteran Pusvet yang berjalan saat ini: filter dan ekspor CSV pada data veteran (FR-015), dan ringkasan jumlah pengajuan ahli waris (FR-019, FR-020). Semuanya hanya membaca data. Tidak ada tabel, kolom, peran, status, atau transisi baru. **[Perlu Validasi Dosen]** |
+| 1.1 | 5 Desember 2026 | Tambahan dari perbandingan dengan tampilan sistem informasi veteran Pusvet yang berjalan saat ini: filter dan ekspor CSV pada data veteran (FR-015), ringkasan jumlah pengajuan ahli waris (FR-019, FR-020), dan filter tahun penetapan pada dashboard (FR-016). Semuanya hanya membaca data. Tidak ada tabel, kolom, peran, status, atau transisi baru. **[Perlu Validasi Dosen]** |
 ---
 
 # Product Overview
@@ -382,6 +382,7 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
   - Pusat melihat seluruh provinsi. TP-II dan TP-I hanya melihat angka pada provinsi dalam cakupan satuannya.
   - Filter hidup atau meninggal tersedia dan veteran meninggal tetap tercatat dalam hitungan.
   - Angka dashboard sama dengan hasil hitung data pada basis data uji.
+  - Filter tahun penetapan (versi 1.1) menyaring ubin, peta, tabel, dan rincian provinsi menurut tahun tanggal sidang penetapan MS. Pilihan tahun hanya tahun yang punya veteran dalam cakupan aktor, dan dapat digabung dengan filter hidup atau meninggal **[Perlu Validasi Dosen]**. Dasar tahun (tanggal sidang atau tanggal KEP) **[Perlu Validasi Pusvet]**.
 
 ### FR-017 Pengelolaan akun operator
 - **Sumber:** UC-11

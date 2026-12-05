@@ -23,7 +23,7 @@ Tanggal uji: ...................  Penguji: ...................  Lingkungan: loka
    - Cavet B `3273000000000002` (jalur TMS)
    - Cavet C `3273000000000003` (jalur ditolak)
    - Cavet D `3273000000000004` (untuk dihapus)
-5. Berkas uji: dua atau tiga PDF, JPG, atau PNG kecil, satu berkas `.docx`, dan satu berkas di atas 5 MB.
+5. Berkas uji: dua atau tiga PDF, JPG, atau PNG kecil, satu berkas `.docx`, satu berkas antara 2 dan 4 MB, satu berkas sedikit di atas 4 MB, dan satu berkas di atas 12 MB.
 6. Veteran demo: 41 orang bernama "Veteran Contoh NN" dengan NIK berawalan `99`, tersebar di TP-II Bandung, Bogor, Surabaya, dan Malang.
 
 Kolom **Langkah** memakai nama menu dan tombol seperti yang tampil di aplikasi.
@@ -83,7 +83,9 @@ Kolom **Langkah** memakai nama menu dan tombol seperti yang tampil di aplikasi.
 | No | Skenario | Langkah | Hasil yang diharapkan | Hasil sebenarnya | Status |
 |---|---|---|---|---|---|
 | BB-29 | Unggah tipe salah | Tab Dokumen Cavet A, pilih jenis, unggah `.docx` | Ditolak: "Berkas harus berupa PDF, JPG, atau PNG." | | |
-| BB-30 | Unggah terlalu besar | Unggah berkas di atas 5 MB | Ditolak: "Ukuran berkas paling besar 5 MB." | | |
+| BB-30 | Unggah terlalu besar | Unggah berkas sedikit di atas 4 MB | Ditolak: "Ukuran berkas paling besar 4 MB." | | |
+| BB-117 | Unggah 2 sampai 4 MB | Unggah PDF berukuran sekitar 3 MB | Tersimpan dengan pesan berhasil | | |
+| BB-118 | Unggah jauh di atas batas | Unggah berkas di atas 12 MB | Halaman "Berkas terlalu besar" (kode 413) dengan tautan kembali ke halaman sebelumnya, bukan galat 500 | | |
 | BB-31 | Unggah tanpa memilih jenis | Pilih berkas, jenis dokumen dikosongkan | Ditolak: "Pilih jenis dokumen." | | |
 | BB-32 | Unggah valid | Unggah satu PDF untuk FV-1 | Pesan berhasil. Baris FV-1 menampilkan nama berkas dan ukuran | | |
 | BB-33 | Unggah ulang jenis yang sama | Unggah berkas lain untuk FV-1 | Berkas lama tergantikan, tetap satu baris FV-1 | | |
@@ -228,7 +230,7 @@ Catatan BB-35: akun demo hanya ada satu per peran dan semuanya berada di jalur T
 | UC-01 Login | 12 | | |
 | Pembatasan akses | 7 | | |
 | UC-02 Kelola Data Cavet | 16 | | |
-| UC-03 Upload Dokumen Cavet | 7 | | |
+| UC-03 Upload Dokumen Cavet | 9 | | |
 | UC-04 Lihat Data Cavet | 4 | | |
 | UC-05, UC-06, UC-12 Verifikasi Berkas Cavet | 12 | | |
 | UC-07 Verifikasi Akhir | 2 | | |
@@ -239,7 +241,7 @@ Catatan BB-35: akun demo hanya ada satu per peran dan semuanya berada di jalur T
 | UC-14 Verifikasi Ahli Waris | 9 | | |
 | UC-15 Tetapkan Ahli Waris | 8 | | |
 | Riwayat status | 3 | | |
-| **Total** | **116** | | |
+| **Total** | **118** | | |
 
 ## Temuan
 

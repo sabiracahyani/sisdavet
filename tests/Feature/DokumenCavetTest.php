@@ -87,7 +87,7 @@ class DokumenCavetTest extends TestCase
         $this->actingAs($tp2)->post($url, [
             'jenis_dokumen_id' => $this->jenis('FV-1'),
             'berkas' => UploadedFile::fake()->create('besar.pdf', config('sisdavet.dokumen_maks_kb') + 1, 'application/pdf'),
-        ])->assertSessionHasErrors(['berkas' => 'Ukuran berkas paling besar 5 MB.']);
+        ])->assertSessionHasErrors(['berkas' => 'Ukuran berkas paling besar 4 MB.']);
 
         // FV-7 diunggah TP-I, dan dokumen ahli waris bukan untuk cavet.
         foreach (['FV-7', 'Surat kematian'] as $nama) {
@@ -178,7 +178,7 @@ class DokumenCavetTest extends TestCase
             ->call('POST', route('cavet.dokumen.store', $cavet), server: ['CONTENT_LENGTH' => 100 * 1024 * 1024, 'HTTP_REFERER' => $asal])
             ->assertStatus(413)
             ->assertSee('Berkas terlalu besar')
-            ->assertSee('Ukuran berkas paling besar 5 MB.')
+            ->assertSee('Ukuran berkas paling besar 4 MB.')
             ->assertSee('href="'.e($asal).'"', false);
 
         // Tautan kembali hanya ke situs ini sendiri.

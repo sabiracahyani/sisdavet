@@ -731,7 +731,7 @@ Asumsi berikut dipakai untuk membangun ERD v3.2 karena jawaban resminya belum ad
 | A-11 | Pengembalian oleh TP-II berarti dikembalikan ke pemohon dengan status DIKEMBALIKAN dan batas 14 hari kerja. | [Perlu Validasi Pusvet] |
 | A-12 | TP-I membawahi TP-II. Satu TP-II berinduk ke satu TP-I. Satuan Pusat tidak terikat satu provinsi. | [Perlu Validasi Pusvet] |
 | A-13 | Akun operator dibuat Admin Pusat lewat UC-11 atau lewat seeder. Reset kata sandi mandiri tidak tersedia. | [Perlu Validasi Dosen] |
-| A-14 | Berkas disimpan pada penyimpanan lokal privat. Batas ukuran dan tipe file ditetapkan pengembang. | [Perlu Validasi Dosen] |
+| A-14 | Berkas disimpan pada penyimpanan lokal privat. Batas ukuran dan tipe file ditetapkan pengembang: PDF, JPG, atau PNG, paling besar 4 MB per berkas (menyesuaikan batas kiriman Vercel sekitar 4,5 MB). | [Perlu Validasi Dosen] |
 
 # Constraints
 

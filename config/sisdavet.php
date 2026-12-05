@@ -17,7 +17,9 @@ return [
     // Tipe dan ukuran berkas unggahan ditetapkan pengembang dan bisa diubah di sini.
     // TODO validasi: A-14
     'dokumen_tipe' => ['pdf', 'jpg', 'jpeg', 'png'],
-    'dokumen_maks_kb' => 5120,
+    // 4 MB karena batas kiriman Vercel sekitar 4,5 MB per permintaan (deploy produksi).
+    // php.ini lokal harus mengizinkan lebih besar dari ini (upload_max_filesize, post_max_size).
+    'dokumen_maks_kb' => 4096,
 
     // Batas perbaikan berkas yang dikembalikan (BR-03, FR-022).
     // Hari kerja Senin sampai Jumat. Libur nasional belum dihitung karena PRD tidak menyediakan datanya.

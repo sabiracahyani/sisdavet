@@ -42,6 +42,8 @@ Kolom **Langkah** memakai nama menu dan tombol seperti yang tampil di aplikasi.
 | BB-08 | Halaman tanpa login | Keluar, lalu buka `http://127.0.0.1:8000/cavet` langsung | Dialihkan ke halaman masuk | | |
 | BB-09 | Tidak ada registrasi publik | Periksa halaman masuk | Tidak ada tautan daftar akun atau lupa kata sandi | | |
 | BB-10 | Keluar | Klik Keluar | Kembali ke halaman masuk. Membuka `/dashboard` setelahnya dialihkan ke halaman masuk | | |
+| BB-109 | Tampilkan kata sandi | Di halaman masuk, ketik kata sandi, klik ikon mata di ujung kanan kolom | Kata sandi terlihat sebagai teks dan ikon berubah menjadi mata dicoret. Klik lagi, kata sandi kembali tersembunyi | | |
+| BB-110 | Masuk saat kata sandi terlihat | Tampilkan kata sandi dengan ikon mata, lalu klik Masuk dengan akun benar | Masuk ke Dashboard seperti BB-01 | | |
 
 ## Pembatasan akses menurut peran dan satuan (FR-002, SC-04)
 
@@ -70,6 +72,11 @@ Kolom **Langkah** memakai nama menu dan tombol seperti yang tampil di aplikasi.
 | BB-26 | Batal hapus | Pada cavet Draft lain, klik Hapus draft lalu Batal di dialog | Cavet tidak terhapus | | |
 | BB-27 | Cavet non-Draft tidak bisa diubah atau dihapus | Setelah Cavet A diteruskan (BB-42), buka detailnya | Tombol Ubah data dan Hapus draft tidak tersedia | | |
 | BB-28 | Cavet Ditolak hanya baca | Setelah BB-50, buka Cavet C sebagai `operator.tp2` | Catatan penolakan tampil. Tidak ada tombol ubah atau ajukan ulang | | |
+| BB-111 | Cari pilihan provinsi | Pada Tambah cavet, klik Provinsi domisili, ketik `jawa` | Daftar hanya berisi Jawa Barat, Jawa Tengah, dan Jawa Timur. Klik salah satu, nama provinsi tampil di kolom | | |
+| BB-112 | Pilih dengan keyboard | Pada Kategori pemohon, ketik sebagian nama kategori, tekan panah bawah lalu Enter | Kategori yang disorot terpilih. Formulir tidak terkirim saat Enter ditekan | | |
+| BB-113 | Cari usul golongan | Pada Usul golongan, ketik `seroja` | Hanya golongan Seroja yang tampil, dengan judul kelompok SEROJA. Daftar terbuka ke atas dan tidak menutupi tombol Simpan | | |
+| BB-114 | Kata kunci tidak cocok | Pada Provinsi domisili, ketik `xyz`, lalu pindah ke kolom lain | Daftar menampilkan "Tidak ada pilihan yang cocok." Setelah pindah kolom, isian kembali ke pilihan sebelumnya | | |
+| BB-115 | Pilihan tersimpan saat diubah | Simpan cavet dengan provinsi dan usul golongan terpilih, lalu buka Ubah data | Kolom provinsi dan usul golongan menampilkan pilihan yang tersimpan dan masih bisa dicari ulang | | |
 
 ## UC-03 Upload Dokumen Cavet (FR-007)
 
@@ -137,6 +144,7 @@ Catatan BB-35: akun demo hanya ada satu per peran dan semuanya berada di jalur T
 | BB-61 | Cari dengan NPV | Data veteran, cari NPV dengan atau tanpa titik | Veteran yang sesuai tampil | | |
 | BB-62 | Cari dengan NIK | Cari NIK 16 digit | Veteran yang sesuai tampil | | |
 | BB-63 | Baca saja | Buka detail veteran | Tidak ada tombol ubah atau hapus data veteran | | |
+| BB-116 | Status di rincian veteran | Buka detail satu veteran hidup dan satu veteran meninggal | Tidak ada lencana di samping nama. Baris Status di bawah NPV menulis Hidup atau Meninggal, dan Tanggal meninggal terisi untuk yang meninggal | | |
 | BB-99 | Filter jenis veteran | Data veteran, pilih Jenis veteran Seroja, Terapkan | Hanya veteran Seroja yang tampil. Jumlah "N veteran sesuai filter" sama dengan isi daftar | | |
 | BB-100 | Filter provinsi dan status | Pilih Provinsi domisili dan Status Meninggal, Terapkan | Hanya veteran meninggal yang berdomisili di provinsi itu yang tampil | | |
 | BB-101 | Pilihan provinsi sesuai cakupan | Sebagai `operator.tp2`, buka pilihan Provinsi domisili | Hanya provinsi domisili veteran dari TP-II Bandung yang tersedia | | |
@@ -217,21 +225,21 @@ Catatan BB-35: akun demo hanya ada satu per peran dan semuanya berada di jalur T
 
 | Use case | Jumlah kasus | Berhasil | Gagal |
 |---|---|---|---|
-| UC-01 Login | 10 | | |
+| UC-01 Login | 12 | | |
 | Pembatasan akses | 7 | | |
-| UC-02 Kelola Data Cavet | 11 | | |
+| UC-02 Kelola Data Cavet | 16 | | |
 | UC-03 Upload Dokumen Cavet | 7 | | |
 | UC-04 Lihat Data Cavet | 4 | | |
 | UC-05, UC-06, UC-12 Verifikasi Berkas Cavet | 12 | | |
 | UC-07 Verifikasi Akhir | 2 | | |
 | UC-08 Kelola Hasil Penetapan | 7 | | |
-| UC-09 Lihat Data Veteran | 10 | | |
+| UC-09 Lihat Data Veteran | 11 | | |
 | UC-10 Lihat Dashboard | 8 | | |
 | UC-13 Ajukan Ahli Waris | 10 | | |
 | UC-14 Verifikasi Ahli Waris | 9 | | |
 | UC-15 Tetapkan Ahli Waris | 8 | | |
 | Riwayat status | 3 | | |
-| **Total** | **108** | | |
+| **Total** | **116** | | |
 
 ## Temuan
 

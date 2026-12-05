@@ -22,6 +22,7 @@ Catatan perubahan:
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 1.1 | 5 Desember 2026 | Tambahan dari perbandingan dengan tampilan sistem informasi veteran Pusvet yang berjalan saat ini: filter serta ekspor CSV, Excel, dan cetak (PDF lewat browser) pada data veteran (FR-015), ringkasan jumlah pengajuan ahli waris (FR-019, FR-020), dan filter tahun penetapan pada dashboard (FR-016). Semuanya hanya membaca data. Tidak ada tabel, kolom, peran, status, atau transisi baru. **[Perlu Validasi Dosen]** |
+| 1.1 | 5 Desember 2026 | Revisi tampilan atas permintaan penulis: tombol tampilkan kata sandi pada halaman masuk (FR-001), pilihan dengan pencarian pada form cavet (FR-003, FR-004), dan status hidup atau meninggal pada detail veteran ditulis sebagai rincian, bukan lencana (FR-015). Tidak mengubah aturan bisnis, data, atau alur. |
 ---
 
 # Product Overview
@@ -233,6 +234,7 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
   - Akun aktif dengan kredensial benar berhasil masuk dan diarahkan ke dashboard sesuai peran.
   - Akun nonaktif atau kredensial salah ditolak dengan pesan yang jelas.
   - Halaman selain login tidak dapat diakses tanpa autentikasi.
+  - Isian kata sandi memiliki tombol untuk menampilkan dan menyembunyikan isinya (versi 1.1).
 
 ### FR-002 Pembatasan akses menurut peran dan hierarki satuan
 - **Sumber:** UC-04, UC-09, UC-10, dan kondisi awal semua use case
@@ -254,6 +256,7 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
   - NIK yang pernah berstatus TMS dapat didaftarkan sebagai cavet baru dan riwayat TMS sebelumnya tetap tersimpan. NIK yang pernah berstatus DITOLAK juga diizinkan **[Perlu Validasi Dosen]**.
   - Data yang valid tersimpan dengan status DRAFT dan satu baris riwayat status tercatat.
   - Daftar cavet hanya menampilkan cavet milik unit aktor beserta statusnya.
+  - Pilihan kategori pemohon, status pendaftar, provinsi domisili, dan usul golongan dapat dicari dengan mengetik sebagian teksnya. Nilai yang dikirim tetap id pilihan yang sama (versi 1.1).
 
 ### FR-004 Ubah data cavet
 - **Sumber:** UC-02 (alternatif 5, 6, 8, 9)
@@ -367,6 +370,7 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
   - Daftar hanya memuat veteran dalam cakupan hierarki aktor.
   - Pencarian berdasarkan NPV atau NIK mengembalikan veteran yang sesuai.
   - Tidak ada fitur ubah atau hapus data veteran.
+  - Detail veteran menampilkan status hidup atau meninggal sebagai rincian di bawah NPV, bersama golongan, jenis veteran, dan tanggal meninggal (versi 1.1).
   - Filter jenis veteran (diturunkan lewat golongan), provinsi domisili, dan status hidup atau meninggal dapat dipakai sendiri atau digabung dengan pencarian. Pilihan provinsi hanya memuat provinsi domisili veteran dalam cakupan aktor.
   - Unduh Excel (.xlsx), Unduh CSV, dan Cetak / PDF berisi baris yang sama dengan daftar pada filter yang aktif, tanpa batas halaman, dan tidak memuat veteran di luar cakupan aktor. NIK dan NPV tetap utuh saat dibuka di Excel.
   - PDF dibuat lewat dialog cetak browser (pilihan Simpan sebagai PDF) dari halaman cetak yang memuat cakupan, filter, waktu cetak, dan pencetak. Server tidak membuat berkas PDF sendiri.

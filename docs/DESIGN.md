@@ -106,6 +106,13 @@ Setiap status memakai lencana berisi teks kapital kecil seperti di basis data, d
 - Penanda wajib berupa kata "(wajib)" pada label, bukan hanya tanda bintang.
 - NIK: `inputmode="numeric"`, 16 digit, monospasi. Tanggal memakai input tanggal bawaan peramban.
 - Pilihan golongan dikelompokkan per jenis veteran (`optgroup`), misalnya kelompok "PKRI" berisi Golongan A sampai E. Label opsi memuat jenis, contoh "Golongan A (PKRI)".
+- Pilihan pada form cavet (kategori pemohon, status pendaftar, provinsi domisili, usul golongan) memakai pilihan dengan pencarian: tandai `select` dengan `data-cari`, lalu `app.js` memasang isian teks berpola combobox ARIA di atasnya.
+  - Mengetik menyaring daftar tanpa membedakan huruf besar dan kecil. Bila tidak ada yang cocok, daftar menulis "Tidak ada pilihan yang cocok."
+  - Panah atas dan bawah menyorot pilihan dengan latar `--brand-100`, Enter memilih tanpa mengirim form, Escape menutup daftar. Pilihan terpilih bercetak tebal.
+  - Judul kelompok (`optgroup`) tetap tampil di daftar. Teks petunjuk memakai `--muted`.
+  - Daftar melayang dengan garis `--line-strong` dan bayangan tipis seperti dialog, tinggi maksimum 256 px, dan terbuka ke atas bila ruang di bawah isian kurang dari 280 px agar tidak menutupi tombol simpan.
+  - Select asli tetap ada dan tersembunyi, sehingga nilai yang dikirim dan validasi server tidak berubah. Tanpa JavaScript, select biasa yang tampil.
+- Isian kata sandi memakai tombol ikon mata di ujung kanan isian, berlabel "Tampilkan kata sandi" atau "Sembunyikan kata sandi" dengan `aria-pressed`. Ikon berganti menjadi mata dicoret saat kata sandi terlihat. Kata sandi disembunyikan lagi saat form dikirim. Tombol baru muncul bila JavaScript aktif.
 - Form panjang dibagi menjadi bagian berjudul: Data pribadi, Alamat dan domisili, Riwayat perjuangan, Usul golongan, Dokumen. Tombol simpan melekat di bawah.
 - Isian form cavet mengikuti Q-13 (FV-1 dan FV-2), bukan tampilan sistem referensi.
 
@@ -118,6 +125,10 @@ Setiap status memakai lencana berisi teks kapital kecil seperti di basis data, d
 
 ### Layar detail cavet dan pengajuan
 - Tiga tab: Data, Dokumen, Riwayat. Lencana status di samping judul.
+
+### Layar detail veteran
+- Judul berisi nama veteran tanpa lencana. Status hidup atau meninggal ditulis sebagai rincian "Status" di kartu NPV, sejajar dengan Golongan, Jenis veteran, dan Tanggal meninggal (empat kolom di layar lebar, dua kolom di layar sempit).
+- Pada daftar veteran, status hidup atau meninggal tetap berupa lencana di kolom Status.
 - Riwayat berupa daftar vertikal: status asal ke tujuan, pelaku, waktu, catatan. Urut terbaru di atas.
 - Dokumen berupa tabel: jenis, nama berkas, ukuran, tombol "Unduh". Unduhan lewat rute berotorisasi.
 
@@ -198,7 +209,7 @@ Hero atau banner promosi, gradien, kaca buram, emoji pada antarmuka, ilustrasi d
 ## 12. Cek sebelum menyatakan layar selesai
 
 1. Memakai kerangka dan komponen yang sama dengan layar sejenis.
-2. Semua status tampil sebagai lencana bertulisan.
+2. Semua status alur (cavet dan pengajuan) tampil sebagai lencana bertulisan. Pengecualian: status hidup atau meninggal di detail veteran ditulis sebagai rincian (lihat Layar detail veteran).
 3. Keadaan kosong, memuat, galat, dan nonaktif sudah ditangani.
 4. Dapat dioperasikan dengan papan ketik, fokus terlihat.
 5. Tidak ada warna atau ukuran mentah di luar token.

@@ -137,7 +137,12 @@ class CavetTest extends TestCase
             ->assertOk()
             ->assertSee('Simpan sebagai draft')
             ->assertSee('<optgroup label="PKRI">', false)
-            ->assertSee('Golongan A (PKRI)');
+            ->assertSee('Golongan A (PKRI)')
+            // Keempat pilihan mendapat kotak pencarian di peramban (app.js).
+            ->assertSee('<select id="kategori_id" name="kategori_id" data-cari', false)
+            ->assertSee('<select id="status_pendaftar" name="status_pendaftar" data-cari', false)
+            ->assertSee('<select id="provinsi_id" name="provinsi_id" data-cari', false)
+            ->assertSee('<select id="usul_golongan_id" name="usul_golongan_id" data-cari', false);
     }
 
     public function test_daftar_hanya_memuat_cavet_dalam_cakupan_dan_mendukung_pencarian(): void

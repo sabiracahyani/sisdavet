@@ -14,9 +14,6 @@
             <a href="{{ route('veteran.index') }}" class="text-brand-900 hover:underline">Data veteran</a>
             <span aria-hidden="true">/</span> {{ $cavet->nama }}
         </x-slot:remah>
-        <x-slot:lencana>
-            <x-status-badge :label="$veteran->hidup ? 'Hidup' : 'Meninggal'" :nada="$veteran->hidup ? 'berhasil' : 'slate'" />
-        </x-slot:lencana>
         <x-slot:aksi>
             @can('create', [App\Models\PengajuanAhliWaris::class, $veteran])
                 <x-button :href="route('ahli-waris.create', ['veteran' => $veteran->id])">Ajukan ahli waris</x-button>
@@ -29,7 +26,7 @@
         <section aria-labelledby="judul-npv" class="rounded-card border border-line bg-surface p-4 md:p-6">
             <h2 id="judul-npv" class="text-xl font-semibold">Nomor Pokok Veteran</h2>
             <p class="angka-tetap mt-2 text-3xl font-semibold text-brand-900">{{ $veteran->npv_tampil }}</p>
-            <dl class="mt-4 grid gap-x-6 gap-y-4 md:grid-cols-3">
+            <dl class="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                     <dt class="text-sm text-muted">Golongan</dt>
                     <dd class="mt-0.5">{{ $veteran->golongan->nama }} ({{ $veteran->golongan->jenisVeteran->kode }})</dd>
@@ -37,6 +34,11 @@
                 <div>
                     <dt class="text-sm text-muted">Jenis veteran</dt>
                     <dd class="mt-0.5">{{ $veteran->golongan->jenisVeteran->nama }}</dd>
+                </div>
+                {{-- Status hidup ditulis sebagai rincian, bukan lencana di samping nama. --}}
+                <div>
+                    <dt class="text-sm text-muted">Status</dt>
+                    <dd class="mt-0.5 font-semibold">{{ $veteran->hidup ? 'Hidup' : 'Meninggal' }}</dd>
                 </div>
                 <div>
                     <dt class="text-sm text-muted">Tanggal meninggal</dt>

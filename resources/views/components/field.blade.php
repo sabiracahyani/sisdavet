@@ -5,6 +5,8 @@
     Dengan slot, isian lain (select, textarea) diletakkan di slot dan wajib memakai id yang sama
     (bawaan sama dengan name) serta aria-describedby ke "{id}-bantuan" dan "{id}-galat" bila ada.
     Prop id dipakai bila satu halaman memuat dua isian dengan name yang sama.
+    Isian kata sandi mendapat tombol mata untuk menampilkan atau menyembunyikan isinya (data-intip-sandi di app.js).
+    Tombol disembunyikan sampai JavaScript aktif, jadi tanpa JavaScript isian tetap berfungsi biasa.
 --}}
 @props(['label', 'name', 'id' => null, 'wajib' => false, 'bantuan' => null, 'type' => 'text', 'nilai' => null])
 
@@ -34,7 +36,20 @@
     @endif
 
     <div class="row-start-3 mt-1">
-        @if ($slot->isEmpty())
+        @if ($slot->isEmpty() && $type === 'password')
+            <div class="relative" data-intip-sandi>
+                <input id="{{ $id }}" name="{{ $name }}" type="password"
+                       @if ($wajib) required @endif
+                       @if ($deskripsi) aria-describedby="{{ $deskripsi }}" @endif
+                       @if ($galat) aria-invalid="true" @endif
+                       {{ $attributes->merge(['class' => $kelasIsian.' pr-12']) }}>
+                <button type="button" hidden aria-controls="{{ $id }}" aria-pressed="false" aria-label="Tampilkan kata sandi"
+                        class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-control text-muted hover:text-brand-900">
+                    <x-ikon nama="mata" data-ikon-tampil />
+                    <x-ikon nama="mata-tutup" data-ikon-sembunyi class="size-5 shrink-0 hidden" />
+                </button>
+            </div>
+        @elseif ($slot->isEmpty())
             <input id="{{ $id }}" name="{{ $name }}" type="{{ $type }}"
                    @if ($type !== 'password') value="{{ old($name, $nilai) }}" @endif
                    @if ($wajib) required @endif

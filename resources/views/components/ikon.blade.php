@@ -35,6 +35,16 @@
         @case('berhasil')
             <circle cx="10" cy="10" r="7.5" /><path d="M6.8 10.2l2.2 2.2 4.3-4.6" />
             @break
+        @case('mata')
+            <path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10z" /><circle cx="10" cy="10" r="2.6" />
+            @break
+        @case('mata-tutup')
+            <path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10z" /><circle cx="10" cy="10" r="2.6" />
+            <path d="M3 3l14 14" />
+            @break
+        @case('panah-bawah')
+            <path d="M5.5 8l4.5 4.5L14.5 8" />
+            @break
         @case('info')
             <circle cx="10" cy="10" r="7.5" /><path d="M10 9v5" /><path d="M10 6v.5" />
             @break

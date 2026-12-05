@@ -21,7 +21,10 @@ class AutentikasiTest extends TestCase
             ->assertOk()
             ->assertSee('Masuk ke SISDAVET')
             ->assertDontSee('Daftar')
-            ->assertDontSee('Lupa kata sandi?');
+            ->assertDontSee('Lupa kata sandi?')
+            // Tombol mata untuk menampilkan kata sandi, terhubung ke isiannya.
+            ->assertSee('data-intip-sandi', false)
+            ->assertSee('aria-controls="password" aria-pressed="false" aria-label="Tampilkan kata sandi"', false);
 
         $this->get('/register')->assertNotFound();
         $this->get('/forgot-password')->assertNotFound();

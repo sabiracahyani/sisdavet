@@ -57,6 +57,8 @@ class VeteranTest extends TestCase
         $this->actingAs($this->pengguna('operator.tp1'))->get(route('veteran.show', $surabaya))->assertForbidden();
         $this->actingAs($this->pengguna('admin.pusat'))->get(route('veteran.show', $surabaya))->assertOk()
             ->assertSee('23.000.011')
+            // Status hidup tampil sebagai rincian di bawah NPV, bukan lencana di samping nama.
+            ->assertSeeInOrder(['Nomor Pokok Veteran', 'Status', 'Hidup', 'Tanggal meninggal'])
             ->assertDontSee('Ubah')
             ->assertDontSee('Hapus');
     }

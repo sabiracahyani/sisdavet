@@ -1,5 +1,6 @@
 {{--
     Form cavet untuk tambah dan ubah (FR-003, FR-004). Dibagi per bagian sesuai DESIGN.md bagian 6.
+    Pilihan bertanda data-cari mendapat kotak pencarian (app.js). Tanpa JavaScript, select biasa tetap dipakai.
     Isian mengikuti A-02 dan FV-1. FV-2 diunggah sebagai dokumen. TODO validasi: Q-13
     Variabel: $cavet, $kategori, $provinsi, $golonganPerJenis, $aksi, $metode, $labelSimpan, $urlBatal.
 --}}
@@ -56,7 +57,7 @@
             </fieldset>
 
             <x-field label="Kategori pemohon" name="kategori_id" wajib>
-                <select id="kategori_id" name="kategori_id" class="{{ $kelasIsian('kategori_id') }} h-11 md:h-10" required
+                <select id="kategori_id" name="kategori_id" data-cari class="{{ $kelasIsian('kategori_id') }} h-11 md:h-10" required
                         @if ($deskripsi('kategori_id')) aria-describedby="{{ $deskripsi('kategori_id') }}" aria-invalid="true" @endif>
                     <option value="">Pilih kategori</option>
                     @foreach ($kategori as $k)
@@ -69,7 +70,7 @@
             <x-field label="Pekerjaan" name="pekerjaan" :nilai="$cavet->pekerjaan" maxlength="100" />
 
             <x-field label="Status pendaftar" name="status_pendaftar">
-                <select id="status_pendaftar" name="status_pendaftar" class="{{ $kelasIsian('status_pendaftar') }} h-11 md:h-10"
+                <select id="status_pendaftar" name="status_pendaftar" data-cari class="{{ $kelasIsian('status_pendaftar') }} h-11 md:h-10"
                         @if ($deskripsi('status_pendaftar')) aria-describedby="{{ $deskripsi('status_pendaftar') }}" aria-invalid="true" @endif>
                     <option value="">Tidak diisi</option>
                     @foreach (App\Enums\StatusPendaftar::cases() as $sp)
@@ -93,7 +94,7 @@
                 </x-field>
             </div>
             <x-field label="Provinsi domisili" name="provinsi_id" wajib bantuan="Dipakai untuk sebaran provinsi dan awalan NPV kategori Umum.">
-                <select id="provinsi_id" name="provinsi_id" class="{{ $kelasIsian('provinsi_id') }} h-11 md:h-10" required
+                <select id="provinsi_id" name="provinsi_id" data-cari class="{{ $kelasIsian('provinsi_id') }} h-11 md:h-10" required
                         aria-describedby="{{ $deskripsi('provinsi_id', true) }}" @error('provinsi_id') aria-invalid="true" @enderror>
                     <option value="">Pilih provinsi</option>
                     @foreach ($provinsi as $p)
@@ -120,7 +121,7 @@
             {{-- Wajib sebelum Teruskan, boleh kosong saat draft. TODO validasi: Q-13 (FR-003) --}}
             <x-field label="Usul golongan" name="usul_golongan_id"
                      bantuan="Golongan akhir ditetapkan Admin Pusat dan boleh berbeda dari usulan. Wajib diisi sebelum berkas diteruskan.">
-                <select id="usul_golongan_id" name="usul_golongan_id" class="{{ $kelasIsian('usul_golongan_id') }} h-11 md:h-10"
+                <select id="usul_golongan_id" name="usul_golongan_id" data-cari class="{{ $kelasIsian('usul_golongan_id') }} h-11 md:h-10"
                         aria-describedby="{{ $deskripsi('usul_golongan_id', true) }}" @error('usul_golongan_id') aria-invalid="true" @enderror>
                     <option value="">Belum dipilih</option>
                     @foreach ($golonganPerJenis as $kodeJenis => $daftarGolongan)

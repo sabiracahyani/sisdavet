@@ -166,4 +166,28 @@ class DokumenCavetTest extends TestCase
         $this->get('/'.$path)->assertNotFound();
         $this->assertFalse(Storage::disk('public')->exists($path));
     }
+
+    public function test_kiriman_melebihi_batas_php_mendapat_halaman_berkas_terlalu_besar(): void
+    {
+        $cavet = $this->buatCavetUji($this->satuan('TP-II Bandung (contoh)'), '3273000000007901');
+        $asal = route('cavet.show', [$cavet, 'tab' => 'dokumen']);
+
+        // Content-Length di atas post_max_size memicu PostTooLargeException, seperti berkas puluhan MB.
+        // Sebelumnya halaman debug memuat seluruh kiriman dan PHP kehabisan memori (galat 500).
+        $this->actingAs($this->pengguna('operator.tp2'))
+            ->call('POST', route('cavet.dokumen.store', $cavet), server: ['CONTENT_LENGTH' => 100 * 1024 * 1024, 'HTTP_REFERER' => $asal])
+            ->assertStatus(413)
+            ->assertSee('Berkas terlalu besar')
+            ->assertSee('Ukuran berkas paling besar 5 MB.')
+            ->assertSee('href="'.e($asal).'"', false);
+
+        // Tautan kembali hanya ke situs ini sendiri.
+        $this->actingAs($this->pengguna('operator.tp2'))
+            ->call('POST', route('cavet.dokumen.store', $cavet), server: ['CONTENT_LENGTH' => 100 * 1024 * 1024, 'HTTP_REFERER' => 'https://contoh.invalid/jebakan'])
+            ->assertStatus(413)
+            ->assertDontSee('contoh.invalid')
+            ->assertDontSee('Kembali ke halaman sebelumnya');
+
+        $this->assertSame(0, DokumenCavet::where('cavet_id', $cavet->id)->count());
+    }
 }

@@ -1,6 +1,6 @@
 {{--
     Data veteran baca saja (FR-015). Pencarian NPV atau NIK, filter jenis, provinsi domisili, dan status hidup.
-    Cakupan mengikuti satuan pendaftar. Unduh CSV memakai filter yang sama.
+    Cakupan mengikuti satuan pendaftar. Unduh Excel, Unduh CSV, dan Cetak / PDF memakai filter yang sama.
 --}}
 <x-layouts.app judul="Data veteran">
     @php
@@ -12,10 +12,19 @@
     <x-page-header judul="Data veteran"
                    :keterangan="$pengguna->satuanTerjangkauIds() === null ? 'Seluruh veteran hasil penetapan MS.' : 'Veteran hasil penetapan MS dari satuan dalam cakupan Anda.'">
         @unless ($veteran->isEmpty())
+            {{-- Ketiganya memakai filter yang aktif dan memuat seluruh baris, bukan hanya halaman ini. --}}
             <x-slot:aksi>
-                <x-button varian="sekunder" :href="route('veteran.ekspor', $filter->parameter())">
-                    Unduh CSV<span class="sr-only"> sesuai filter yang dipilih</span>
-                </x-button>
+                <div class="flex flex-wrap gap-2">
+                    <x-button varian="sekunder" :href="route('veteran.ekspor-excel', $filter->parameter())">
+                        Unduh Excel<span class="sr-only"> sesuai filter yang dipilih</span>
+                    </x-button>
+                    <x-button varian="sekunder" :href="route('veteran.ekspor', $filter->parameter())">
+                        Unduh CSV<span class="sr-only"> sesuai filter yang dipilih</span>
+                    </x-button>
+                    <x-button varian="sekunder" :href="route('veteran.cetak', $filter->parameter())" target="_blank" rel="noopener">
+                        Cetak / PDF<span class="sr-only"> (membuka tab baru)</span>
+                    </x-button>
+                </div>
             </x-slot:aksi>
         @endunless
     </x-page-header>

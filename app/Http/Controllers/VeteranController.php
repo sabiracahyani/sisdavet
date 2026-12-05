@@ -8,9 +8,17 @@ use App\Models\Provinsi;
 use App\Models\Veteran;
 use App\Services\DashboardService;
 use App\Support\FilterVeteran;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\LazyCollection;
 use Illuminate\View\View;
+use OpenSpout\Common\Entity\Cell\NumericCell;
+use OpenSpout\Common\Entity\Cell\StringCell;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Style\Style;
+use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 // Data veteran baca saja (UC-09, FR-015, BR-20). Tidak ada rute ubah atau hapus.
@@ -48,42 +56,131 @@ class VeteranController extends Controller
         ]);
     }
 
+    /** Judul kolom berkas ekspor dan halaman cetak. */
+    private const KOLOM_EKSPOR = ['No', 'Nama', 'NPV', 'NIK', 'Jenis veteran', 'Golongan', 'Provinsi domisili', 'Satuan pendaftar', 'Status', 'Tanggal meninggal'];
+
     /**
      * Ekspor CSV daftar veteran sesuai filter yang aktif dan cakupan pengguna.
      * Pemisah titik koma dan BOM UTF-8 agar langsung terbaca Excel berbahasa Indonesia.
      */
     public function ekspor(Request $request): StreamedResponse
     {
-        $query = FilterVeteran::dariRequest($request)
-            ->terapkan(Veteran::dalamCakupan($request->user()))
-            ->with(self::RELASI_DAFTAR);
-
-        $namaBerkas = 'data-veteran-'.now()->format('Ymd-His').'.csv';
+        $query = $this->queryEkspor($request);
 
         return response()->streamDownload(function () use ($query) {
             $keluaran = fopen('php://output', 'w');
             fwrite($keluaran, "\xEF\xBB\xBF");
-            fputcsv($keluaran, ['No', 'Nama', 'NPV', 'NIK', 'Jenis veteran', 'Golongan', 'Provinsi domisili', 'Satuan pendaftar', 'Status', 'Tanggal meninggal'], ';');
+            fputcsv($keluaran, self::KOLOM_EKSPOR, ';');
 
-            $nomor = 0;
-            // Dibaca per 500 baris agar memori tetap kecil walau datanya banyak.
-            foreach ($query->lazyByIdDesc(500) as $v) {
-                fputcsv($keluaran, [
-                    ++$nomor,
-                    self::selTeks($v->cavet->nama),
-                    self::selAngka($v->npv_tampil),
-                    self::selAngka($v->cavet->nik),
-                    DashboardService::LABEL_JENIS[$v->golongan->jenisVeteran->kode] ?? $v->golongan->jenisVeteran->nama,
-                    self::selTeks($v->golongan->nama),
-                    self::selTeks($v->cavet->provinsi->nama),
-                    self::selTeks($v->cavet->satuan->nama),
-                    $v->hidup ? 'Hidup' : 'Meninggal',
-                    $v->tanggal_meninggal?->format('d-m-Y') ?? '',
-                ], ';');
+            foreach (self::barisEkspor($query) as $baris) {
+                // NIK dan NPV (kolom ketiga dan keempat) ditulis sebagai teks, isian bebas dinetralkan.
+                fputcsv($keluaran, array_map(
+                    fn ($nilai, $indeks) => match (true) {
+                        in_array($indeks, [2, 3], true) => self::selAngka($nilai),
+                        is_string($nilai) => self::selTeks($nilai),
+                        default => $nilai,
+                    },
+                    $baris,
+                    array_keys($baris),
+                ), ';');
             }
 
             fclose($keluaran);
-        }, $namaBerkas, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, self::namaBerkas('csv'), ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Ekspor Excel (.xlsx) dengan isi yang sama dengan CSV. Semua isian ditulis sebagai sel teks,
+     * jadi NIK dan NPV tetap utuh dan isian yang diawali = tidak dijalankan sebagai rumus.
+     * Berkas ditulis ke folder sementara lalu dikirim dan dihapus.
+     */
+    public function eksporExcel(Request $request): BinaryFileResponse
+    {
+        $query = $this->queryEkspor($request);
+        $path = tempnam(sys_get_temp_dir(), 'veteran-');
+
+        $penulis = new XlsxWriter;
+        $penulis->openToFile($path);
+        $tebal = (new Style)->setFontBold();
+        $penulis->addRow(Row::fromValues(self::KOLOM_EKSPOR, $tebal));
+
+        foreach (self::barisEkspor($query) as $baris) {
+            $penulis->addRow(new Row(array_map(
+                fn ($nilai) => is_int($nilai) ? new NumericCell($nilai, null) : new StringCell($nilai, null),
+                $baris,
+            )));
+        }
+
+        $penulis->close();
+
+        return response()->download($path, self::namaBerkas('xlsx'), [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend();
+    }
+
+    /**
+     * Halaman cetak berisi seluruh baris pada filter yang aktif. Dialog cetak browser terbuka otomatis,
+     * dan pengguna memilih "Simpan sebagai PDF" untuk mendapatkan berkas PDF (tanpa pustaka PDF di server).
+     */
+    public function cetak(Request $request): View
+    {
+        $pengguna = $request->user();
+        $filter = FilterVeteran::dariRequest($request);
+
+        $keteranganFilter = array_filter([
+            $filter->cari !== '' ? 'NPV atau NIK "'.$filter->cari.'"' : null,
+            $filter->jenis ? 'Jenis '.DashboardService::LABEL_JENIS[$filter->jenis] : null,
+            $filter->provinsi ? 'Provinsi '.(Provinsi::whereKey($filter->provinsi)->value('nama') ?? '-') : null,
+            $filter->status ? 'Status '.FilterVeteran::STATUS[$filter->status] : null,
+        ]);
+
+        return view('veteran.cetak', [
+            'kolom' => array_slice(self::KOLOM_EKSPOR, 0, 9),
+            'baris' => self::barisEkspor($this->queryEkspor($request)),
+            'pengguna' => $pengguna,
+            'cakupan' => $pengguna->satuanTerjangkauIds() === null ? 'Seluruh satuan' : 'Satuan dalam cakupan '.$pengguna->satuan->nama,
+            'keteranganFilter' => $keteranganFilter,
+            'filter' => $filter,
+        ]);
+    }
+
+    /** Query bersama untuk CSV, Excel, dan cetak: filter yang aktif, dibatasi cakupan pengguna. */
+    private function queryEkspor(Request $request): Builder
+    {
+        return FilterVeteran::dariRequest($request)
+            ->terapkan(Veteran::dalamCakupan($request->user()))
+            ->with(self::RELASI_DAFTAR);
+    }
+
+    /**
+     * Baris data mentah, urut sama dengan daftar (terbaru dulu). Dibaca per 500 baris agar memori tetap kecil.
+     *
+     * @return LazyCollection<int, array{0: int, 1: string, 2: string, 3: string, 4: string, 5: string, 6: string, 7: string, 8: string, 9: string}>
+     */
+    private static function barisEkspor(Builder $query): LazyCollection
+    {
+        $nomor = 0;
+
+        // Penghitung dioper sebagai referensi. Fungsi panah (fn) menyalin nilainya, sehingga nomor tidak bertambah.
+        return $query->lazyByIdDesc(500)->map(function (Veteran $v) use (&$nomor) {
+            return [
+                ++$nomor,
+                $v->cavet->nama,
+                $v->npv_tampil,
+                $v->cavet->nik,
+                DashboardService::LABEL_JENIS[$v->golongan->jenisVeteran->kode] ?? $v->golongan->jenisVeteran->nama,
+                $v->golongan->nama,
+                $v->cavet->provinsi->nama,
+                $v->cavet->satuan->nama,
+                $v->hidup ? 'Hidup' : 'Meninggal',
+                $v->tanggal_meninggal?->format('d-m-Y') ?? '',
+            ];
+        });
+    }
+
+    private static function namaBerkas(string $ekstensi): string
+    {
+        return 'data-veteran-'.now()->format('Ymd-His').'.'.$ekstensi;
     }
 
     public function show(Veteran $veteran): View

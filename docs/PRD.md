@@ -21,7 +21,7 @@ Catatan perubahan:
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
-| 1.1 | 5 Desember 2026 | Tambahan dari perbandingan dengan tampilan sistem informasi veteran Pusvet yang berjalan saat ini: filter dan ekspor CSV pada data veteran (FR-015), ringkasan jumlah pengajuan ahli waris (FR-019, FR-020), dan filter tahun penetapan pada dashboard (FR-016). Semuanya hanya membaca data. Tidak ada tabel, kolom, peran, status, atau transisi baru. **[Perlu Validasi Dosen]** |
+| 1.1 | 5 Desember 2026 | Tambahan dari perbandingan dengan tampilan sistem informasi veteran Pusvet yang berjalan saat ini: filter serta ekspor CSV, Excel, dan cetak (PDF lewat browser) pada data veteran (FR-015), ringkasan jumlah pengajuan ahli waris (FR-019, FR-020), dan filter tahun penetapan pada dashboard (FR-016). Semuanya hanya membaca data. Tidak ada tabel, kolom, peran, status, atau transisi baru. **[Perlu Validasi Dosen]** |
 ---
 
 # Product Overview
@@ -361,14 +361,15 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
 
 ### FR-015 Melihat data veteran
 - **Sumber:** UC-09
-- **Deskripsi:** Pengguna melihat data veteran hasil penetapan MS dalam cakupan hierarkinya. Antarmuka bersifat baca saja. Pencarian dapat memakai NPV atau NIK (UC-13 langkah 1). Daftar dapat disaring menurut jenis veteran, provinsi domisili, dan status hidup atau meninggal, lalu diunduh sebagai berkas CSV untuk rekap. Filter dan ekspor ditambahkan pada versi 1.1 mengikuti menu Cari Data Veteran pada sistem Pusvet yang berjalan **[Perlu Validasi Dosen]**.
+- **Deskripsi:** Pengguna melihat data veteran hasil penetapan MS dalam cakupan hierarkinya. Antarmuka bersifat baca saja. Pencarian dapat memakai NPV atau NIK (UC-13 langkah 1). Daftar dapat disaring menurut jenis veteran, provinsi domisili, dan status hidup atau meninggal, lalu diunduh sebagai berkas Excel atau CSV, atau dicetak dan disimpan sebagai PDF untuk rekap. Filter dan ekspor ditambahkan pada versi 1.1 mengikuti menu Cari Data Veteran pada sistem Pusvet yang berjalan **[Perlu Validasi Dosen]**.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Daftar hanya memuat veteran dalam cakupan hierarki aktor.
   - Pencarian berdasarkan NPV atau NIK mengembalikan veteran yang sesuai.
   - Tidak ada fitur ubah atau hapus data veteran.
   - Filter jenis veteran (diturunkan lewat golongan), provinsi domisili, dan status hidup atau meninggal dapat dipakai sendiri atau digabung dengan pencarian. Pilihan provinsi hanya memuat provinsi domisili veteran dalam cakupan aktor.
-  - Unduh CSV berisi baris yang sama dengan daftar pada filter yang aktif, tanpa batas halaman, dan tidak memuat veteran di luar cakupan aktor. NIK dan NPV tetap utuh saat dibuka di Excel.
+  - Unduh Excel (.xlsx), Unduh CSV, dan Cetak / PDF berisi baris yang sama dengan daftar pada filter yang aktif, tanpa batas halaman, dan tidak memuat veteran di luar cakupan aktor. NIK dan NPV tetap utuh saat dibuka di Excel.
+  - PDF dibuat lewat dialog cetak browser (pilihan Simpan sebagai PDF) dari halaman cetak yang memuat cakupan, filter, waktu cetak, dan pencetak. Server tidak membuat berkas PDF sendiri.
 
 ### FR-016 Dashboard statistik dan sebaran provinsi
 - **Sumber:** UC-10
@@ -878,7 +879,7 @@ Catatan implementasi:
 | Verifikasi Berkas | UC-05, UC-06, UC-12 | Ya | Ya | - |
 | Verifikasi Akhir | UC-07 | - | - | Ya |
 | Penetapan | UC-08 | - | - | Ya |
-| Data Veteran (daftar, filter, unduh CSV, detail) | UC-09 | Ya | Ya | Ya |
+| Data Veteran (daftar, filter, unduh Excel dan CSV, cetak, detail) | UC-09 | Ya | Ya | Ya |
 | Ajukan Ahli Waris | UC-13 | Ya | - | - |
 | Verifikasi Ahli Waris | UC-14 | Ya | Ya | - |
 | Penetapan Ahli Waris | UC-15 | - | - | Ya |

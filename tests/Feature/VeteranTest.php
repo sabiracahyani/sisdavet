@@ -7,6 +7,10 @@ use App\Models\Provinsi;
 use App\Models\Veteran;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Testing\TestResponse;
+use OpenSpout\Common\Entity\Cell\StringCell;
+use OpenSpout\Reader\XLSX\Reader as XlsxReader;
+use ZipArchive;
 use Tests\Concerns\MembuatDataUji;
 use Tests\TestCase;
 
@@ -63,8 +67,13 @@ class VeteranTest extends TestCase
 
         $namaRute = collect(Route::getRoutes()->getRoutesByName())->keys()->filter(fn ($n) => str_starts_with($n, 'veteran.'));
         // Rute ekspor hanya GET dan baca saja.
-        $this->assertEqualsCanonicalizing(['veteran.index', 'veteran.show', 'veteran.ekspor'], $namaRute->values()->all());
-        $this->assertSame(['GET', 'HEAD'], Route::getRoutes()->getByName('veteran.ekspor')->methods());
+        $this->assertEqualsCanonicalizing(
+            ['veteran.index', 'veteran.show', 'veteran.ekspor', 'veteran.ekspor-excel', 'veteran.cetak'],
+            $namaRute->values()->all(),
+        );
+        foreach (['veteran.ekspor', 'veteran.ekspor-excel', 'veteran.cetak'] as $nama) {
+            $this->assertSame(['GET', 'HEAD'], Route::getRoutes()->getByName($nama)->methods());
+        }
 
         $pusat = $this->pengguna('admin.pusat');
         $this->actingAs($pusat)->put("/veteran/{$veteran->id}", ['npv' => '99999999'])->assertStatus(405);
@@ -148,6 +157,7 @@ class VeteranTest extends TestCase
         $baris = array_values(array_filter(explode("\n", trim(substr($isi, 3)))));
         $this->assertStringStartsWith('No;Nama;NPV;NIK;"Jenis veteran"', $baris[0]);
         $this->assertCount(4, $baris, 'Header ditambah tiga veteran Bandung.');
+        $this->assertSame(['1;', '2;', '3;'], array_map(fn ($b) => substr($b, 0, 2), array_slice($baris, 1)));
         // NIK dan NPV ditulis sebagai teks agar Excel tidak mengubah digitnya.
         $this->assertStringContainsString('"=""3273000000004101"""', $isi);
         $this->assertStringContainsString('"=""21.000.101"""', $isi);
@@ -178,6 +188,93 @@ class VeteranTest extends TestCase
 
         $this->actingAs($this->pengguna('operator.tp2'))->get(route('veteran.index', ['jenis' => 'SEROJA', 'status' => 'hidup']))
             ->assertSee(e(route('veteran.ekspor', ['jenis' => 'SEROJA', 'status' => 'hidup'])), false)
-            ->assertSee('Unduh CSV');
+            ->assertSee(e(route('veteran.ekspor-excel', ['jenis' => 'SEROJA', 'status' => 'hidup'])), false)
+            ->assertSee(e(route('veteran.cetak', ['jenis' => 'SEROJA', 'status' => 'hidup'])), false)
+            ->assertSee('Unduh CSV')->assertSee('Unduh Excel')->assertSee('Cetak / PDF');
+    }
+
+    /**
+     * Baca berkas Excel dari respons unduhan menjadi baris berisi sel OpenSpout.
+     *
+     * @return array<int, \OpenSpout\Common\Entity\Cell[]>
+     */
+    private function bacaExcel(TestResponse $respons): array
+    {
+        $pembaca = new XlsxReader;
+        $pembaca->open($respons->baseResponse->getFile()->getPathname());
+        $baris = [];
+        foreach ($pembaca->getSheetIterator() as $lembar) {
+            foreach ($lembar->getRowIterator() as $row) {
+                $baris[] = $row->getCells();
+            }
+        }
+        $pembaca->close();
+
+        return $baris;
+    }
+
+    public function test_ekspor_excel_mengikuti_cakupan_filter_dan_nik_tetap_teks(): void
+    {
+        $this->siapkanVeteranBerfilter();
+        $veteran = Veteran::where('npv', '21000101')->firstOrFail();
+        $veteran->cavet->update(['nama' => '=1+1']);
+
+        $respons = $this->actingAs($this->pengguna('operator.tp2'))->get(route('veteran.ekspor-excel'));
+        $respons->assertOk()->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $this->assertStringContainsString('.xlsx', $respons->headers->get('Content-Disposition'));
+
+        $baris = $this->bacaExcel($respons);
+        $this->assertSame('Jenis veteran', $baris[0][4]->getValue());
+        $this->assertCount(4, $baris, 'Judul kolom ditambah tiga veteran Bandung.');
+
+        // Nomor urut bertambah per baris.
+        $this->assertSame([1, 2, 3], array_map(fn ($b) => $b[0]->getValue(), array_slice($baris, 1)));
+        $npv = array_map(fn ($b) => $b[2]->getValue(), array_slice($baris, 1));
+        $this->assertEqualsCanonicalizing(['21.000.101', '21.000.102', '21.000.103'], $npv);
+
+        $barisNama = collect($baris)->first(fn ($b) => $b[2]->getValue() === '21.000.101');
+        // NIK disimpan sebagai teks 16 digit, bukan angka.
+        $this->assertInstanceOf(StringCell::class, $barisNama[3]);
+        $this->assertSame('3273000000004101', $barisNama[3]->getValue());
+
+        // Nama diawali = ditulis sebagai sel teks (inlineStr), bukan rumus. Diperiksa di XML berkas
+        // karena pembaca OpenSpout sendiri menafsirkan teks berawalan = sebagai rumus saat membaca.
+        $zip = new ZipArchive;
+        $zip->open($respons->baseResponse->getFile()->getPathname());
+        $xml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        $this->assertStringContainsString('t="inlineStr"><is><t>=1+1</t></is>', $xml);
+        $this->assertStringNotContainsString('<f>', $xml);
+
+        $filter = $this->bacaExcel($this->actingAs($this->pengguna('operator.tp2'))
+            ->get(route('veteran.ekspor-excel', ['jenis' => 'SEROJA', 'status' => 'meninggal'])));
+        $this->assertCount(2, $filter);
+        $this->assertSame('21.000.103', $filter[1][2]->getValue());
+        $this->assertSame('01-10-2026', $filter[1][9]->getValue());
+
+        $pusat = $this->bacaExcel($this->actingAs($this->pengguna('admin.pusat'))->get(route('veteran.ekspor-excel')));
+        $this->assertCount(5, $pusat);
+    }
+
+    public function test_halaman_cetak_mengikuti_cakupan_dan_menyebut_filter(): void
+    {
+        $this->siapkanVeteranBerfilter();
+
+        $this->actingAs($this->pengguna('operator.tp2'))->get(route('veteran.cetak'))->assertOk()
+            ->assertSee('21.000.101')->assertSee('21.000.102')->assertSee('21.000.103')
+            ->assertDontSee('23.000.104')
+            ->assertSee('Satuan dalam cakupan TP-II Bandung (contoh)')
+            ->assertSee('Tanpa filter')
+            ->assertSee('Jumlah: 3 veteran.')
+            ->assertSee('window.print()', false);
+
+        $this->actingAs($this->pengguna('operator.tp2'))->get(route('veteran.cetak', ['jenis' => 'SEROJA', 'status' => 'meninggal']))
+            ->assertSee('Jenis Seroja, Status Meninggal')
+            ->assertSee('21.000.103')->assertSee('Meninggal (01-10-2026)')
+            ->assertDontSee('21.000.102')
+            ->assertSee('Jumlah: 1 veteran.');
+
+        $this->actingAs($this->pengguna('admin.pusat'))->get(route('veteran.cetak'))
+            ->assertSee('Seluruh satuan')->assertSee('23.000.104')->assertSee('Jumlah: 4 veteran.');
     }
 }

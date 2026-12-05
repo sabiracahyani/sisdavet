@@ -142,6 +142,8 @@ Catatan BB-35: akun demo hanya ada satu per peran dan semuanya berada di jalur T
 | BB-101 | Pilihan provinsi sesuai cakupan | Sebagai `operator.tp2`, buka pilihan Provinsi domisili | Hanya provinsi domisili veteran dari TP-II Bandung yang tersedia | | |
 | BB-102 | Unduh CSV | Dengan filter aktif, pilih Unduh CSV, buka berkas di Excel | Isi sama dengan daftar pada filter itu. NIK 16 digit dan NPV tampil utuh | | |
 | BB-103 | Unduh CSV di luar cakupan | Sebagai `operator.tp2`, Unduh CSV tanpa filter | Tidak ada veteran dari TP-II Surabaya atau Malang | | |
+| BB-107 | Unduh Excel | Dengan filter aktif, pilih Unduh Excel, buka berkas .xlsx | Isi sama dengan daftar pada filter itu, nomor urut 1, 2, 3, dan seterusnya. NIK 16 digit dan NPV utuh | | |
+| BB-108 | Cetak / PDF | Pilih Cetak / PDF, pada dialog cetak pilih Simpan sebagai PDF | Tab baru dengan kop, cakupan, filter, dan waktu cetak. Dialog cetak terbuka otomatis. PDF berisi seluruh baris sesuai filter | | |
 
 ## UC-10 Lihat Dashboard (FR-016, SC-05)
 
@@ -223,13 +225,13 @@ Catatan BB-35: akun demo hanya ada satu per peran dan semuanya berada di jalur T
 | UC-05, UC-06, UC-12 Verifikasi Berkas Cavet | 12 | | |
 | UC-07 Verifikasi Akhir | 2 | | |
 | UC-08 Kelola Hasil Penetapan | 7 | | |
-| UC-09 Lihat Data Veteran | 8 | | |
+| UC-09 Lihat Data Veteran | 10 | | |
 | UC-10 Lihat Dashboard | 8 | | |
 | UC-13 Ajukan Ahli Waris | 10 | | |
 | UC-14 Verifikasi Ahli Waris | 9 | | |
 | UC-15 Tetapkan Ahli Waris | 8 | | |
 | Riwayat status | 3 | | |
-| **Total** | **106** | | |
+| **Total** | **108** | | |
 
 ## Temuan
 

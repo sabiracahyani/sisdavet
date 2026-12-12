@@ -104,7 +104,7 @@ Setiap status memakai lencana berisi teks kapital kecil seperti di basis data, d
 ### Form
 - Label di atas input, bukan di kiri. Teks bantu di bawah label. Pesan galat di bawah input, berwarna bahaya, diawali ikon dan menyebut apa yang salah.
 - Penanda wajib berupa kata "(wajib)" pada label, bukan hanya tanda bintang.
-- NIK: `inputmode="numeric"`, 16 digit, monospasi. Tanggal memakai input tanggal bawaan peramban.
+- NIK: `inputmode="numeric"`, monospasi, dan dibatasi 16 karakter (`maxlength="16"`) di semua form yang memuat NIK, yaitu form cavet dan form ahli waris (buat pengajuan dan Tambah ahli waris), agar ketikan berhenti di angka ke-16. Server tetap memeriksa 16 digit angka. Kolom pencarian NPV atau NIK tidak ikut dibatasi karena NPV boleh diketik dengan titik. Tanggal memakai input tanggal bawaan peramban.
 - Pilihan golongan dikelompokkan per jenis veteran (`optgroup`), misalnya kelompok "PKRI" berisi Golongan A sampai E. Label opsi memuat jenis, contoh "Golongan A (PKRI)".
 - Pilihan pada form cavet (kategori pemohon, status pendaftar, provinsi domisili, usul golongan) memakai pilihan dengan pencarian: tandai `select` dengan `data-cari`, lalu `app.js` memasang isian teks berpola combobox ARIA di atasnya.
   - Mengetik menyaring daftar tanpa membedakan huruf besar dan kecil. Bila tidak ada yang cocok, daftar menulis "Tidak ada pilihan yang cocok."

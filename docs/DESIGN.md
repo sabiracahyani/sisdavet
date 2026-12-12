@@ -150,10 +150,17 @@ Setiap status memakai lencana berisi teks kapital kecil seperti di basis data, d
 - Dialog konfirmasi merangkum hasil dan menyebut bahwa hasil tidak dapat diubah. NPV tampil pada pesan berhasil setelah MS tersimpan.
 
 ### Dashboard
-- Baris ringkasan: total veteran dan lima jenis veteran (PKRI, Trikora, Dwikora, Seroja, Perdamaian). Setiap ubin berisi angka 30 px dan label. Angka hanya berasal dari basis data, tanpa pembulatan hias.
+- Baris ringkasan: total veteran dan lima jenis veteran (PKRI, Trikora, Dwikora, Seroja, Perdamaian). Setiap ubin berisi angka ukuran `text-3xl` (30 px) dan label. Angka hanya berasal dari basis data, tanpa pembulatan hias.
 - Peta sebaran provinsi berwarna bertingkat dari satu warna (`--brand-100` ke `--brand-900`), dengan legenda. Peta selalu disandingkan dengan tabel peringkat provinsi yang memuat angka sama, sebagai alternatif yang dapat dibaca dan karena peta tidak boleh sekadar pajangan.
 - Filter: hidup atau meninggal, dan menurut FR-016. Pusat melihat semua provinsi, TP hanya wilayahnya.
 - Sumber data peta (GeoJSON provinsi) dipilih saat Sprint 5. Periksa lisensinya sebelum dipakai.
+
+### Layar Theme Guide (alat pengembang, lokal saja)
+- Bukan bagian PRD dan tidak tertaut di menu. Dibuka langsung di `/theme-guide` oleh Admin Pusat saat `APP_ENV=local`.
+- Kiri: isian token per grup dalam kartu (Warna utama, Warna lencana status, Tipografi, Jarak, Sudut membulat, Bayangan). Setiap baris berisi label, kegunaan, nama variabel monospasi, penanda "Diubah dari bawaan", dan isian di kanan. Warna memakai pemilih warna dan kode hex, ukuran memakai angka px dengan rentang yang tertulis, font dan bayangan memakai pilihan.
+- Kanan (melekat saat digulir di layar lebar): Pemeriksaan kontras berisi semua pasangan di bagian 2 dengan rasio dan lencana Lolos atau Kurang, lalu Pratinjau komponen yang memakai komponen asli (tombol, isian, lencana, tabel, pesan hasil, dialog, skala jarak, sudut, bayangan). Di bawah 1024 px kedua kolom bertumpuk.
+- Perubahan dipasang langsung ke halaman, lalu disimpan otomatis 0,7 detik setelah ketikan terakhir. Status simpanan ditulis di samping tombol "Simpan sekarang" (`aria-live`). Isian tidak sah diberi garis bahaya dan tidak dikirim.
+- "Kembalikan ke bawaan" memakai dialog konfirmasi karena menimpa `app.css` dan berkas ini.
 
 ### Umpan balik
 - Pesan hasil (flash) di atas konten, bertahan sampai ditutup, tidak hilang sendiri. Satu kalimat, menyebut apa yang terjadi. Contoh: "Cavet berhasil diteruskan ke TP-I." dan "Berkas dikembalikan ke TP-II. Batas perbaikan 22 Desember 2026."

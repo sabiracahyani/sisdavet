@@ -25,6 +25,7 @@ Catatan perubahan:
 | 1.1 | 5 Desember 2026 | Revisi tampilan atas permintaan penulis: tombol tampilkan kata sandi pada halaman masuk (FR-001), pilihan dengan pencarian pada form cavet (FR-003, FR-004), dan status hidup atau meninggal pada detail veteran ditulis sebagai rincian, bukan lencana (FR-015). Tidak mengubah aturan bisnis, data, atau alur. |
 | 1.1 | 12 Desember 2026 | Hasil uji black box (BB-77): kriteria penerimaan FR-018 dilengkapi dengan aturan NIK ahli waris yang sudah ada di aplikasi, yaitu tidak boleh sama dengan NIK veteran dan tidak boleh ganda dalam satu pengajuan. Galat yang membuat aturan pertama terlewati saat menambah ahli waris sudah diperbaiki. Tidak ada tabel, kolom, status, atau alur baru. |
 | 1.1 | 12 Desember 2026 | Tindak lanjut temuan uji black box T-02 dan T-03. FR-022: perbaikan setelah lewat batas ditutup, menegaskan aturan yang sudah tertulis di bagian 3.2 dan FR-019 (perbaikan dalam batas 14 hari kerja). FR-018: hasil pencarian veteran menandai veteran yang sudah memiliki pengajuan aktif atau disetujui (BR-21). Tidak ada tabel, kolom, status, atau transisi baru. |
+| 1.1 | 12 Desember 2026 | Alat pengembang Theme Guide (`/theme-guide`) untuk mengubah token tampilan (warna, tipografi, jarak, sudut, bayangan) dengan pratinjau langsung, yang menulis ke `resources/css/app.css` dan `docs/DESIGN.md`. Alat ini di luar lingkup produk: bukan FR, tidak tercantum di menu, hanya terdaftar saat `APP_ENV=local` sehingga tidak ada di produksi, dan hanya untuk Admin Pusat. Tidak termasuk uji black box. Tidak ada tabel, kolom, peran, status, atau alur baru. |
 ---
 
 # Product Overview
@@ -893,6 +894,8 @@ Catatan implementasi:
 | Verifikasi Ahli Waris | UC-14 | Ya | Ya | - |
 | Penetapan Ahli Waris | UC-15 | - | - | Ya |
 | Manajemen User | UC-11 | - | - | Ya |
+
+Catatan: halaman Theme Guide (`/theme-guide`) sengaja tidak ada di tabel ini. Halaman itu alat pengembang yang hanya terdaftar di lingkungan lokal, tanpa menu, dan tidak menjadi bagian dari use case maupun uji black box (lihat riwayat perubahan 12 Desember 2026 dan DESIGN.md bagian 9).
 
 ## Appendix D. Spesifikasi data seeder
 

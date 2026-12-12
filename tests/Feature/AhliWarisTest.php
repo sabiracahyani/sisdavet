@@ -168,6 +168,25 @@ class AhliWarisTest extends TestCase
         $this->assertSame(2, PengajuanAhliWaris::where('veteran_id', $veteran->id)->count());
     }
 
+    // Temuan uji black box BB-77: lewat rute tambah ahli waris, Policy sudah memuat veteran.cavet tanpa kolom nik
+    // sehingga pemeriksaan NIK sama dengan veteran terlewati.
+    public function test_nik_ahli_waris_tidak_boleh_sama_dengan_nik_veteran(): void
+    {
+        $veteran = $this->veteranBandung();
+        $tp2 = $this->pengguna('operator.tp2');
+
+        $this->actingAs($tp2)->from(route('ahli-waris.create', ['veteran' => $veteran->id]))
+            ->post(route('ahli-waris.store'), ['veteran_id' => $veteran->id, ...$this->isian($veteran->cavet->nik)])
+            ->assertSessionHasErrors(['nik' => 'NIK ahli waris tidak boleh sama dengan NIK veteran.']);
+        $this->assertSame(0, PengajuanAhliWaris::where('veteran_id', $veteran->id)->count());
+
+        $pengajuan = $this->pengajuanLengkap($veteran);
+        $this->actingAs($tp2)->from(route('ahli-waris.show', $pengajuan))
+            ->post(route('ahli-waris.pewaris.store', $pengajuan), $this->isian($veteran->cavet->nik))
+            ->assertSessionHasErrors(['nik' => 'NIK ahli waris tidak boleh sama dengan NIK veteran.']);
+        $this->assertSame(1, $pengajuan->detail()->count());
+    }
+
     public function test_akses_di_luar_cakupan_satuan_ditolak(): void
     {
         $surabaya = $this->buatVeteranUji($this->satuan('TP-II Surabaya (contoh)'), '3578000000006001', '12000101');

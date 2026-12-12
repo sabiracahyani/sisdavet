@@ -7,6 +7,7 @@ use App\Enums\KodeStatusPengajuan;
 use App\Enums\PeruntukanDokumen;
 use App\Enums\TingkatVerifikasi;
 use App\Models\AhliWaris;
+use App\Models\Cavet;
 use App\Models\DetailPengajuanAhliWaris;
 use App\Models\DokumenPengajuan;
 use App\Models\JenisDokumen;
@@ -95,9 +96,11 @@ class PengajuanAhliWarisService
      */
     public function tambahAhliWaris(PengajuanAhliWaris $pengajuan, array $data): DetailPengajuanAhliWaris
     {
-        $pengajuan->loadMissing('veteran.cavet:id,nik');
+        // NIK dibaca langsung dari tabel cavet. Relasi veteran.cavet bisa sudah dimuat Policy dengan kolom
+        // terbatas (tanpa nik), sehingga loadMissing tidak memuat ulang dan perbandingan selalu lolos.
+        $nikVeteran = Cavet::whereKey($pengajuan->veteran->cavet_id)->value('nik');
 
-        if ($data['nik'] === $pengajuan->veteran->cavet->nik) {
+        if ($data['nik'] === $nikVeteran) {
             throw ValidationException::withMessages(['nik' => 'NIK ahli waris tidak boleh sama dengan NIK veteran.']);
         }
 

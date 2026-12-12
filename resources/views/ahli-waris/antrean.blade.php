@@ -28,7 +28,7 @@
             ] as $kunci => $label)
                 <div class="rounded-card border {{ $kunci === 'total' ? 'border-brand-900' : 'border-line' }} bg-surface p-4">
                     <dt class="text-sm font-semibold">{{ $label }}</dt>
-                    <dd class="mt-1 text-[30px] leading-tight font-semibold tabular-nums {{ $kunci === 'total' ? 'text-brand-900' : '' }}">{{ number_format($ringkasan[$kunci], 0, ',', '.') }}</dd>
+                    <dd class="mt-1 text-3xl leading-tight font-semibold tabular-nums {{ $kunci === 'total' ? 'text-brand-900' : '' }}">{{ number_format($ringkasan[$kunci], 0, ',', '.') }}</dd>
                 </div>
             @endforeach
         </dl>

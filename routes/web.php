@@ -107,3 +107,8 @@ Route::middleware('auth')->group(function () {
         ->whereNumber(['cavet', 'dokumen'])
         ->name('cavet.dokumen.unduh');
 });
+
+// Theme Guide (alat pengembang di luar PRD) hanya terdaftar di lingkungan lokal.
+if (app()->environment('local')) {
+    require __DIR__.'/theme-guide.php';
+}

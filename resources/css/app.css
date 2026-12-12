@@ -8,6 +8,15 @@
 /* Token dari docs/DESIGN.md bagian 2, 4, dan 9. Halaman memakai token ini, bukan warna mentah. */
 @theme {
     --font-sans: 'Public Sans Variable', system-ui, sans-serif;
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.875rem;
+
+    /* Satuan dasar jarak. Semua kelas p-*, m-*, gap-* adalah kelipatan nilai ini. */
+    --spacing: 0.25rem;
 
     --color-brand-900: #660B05;
     --color-brand-700: #8C1A10;
@@ -41,6 +50,11 @@
 
     --radius-control: 6px;
     --radius-card: 8px;
+
+    /* Bayangan hanya untuk lapisan di atas halaman (DESIGN.md bagian 4). Dipanggil lewat shadow-(--shadow-...)
+       agar nilainya tetap berupa variabel dan bisa diubah dari Theme Guide tanpa build ulang. */
+    --shadow-dialog: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --shadow-menu: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
 
 @layer base {

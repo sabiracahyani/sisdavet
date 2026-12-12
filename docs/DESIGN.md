@@ -32,7 +32,7 @@ Identitas merah marun dari tema Pusvet, dipakai untuk kerangka dan aksi utama sa
 Rasio kontras sudah dihitung (WCAG, teks normal butuh 4,5 atau lebih, batas kontrol butuh 3 atau lebih):
 
 - `--ink` di atas surface 17,3. `--muted` di atas surface 7,5 dan di atas bg 6,8.
-- Teks putih di atas `--brand-900` 13,0. Di atas `--brand-700` 9,3.
+- Teks putih di atas `--brand-900` 13,0. Di atas `--brand-700` 9,2.
 - `--brand-900` di atas `--brand-50` 11,9.
 - `--line-strong` di atas surface 3,8.
 
@@ -83,7 +83,8 @@ Setiap status memakai lencana berisi teks kapital kecil seperti di basis data, d
 
 - Satuan dasar 4 px. Skala jarak: 4, 8, 12, 16, 24, 32, 48.
 - Sudut membulat 6 px untuk kontrol dan 8 px untuk kartu. Tidak ada sudut yang lebih besar.
-- Kartu: latar putih, garis 1 px `--line`, tanpa bayangan. Dialog boleh punya bayangan tipis. Jangan menaruh kartu di dalam kartu.
+- Kartu: latar putih, garis 1 px `--line`, tanpa bayangan. Bayangan hanya untuk lapisan di atas halaman, yaitu dialog dan daftar melayang. Jangan menaruh kartu di dalam kartu.
+- Bayangan: dialog memakai `--shadow-dialog` tingkat tebal, daftar melayang memakai `--shadow-menu` tingkat sedang.
 - Tanpa gradien dan tanpa efek kaca. Header berupa warna datar `--brand-900`.
 
 ## 5. Tata letak
@@ -110,7 +111,7 @@ Setiap status memakai lencana berisi teks kapital kecil seperti di basis data, d
   - Mengetik menyaring daftar tanpa membedakan huruf besar dan kecil. Bila tidak ada yang cocok, daftar menulis "Tidak ada pilihan yang cocok."
   - Panah atas dan bawah menyorot pilihan dengan latar `--brand-100`, Enter memilih tanpa mengirim form, Escape menutup daftar. Pilihan terpilih bercetak tebal.
   - Judul kelompok (`optgroup`) tetap tampil di daftar. Teks petunjuk memakai `--muted`.
-  - Daftar melayang dengan garis `--line-strong` dan bayangan tipis seperti dialog, tinggi maksimum 256 px, dan terbuka ke atas bila ruang di bawah isian kurang dari 280 px agar tidak menutupi tombol simpan.
+  - Daftar melayang dengan garis `--line-strong` dan bayangan `--shadow-menu`, tinggi maksimum 256 px, dan terbuka ke atas bila ruang di bawah isian kurang dari 280 px agar tidak menutupi tombol simpan.
   - Select asli tetap ada dan tersembunyi, sehingga nilai yang dikirim dan validasi server tidak berubah. Tanpa JavaScript, select biasa yang tampil.
 - Isian kata sandi memakai tombol ikon mata di ujung kanan isian, berlabel "Tampilkan kata sandi" atau "Sembunyikan kata sandi" dengan `aria-pressed`. Ikon berganti menjadi mata dicoret saat kata sandi terlihat. Kata sandi disembunyikan lagi saat form dikirim. Tombol baru muncul bila JavaScript aktif.
 - Form panjang dibagi menjadi bagian berjudul: Data pribadi, Alamat dan domisili, Riwayat perjuangan, Usul golongan, Dokumen. Tombol simpan melekat di bawah.
@@ -178,12 +179,14 @@ Setiap status memakai lencana berisi teks kapital kecil seperti di basis data, d
 
 Tailwind v4 (bawaan Laravel baru) menaruh token di CSS. Bila memakai v3, pindahkan ke `tailwind.config.js`.
 
+Token dapat diubah lewat halaman Theme Guide di `/theme-guide`. Halaman ini alat pengembang di luar PRD: hanya terdaftar saat `APP_ENV=local`, hanya untuk Admin Pusat, dan tidak ada tautannya di menu. Setiap simpanan menulis nilai baru ke `resources/css/app.css` dan memperbarui angka di berkas ini (tabel warna, rasio kontras, skala huruf, jarak, sudut, bayangan, dan blok di bawah). Jangan mengubah isi di antara penanda `tema:mulai` dan `tema:selesai` dengan tangan karena akan ditimpa. Setelah mengubah token, jalankan `npm run build` sebelum deploy.
+
+<!-- tema:mulai -->
 ```css
 /* resources/css/app.css */
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Public Sans Variable", system-ui, sans-serif;
   --color-brand-900: #660B05;
   --color-brand-700: #8C1A10;
   --color-brand-100: #F7E4E1;
@@ -195,10 +198,42 @@ Tailwind v4 (bawaan Laravel baru) menaruh token di CSS. Bila memakai v3, pindahk
   --color-bg: #F7F4F3;
   --color-surface: #FFFFFF;
   --color-danger: #B3261E;
+
+  --color-netral-teks: #413A38;
+  --color-netral-latar: #ECE8E6;
+  --color-info-teks: #1D4E89;
+  --color-info-latar: #E6EEF7;
+  --color-peringatan-teks: #7A4A00;
+  --color-peringatan-latar: #FFF1D6;
+  --color-berhasil-teks: #1B6B3A;
+  --color-berhasil-latar: #E3F3E8;
+  --color-bahaya-teks: #A8231A;
+  --color-bahaya-latar: #FCE8E6;
+  --color-indigo-teks: #3B3A8F;
+  --color-indigo-latar: #ECECFA;
+  --color-teal-teks: #0F5F63;
+  --color-teal-latar: #DFF2F2;
+  --color-slate-teks: #3F4A55;
+  --color-slate-latar: #E8ECEF;
+
+  --font-sans: 'Public Sans Variable', system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+
+  --spacing: 0.25rem;
+
   --radius-control: 6px;
   --radius-card: 8px;
+
+  --shadow-dialog: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-menu: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
 ```
+<!-- tema:selesai -->
 
 Buat komponen Blade yang dipakai ulang: `x-status-badge`, `x-button`, `x-field`, `x-table`, `x-dialog`, `x-flash`, `x-page-header`. Jangan menulis kelas warna mentah di halaman. Pakai token.
 

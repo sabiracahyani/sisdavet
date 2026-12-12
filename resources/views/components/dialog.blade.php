@@ -6,7 +6,7 @@
 @props(['id', 'judul'])
 
 <dialog id="{{ $id }}" aria-labelledby="{{ $id }}-judul"
-        {{ $attributes->merge(['class' => 'm-auto w-[calc(100%-2rem)] max-w-lg rounded-card border border-line bg-surface p-0 text-ink shadow-lg backdrop:bg-ink/40']) }}>
+        {{ $attributes->merge(['class' => 'm-auto w-[calc(100%-2rem)] max-w-lg rounded-card border border-line bg-surface p-0 text-ink shadow-(--shadow-dialog) backdrop:bg-ink/40']) }}>
     <div class="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
         <h2 id="{{ $id }}-judul" class="text-xl font-semibold">{{ $judul }}</h2>
         <button type="button" data-tutup-dialog

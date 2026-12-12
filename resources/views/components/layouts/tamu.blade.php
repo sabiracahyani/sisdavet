@@ -8,6 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $judul }} | SISDAVET</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-tema-lokal />
 </head>
 <body class="flex min-h-screen flex-col bg-bg font-sans text-ink antialiased">
     <header class="pada-gelap flex h-14 items-center bg-brand-900 px-4 text-white">

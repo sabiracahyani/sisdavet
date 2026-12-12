@@ -249,7 +249,7 @@ function pasangPencarian(select) {
     daftar.id = idDaftar;
     daftar.hidden = true;
     daftar.setAttribute('role', 'listbox');
-    daftar.className = 'absolute left-0 right-0 z-30 mt-1 max-h-64 overflow-auto rounded-control border border-line-strong bg-surface py-1 text-base md:text-sm shadow-md';
+    daftar.className = 'absolute left-0 right-0 z-30 mt-1 max-h-64 overflow-auto rounded-control border border-line-strong bg-surface py-1 text-base md:text-sm shadow-(--shadow-menu)';
 
     // Select asli disembunyikan dari tampilan dan pembaca layar, tetapi tetap ikut terkirim.
     select.id = `${idAsli}-asli`;
@@ -398,3 +398,162 @@ function pasangPencarian(select) {
 }
 
 document.querySelectorAll('select[data-cari]').forEach(pasangPencarian);
+
+// Theme Guide (alat pengembang lokal): setiap isian token langsung dipasang ke :root sebagai pratinjau,
+// lalu disimpan otomatis ke server 700 ms setelah ketikan terakhir. Server tetap memvalidasi semua nilai.
+const formTema = document.querySelector('form[data-theme-guide]');
+if (formTema) {
+    const statusTema = formTema.querySelector('[data-status-tema]');
+    const isianToken = [...formTema.querySelectorAll('[data-token]')];
+    const hexSah = (nilai) => /^#[0-9A-Fa-f]{6}$/.test(nilai);
+    let jedaSimpan;
+    let pengendali;
+
+    // Nilai CSS dari isian, sama dengan konversi di App\Support\TemaToken::keCss. Null bila tidak sah.
+    function nilaiCss(isian) {
+        if (isian.dataset.jenis === 'warna') {
+            return hexSah(isian.value) ? isian.value.toUpperCase() : null;
+        }
+        if (isian.dataset.jenis === 'ukuran') {
+            const px = Number(isian.value);
+            if (isian.value === '' || !Number.isInteger(px) || px < Number(isian.min) || px > Number(isian.max)) {
+                return null;
+            }
+            return isian.dataset.satuan === 'rem' ? `${px / 16}rem` : `${px}px`;
+        }
+        return isian.selectedOptions[0]?.dataset.css ?? null;
+    }
+
+    function luminans(hex) {
+        const kanal = [1, 3, 5].map((i) => {
+            const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * kanal[0] + 0.7152 * kanal[1] + 0.0722 * kanal[2];
+    }
+
+    function hexToken(kunci) {
+        if (kunci.startsWith('#')) {
+            return kunci;
+        }
+        const nilai = formTema.querySelector(`[data-token="${kunci}"]`)?.value ?? '';
+        return hexSah(nilai) ? nilai : null;
+    }
+
+    function perbaruiKontras() {
+        document.querySelectorAll('[data-kontras]').forEach((baris) => {
+            const teks = hexToken(baris.dataset.teks);
+            const latar = hexToken(baris.dataset.latar);
+            if (!teks || !latar) {
+                return;
+            }
+            const [a, b] = [luminans(teks), luminans(latar)];
+            const rasio = Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 10) / 10;
+            const lolos = rasio >= Number(baris.dataset.batas);
+            baris.querySelector('[data-rasio]').textContent = rasio.toFixed(1).replace('.', ',');
+            const hasil = baris.querySelector('[data-hasil]');
+            hasil.textContent = lolos ? 'Lolos' : 'Kurang';
+            hasil.classList.toggle('bg-berhasil-latar', lolos);
+            hasil.classList.toggle('text-berhasil-teks', lolos);
+            hasil.classList.toggle('bg-bahaya-latar', !lolos);
+            hasil.classList.toggle('text-bahaya-teks', !lolos);
+        });
+    }
+
+    function terapkan(isian) {
+        const css = nilaiCss(isian);
+        isian.classList.toggle('border-danger', css === null);
+        isian.classList.toggle('border-line-strong', css !== null);
+        isian.toggleAttribute('aria-invalid', css === null);
+        if (css === null) {
+            return false;
+        }
+        document.documentElement.style.setProperty(`--${isian.dataset.token}`, css);
+
+        const berubah = isian.value.toUpperCase() !== isian.dataset.bawaan.toUpperCase();
+        formTema.querySelector(`[data-penanda-berubah="${isian.dataset.token}"]`)?.classList.toggle('hidden', !berubah);
+
+        if (isian.dataset.token === 'spacing') {
+            document.querySelectorAll('[data-skala-jarak]').forEach((label) => {
+                label.textContent = `${Number(label.dataset.skalaJarak) * Number(isian.value)} px`;
+            });
+        }
+        return true;
+    }
+
+    function tulisStatus(teks, gagal = false) {
+        statusTema.textContent = teks;
+        statusTema.classList.toggle('text-bahaya-teks', gagal);
+        statusTema.classList.toggle('text-muted', !gagal);
+    }
+
+    async function simpanTema() {
+        if (isianToken.some((isian) => nilaiCss(isian) === null)) {
+            tulisStatus('Belum disimpan: ada isian yang tidak sah (ditandai garis merah).', true);
+            return;
+        }
+        // Simpanan yang lebih lama dibatalkan agar urutan tulis ke berkas mengikuti ketikan terakhir.
+        pengendali?.abort();
+        pengendali = new AbortController();
+        tulisStatus('Menyimpan...');
+        try {
+            const balasan = await fetch(formTema.action, {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: new FormData(formTema),
+                signal: pengendali.signal,
+            });
+            const data = await balasan.json().catch(() => ({}));
+            if (balasan.status === 422) {
+                tulisStatus(`Belum disimpan: ${Object.values(data.errors ?? {}).flat()[0] ?? 'isian tidak sah.'}`, true);
+            } else if (!balasan.ok) {
+                tulisStatus(balasan.status === 419
+                    ? 'Belum disimpan: sesi berakhir. Muat ulang halaman lalu ulangi.'
+                    : 'Belum disimpan: server menolak permintaan. Coba tombol Simpan sekarang.', true);
+            } else if (data.tidak_ditemukan?.length) {
+                tulisStatus(`Tersimpan pukul ${data.waktu}, tetapi bagian DESIGN.md ini tidak ditemukan: ${data.tidak_ditemukan.join(', ')}.`, true);
+            } else {
+                tulisStatus(`Tersimpan ke app.css dan DESIGN.md pukul ${data.waktu}.`);
+            }
+        } catch (galat) {
+            if (galat.name !== 'AbortError') {
+                tulisStatus('Belum disimpan: koneksi ke server terputus.', true);
+            }
+        }
+    }
+
+    function jadwalkanSimpan() {
+        clearTimeout(jedaSimpan);
+        tulisStatus('Ada perubahan, menyimpan sebentar lagi...');
+        jedaSimpan = setTimeout(simpanTema, 700);
+    }
+
+    isianToken.forEach((isian) => {
+        isian.addEventListener('input', () => {
+            if (terapkan(isian)) {
+                const pemilih = formTema.querySelector(`[data-pemilih-warna="${isian.dataset.token}"]`);
+                if (pemilih) {
+                    pemilih.value = isian.value.toLowerCase();
+                }
+                perbaruiKontras();
+            }
+            jadwalkanSimpan();
+        });
+    });
+
+    // Pemilih warna disembunyikan sampai JavaScript aktif, lalu disamakan dengan isian hex.
+    formTema.querySelectorAll('[data-pemilih-warna]').forEach((pemilih) => {
+        pemilih.hidden = false;
+        pemilih.addEventListener('input', () => {
+            const isian = formTema.querySelector(`[data-token="${pemilih.dataset.pemilihWarna}"]`);
+            isian.value = pemilih.value.toUpperCase();
+            isian.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    });
+
+    formTema.addEventListener('submit', (event) => {
+        event.preventDefault();
+        clearTimeout(jedaSimpan);
+        simpanTema();
+    });
+}

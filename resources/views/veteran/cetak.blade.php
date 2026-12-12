@@ -10,6 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Data veteran {{ now()->format('Ymd-His') }} | SISDAVET</title>
     @vite(['resources/css/app.css'])
+    <x-tema-lokal />
     <style>
         @page { size: A4 landscape; margin: 12mm; }
         /* Latar abu-abu aplikasi dipasang di elemen html. Halaman cetak memakai putih. */

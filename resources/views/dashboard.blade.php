@@ -80,14 +80,14 @@
         <dl class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
             <div class="rounded-card border border-brand-900 bg-surface p-4">
                 <dt class="text-sm font-semibold">Total veteran</dt>
-                <dd class="mt-1 text-[30px] leading-tight font-semibold text-brand-900 tabular-nums">{{ number_format($total, 0, ',', '.') }}</dd>
+                <dd class="mt-1 text-3xl leading-tight font-semibold text-brand-900 tabular-nums">{{ number_format($total, 0, ',', '.') }}</dd>
             </div>
             @foreach ($jenis as $j)
                 <div class="rounded-card border border-line bg-surface p-4">
                     <dt class="text-sm font-semibold">{{ $labelJenis[$j->kode] }}
                         <span class="block text-xs font-normal text-muted">{{ $j->nama }}</span>
                     </dt>
-                    <dd class="mt-1 text-[30px] leading-tight font-semibold tabular-nums">{{ number_format($ringkasan[$j->kode], 0, ',', '.') }}</dd>
+                    <dd class="mt-1 text-3xl leading-tight font-semibold tabular-nums">{{ number_format($ringkasan[$j->kode], 0, ',', '.') }}</dd>
                 </div>
             @endforeach
         </dl>

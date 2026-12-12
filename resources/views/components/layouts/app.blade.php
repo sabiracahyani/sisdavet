@@ -18,6 +18,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $judul }} | SISDAVET</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-tema-lokal />
 </head>
 <body class="min-h-screen bg-bg font-sans text-ink antialiased">
     <a href="#konten"

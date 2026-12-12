@@ -129,7 +129,7 @@ Setiap status memakai lencana berisi teks kapital kecil seperti di basis data, d
 ### Layar detail veteran
 - Judul berisi nama veteran tanpa lencana. Status hidup atau meninggal ditulis sebagai rincian "Status" di kartu NPV, sejajar dengan Golongan, Jenis veteran, dan Tanggal meninggal (empat kolom di layar lebar, dua kolom di layar sempit).
 - Pada daftar veteran, status hidup atau meninggal tetap berupa lencana di kolom Status.
-- Riwayat berupa daftar vertikal: status asal ke tujuan, pelaku, waktu, catatan. Urut terbaru di atas.
+- Riwayat berupa daftar vertikal: status asal ke tujuan, pelaku, waktu, catatan. Urut terbaru di atas. Baris pertama ditulis "Dibuat sebagai Draft", sama untuk cavet dan pengajuan ahli waris.
 - Dokumen berupa tabel: jenis, nama berkas, ukuran, tombol "Unduh". Unduhan lewat rute berotorisasi.
 
 ### Layar verifikasi (TP-II, TP-I, juga ahli waris)
@@ -137,7 +137,12 @@ Setiap status memakai lencana berisi teks kapital kecil seperti di basis data, d
 - Panel keputusan memuat kotak centang "Tanda tangan atasan pada berkas fisik sudah ada" (checklist, bentuk bawaan centang sesuai A-10). Tombol Teruskan, Kembalikan, dan Tolak nonaktif sebelum kotak dicentang.
 - Kembalikan dan Tolak membuka dialog dengan isian Catatan (wajib). Dialog Kembalikan menampilkan batas perbaikan 14 hari kerja beserta tanggalnya. Aturan hari kerja tunduk pada validasi Pusvet.
 - Penanda sisa waktu pada berkas DIKEMBALIKAN: "Sisa N hari kerja" (netral bila 6 atau lebih, peringatan bila 1 sampai 5, bahaya "Lewat batas" bila terlampaui). Ambang ini usulan dan bisa diubah.
+- Setelah lewat batas, tombol Ubah data, Ajukan ulang, dan formulir unggah dokumen tidak tampil bagi TP-II. Kotak pengembalian menulis "Batas sudah terlampaui. Berkas tidak dapat diubah atau diajukan ulang, dan dapat ditolak oleh TP-II atau TP-I." (pada ahli waris: "Pengajuan tidak dapat ..."). Hanya Tolak yang tersisa.
 - FV-7 diunggah TP-I pada panel yang sama sebelum Teruskan **[Perlu Validasi Pusvet]**.
+
+### Layar ajukan ahli waris
+- Langkah 1 mencari veteran dengan NPV atau NIK. Hasilnya berupa tabel Nama, NPV, NIK, Jenis veteran, Aksi.
+- Kolom Aksi berisi tautan "Pilih". Untuk veteran yang sudah memiliki pengajuan aktif atau disetujui, kolom itu berisi teks "Sudah diajukan", lencana status pengajuannya, dan tautan "Lihat pengajuan", agar operator tidak memilih veteran yang pasti ditolak.
 
 ### Layar penetapan (Admin Pusat)
 - Pilihan hasil: MS atau TMS (radio). Untuk MS: pilih golongan, terisi awal dengan usulan TP-II dan menampilkan teks "Usulan TP-II: ...". Untuk TMS: kolom alasan, dengan keterangan bahwa alasan hanya terlihat oleh Admin Pusat.

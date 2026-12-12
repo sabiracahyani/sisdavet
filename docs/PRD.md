@@ -24,6 +24,7 @@ Catatan perubahan:
 | 1.1 | 5 Desember 2026 | Tambahan dari perbandingan dengan tampilan sistem informasi veteran Pusvet yang berjalan saat ini: filter serta ekspor CSV, Excel, dan cetak (PDF lewat browser) pada data veteran (FR-015), ringkasan jumlah pengajuan ahli waris (FR-019, FR-020), dan filter tahun penetapan pada dashboard (FR-016). Semuanya hanya membaca data. Tidak ada tabel, kolom, peran, status, atau transisi baru. **[Perlu Validasi Dosen]** |
 | 1.1 | 5 Desember 2026 | Revisi tampilan atas permintaan penulis: tombol tampilkan kata sandi pada halaman masuk (FR-001), pilihan dengan pencarian pada form cavet (FR-003, FR-004), dan status hidup atau meninggal pada detail veteran ditulis sebagai rincian, bukan lencana (FR-015). Tidak mengubah aturan bisnis, data, atau alur. |
 | 1.1 | 12 Desember 2026 | Hasil uji black box (BB-77): kriteria penerimaan FR-018 dilengkapi dengan aturan NIK ahli waris yang sudah ada di aplikasi, yaitu tidak boleh sama dengan NIK veteran dan tidak boleh ganda dalam satu pengajuan. Galat yang membuat aturan pertama terlewati saat menambah ahli waris sudah diperbaiki. Tidak ada tabel, kolom, status, atau alur baru. |
+| 1.1 | 12 Desember 2026 | Tindak lanjut temuan uji black box T-02 dan T-03. FR-022: perbaikan setelah lewat batas ditutup, menegaskan aturan yang sudah tertulis di bagian 3.2 dan FR-019 (perbaikan dalam batas 14 hari kerja). FR-018: hasil pencarian veteran menandai veteran yang sudah memiliki pengajuan aktif atau disetujui (BR-21). Tidak ada tabel, kolom, status, atau transisi baru. |
 ---
 
 # Product Overview
@@ -405,6 +406,7 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Veteran dicari berdasarkan NPV atau NIK dalam cakupan satuan aktor.
+  - Pada hasil pencarian, veteran yang sudah memiliki pengajuan aktif atau DISETUJUI ditandai dengan status pengajuannya dan tautan ke pengajuan itu, bukan tombol pilih. Veteran yang pengajuannya DITOLAK tetap dapat dipilih.
   - Pengajuan ditolak bila veteran sudah memiliki pengajuan ahli waris yang masih aktif.
   - Validasi isian wajib dan format NIK berjalan. Pengajuan tersimpan berstatus DRAFT dengan riwayat.
   - NIK ahli waris tidak boleh sama dengan NIK veteran, dan satu NIK hanya muncul sekali dalam satu pengajuan. Aturan ini berlaku saat pengajuan dibuat dan saat ahli waris ditambahkan pada pengajuan yang sudah ada.
@@ -451,6 +453,7 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
   - Tanggal batas tersimpan saat pengembalian.
   - Sisa hari kerja tampil pada cavet DIKEMBALIKAN.
   - Penanda lewat batas tampil setelah batas terlampaui.
+  - Setelah batas terlampaui, cavet atau pengajuan DIKEMBALIKAN tidak dapat diubah, ditambah dokumennya, atau diajukan ulang oleh TP-II. Pada hari batas, perbaikan masih boleh.
 
 ### Matriks alur status
 

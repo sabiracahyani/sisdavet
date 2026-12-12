@@ -197,6 +197,25 @@ class AhliWarisTest extends TestCase
         $this->assertSame(1, $pengajuan->detail()->count());
     }
 
+    // Temuan uji manual T-05: kolom NIK ahli waris dibatasi 16 karakter seperti NIK cavet.
+    public function test_kolom_nik_ahli_waris_dibatasi_16_karakter(): void
+    {
+        $veteran = $this->veteranBandung();
+        $tp2 = $this->pengguna('operator.tp2');
+        $pengajuan = $this->pengajuanLengkap($veteran);
+
+        foreach ([route('ahli-waris.create', ['veteran' => $this->veteranBandung('3273000000006002', '09000102')->id]), route('ahli-waris.show', $pengajuan)] as $alamat) {
+            $html = $this->actingAs($tp2)->get($alamat)->assertOk()->getContent();
+            $this->assertSame(1, preg_match('/<input[^>]*name="nik"[^>]*>/', $html, $tag), $alamat);
+            $this->assertStringContainsString('maxlength="16"', $tag[0], $alamat);
+        }
+
+        // Server tetap menolak NIK yang lebih panjang bila batas di browser dilewati.
+        $this->actingAs($tp2)->from(route('ahli-waris.show', $pengajuan))
+            ->post(route('ahli-waris.pewaris.store', $pengajuan), $this->isian('32730000000072011'))
+            ->assertSessionHasErrors(['nik' => 'NIK harus 16 digit angka.']);
+    }
+
     public function test_akses_di_luar_cakupan_satuan_ditolak(): void
     {
         $surabaya = $this->buatVeteranUji($this->satuan('TP-II Surabaya (contoh)'), '3578000000006001', '12000101');

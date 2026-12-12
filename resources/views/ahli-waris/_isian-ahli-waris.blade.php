@@ -12,7 +12,7 @@
 
 <div class="mt-4 -mb-4 grid gap-x-4 md:grid-cols-2 [&>*]:mb-4">
     <x-field label="Nama ahli waris" name="nama" wajib maxlength="150" autocomplete="off" />
-    <x-field label="NIK" name="nik" wajib inputmode="numeric" maxlength="20" autocomplete="off"
+    <x-field label="NIK" name="nik" wajib inputmode="numeric" maxlength="16" autocomplete="off"
              bantuan="16 digit angka sesuai KTP ahli waris." class="angka-tetap" />
     <x-field label="Tanggal lahir" name="tanggal_lahir" type="date" wajib :max="now()->subDay()->format('Y-m-d')" />
     <x-field label="Hubungan dengan veteran" name="hubungan_keluarga_id" wajib>

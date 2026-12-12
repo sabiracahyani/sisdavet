@@ -262,6 +262,44 @@ class VerifikasiCavetTest extends TestCase
         $this->assertSame(0, VerifikasiCavet::where('cavet_id', $cavet->id)->count());
     }
 
+    // Temuan uji T-02: perbaikan hanya dalam batas 14 hari kerja (FR-022).
+    public function test_ubah_dan_unggah_tertutup_setelah_lewat_batas(): void
+    {
+        $tp2 = $this->pengguna('operator.tp2');
+        $cavet = $this->lengkapiCavetUji($this->cavetBandung('3273000000002012'));
+        $cavet = $this->jadikanDikembalikan($cavet, '2026-12-24', $this->pengguna('operator.tp1'));
+        $jenis = JenisDokumen::where('nama', 'FV-1')->value('id');
+        $unggah = fn () => $this->actingAs($tp2)->post(route('cavet.dokumen.store', $cavet), [
+            'jenis_dokumen_id' => $jenis,
+            'berkas' => UploadedFile::fake()->create('fv1.pdf', 50, 'application/pdf'),
+        ]);
+
+        // Pada hari batas, perbaikan masih boleh.
+        Carbon::setTestNow('2026-12-24 15:00:00');
+        $this->actingAs($tp2)->get(route('cavet.edit', $cavet))->assertOk();
+        $unggah()->assertSessionHasNoErrors()->assertRedirect();
+
+        // Sehari setelah batas, ubah data dan unggah dokumen ditolak, tombolnya tidak tampil.
+        Carbon::setTestNow('2026-12-25 08:00:00');
+        $this->actingAs($tp2)->get(route('cavet.edit', $cavet))->assertForbidden();
+        // Isian lengkap dan valid, agar yang menolak adalah otorisasi, bukan validasi.
+        $isian = [
+            ...$cavet->only(['nik', 'tempat_lahir', 'kategori_id', 'alamat', 'provinsi_id', 'usul_golongan_id', 'riwayat_perjuangan']),
+            'nama' => 'Tidak boleh',
+            'tanggal_lahir' => $cavet->tanggal_lahir->format('Y-m-d'),
+            'jenis_kelamin' => $cavet->jenis_kelamin->value,
+        ];
+        $this->actingAs($tp2)->put(route('cavet.update', $cavet), $isian)->assertForbidden();
+        $this->assertNotSame('Tidak boleh', $cavet->fresh()->nama);
+        $unggah()->assertForbidden();
+        $this->actingAs($tp2)->get(route('cavet.show', $cavet))->assertOk()
+            ->assertDontSee(route('cavet.edit', $cavet))
+            ->assertSee('Berkas tidak dapat diubah atau diajukan ulang');
+        $this->actingAs($tp2)->get(route('cavet.show', [$cavet, 'tab' => 'dokumen']))->assertOk()
+            ->assertDontSee('Unggah dokumen scan');
+        $this->assertSame(KodeStatusCavet::DIKEMBALIKAN, $this->kode($cavet));
+    }
+
     public function test_transisi_di_luar_matriks_ditolak_service(): void
     {
         $layanan = app(CavetService::class);

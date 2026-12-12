@@ -217,7 +217,7 @@ class CavetTest extends TestCase
             ->assertSee('Belum diunggah');
 
         $this->get(route('cavet.show', [$cavet, 'tab' => 'riwayat']))->assertOk()
-            ->assertSee('Didaftarkan sebagai')
+            ->assertSee('Dibuat sebagai')
             ->assertSee($tp2->nama);
     }
 

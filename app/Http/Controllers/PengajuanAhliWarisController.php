@@ -50,6 +50,9 @@ class PengajuanAhliWarisController extends Controller
                 ->get();
         }
 
+        // Veteran yang sudah punya pengajuan aktif atau disetujui tidak diberi tombol Pilih (BR-21).
+        $pengajuanAda = $hasil ? $this->layanan->pengajuanPenghalang($hasil->pluck('id')) : collect();
+
         $veteran = null;
         $penghalang = null;
 
@@ -67,6 +70,7 @@ class PengajuanAhliWarisController extends Controller
         return view('ahli-waris.create', [
             'cari' => $cari,
             'hasil' => $hasil,
+            'pengajuanAda' => $pengajuanAda,
             'veteran' => $veteran,
             'penghalang' => $penghalang,
             'hubungan' => HubunganKeluarga::orderBy('id')->get(),

@@ -70,7 +70,7 @@
             @endif
             @if ($lewatBatas)
                 {{-- TODO validasi: Q-04 (penolakan manual setelah lewat batas) --}}
-                <p class="mt-1">Batas sudah terlampaui. Pengajuan tidak dapat diajukan ulang dan dapat ditolak oleh TP-II atau TP-I.</p>
+                <p class="mt-1">Batas sudah terlampaui. Pengajuan tidak dapat diubah atau diajukan ulang, dan dapat ditolak oleh TP-II atau TP-I.</p>
             @endif
         </div>
     @elseif ($status === S::DITOLAK)

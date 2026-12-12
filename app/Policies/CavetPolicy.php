@@ -6,6 +6,8 @@ use App\Enums\KodePeran;
 use App\Enums\KodeStatusCavet;
 use App\Models\Cavet;
 use App\Models\Pengguna;
+use App\Support\HariKerja;
+use Carbon\CarbonInterface;
 
 /**
  * Otorisasi data cavet (FR-002 sampai FR-008, BR-10, BR-11).
@@ -32,11 +34,22 @@ class CavetPolicy
     }
 
     // Hanya TP-II satuan pendaftar, dan hanya selama DRAFT atau DIKEMBALIKAN (FR-004).
+    // Cavet DIKEMBALIKAN hanya bisa diperbaiki dalam batas 14 hari kerja (FR-022, PRD 3.2). Temuan uji T-02.
     // Cavet DITOLAK baca saja. TODO validasi: Q-02 (BR-11)
     public function update(Pengguna $pengguna, Cavet $cavet): bool
     {
-        return $this->milikSatuanTp2($pengguna, $cavet)
-            && in_array($cavet->status->kode, [KodeStatusCavet::DRAFT, KodeStatusCavet::DIKEMBALIKAN], true);
+        return match ($cavet->status->kode) {
+            KodeStatusCavet::DRAFT => $this->milikSatuanTp2($pengguna, $cavet),
+            KodeStatusCavet::DIKEMBALIKAN => $this->milikSatuanTp2($pengguna, $cavet)
+                && ! self::lewatBatasPerbaikan($cavet->riwayatTerakhir?->batas_perbaikan),
+            default => false,
+        };
+    }
+
+    // Batas tersimpan di riwayat pengembalian terakhir. Tanpa batas berarti tidak dibatasi.
+    public static function lewatBatasPerbaikan(?CarbonInterface $batas): bool
+    {
+        return $batas !== null && HariKerja::lewatBatas($batas);
     }
 
     // Unggah dokumen mengikuti aturan ubah (FR-007).

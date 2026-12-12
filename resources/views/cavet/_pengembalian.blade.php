@@ -27,7 +27,7 @@
         @endif
         @if ($lewat)
             {{-- TODO validasi: Q-04 (penolakan manual setelah lewat batas) --}}
-            <p class="mt-1">Batas sudah terlampaui. Berkas tidak dapat diajukan ulang dan dapat ditolak oleh TP-II atau TP-I.</p>
+            <p class="mt-1">Batas sudah terlampaui. Berkas tidak dapat diubah atau diajukan ulang, dan dapat ditolak oleh TP-II atau TP-I.</p>
         @endif
     </div>
 @elseif ($kode === App\Enums\KodeStatusCavet::DITOLAK)

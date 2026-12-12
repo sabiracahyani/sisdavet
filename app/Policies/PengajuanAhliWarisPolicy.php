@@ -36,11 +36,18 @@ class PengajuanAhliWarisPolicy
     }
 
     // Ubah isian, ahli waris, dan dokumen hanya oleh TP-II satuan pendaftar selama DRAFT atau DIKEMBALIKAN.
+    // DIKEMBALIKAN hanya bisa diperbaiki dalam batas 14 hari kerja (FR-019, FR-022). Temuan uji T-02.
     public function update(Pengguna $pengguna, PengajuanAhliWaris $pengajuan): bool
     {
-        return $pengguna->punyaPeran(KodePeran::TP2)
-            && $pengajuan->satuanPendaftarId() === $pengguna->satuan_id
-            && in_array($pengajuan->status->kode, [KodeStatusPengajuan::DRAFT, KodeStatusPengajuan::DIKEMBALIKAN], true);
+        $statusBolehUbah = match ($pengajuan->status->kode) {
+            KodeStatusPengajuan::DRAFT => true,
+            KodeStatusPengajuan::DIKEMBALIKAN => ! CavetPolicy::lewatBatasPerbaikan($pengajuan->riwayatTerakhir?->batas_perbaikan),
+            default => false,
+        };
+
+        return $statusBolehUbah
+            && $pengguna->punyaPeran(KodePeran::TP2)
+            && $pengajuan->satuanPendaftarId() === $pengguna->satuan_id;
     }
 
     // Panel keputusan verifikasi TP-II atau TP-I tampil bila status ada di antrean perannya.

@@ -201,7 +201,7 @@
                                 <x-status-badge :status="$riwayat->statusAsal->kode" />
                                 <span class="text-muted">menjadi</span>
                             @else
-                                <span class="text-muted">Didaftarkan sebagai</span>
+                                <span class="text-muted">Dibuat sebagai</span>
                             @endif
                             <x-status-badge :status="$riwayat->statusTujuan->kode" />
                         </div>

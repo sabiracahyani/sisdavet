@@ -21,6 +21,7 @@ use App\Support\HariKerja;
 use App\Support\MatriksStatusPengajuan;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -73,12 +74,7 @@ class PengajuanAhliWarisService
     // TODO validasi: Q-19 (apakah pengajuan baru boleh dibuat setelah ada yang DISETUJUI)
     public function pastikanTidakAdaPengajuanAktif(Veteran $veteran): void
     {
-        $penghalang = [...MatriksStatusPengajuan::statusAktif(), KodeStatusPengajuan::DISETUJUI];
-
-        $ada = PengajuanAhliWaris::where('veteran_id', $veteran->id)
-            ->whereIn('status_pengajuan_id', array_map(fn ($k) => StatusPengajuan::idDari($k), $penghalang))
-            ->with('status')
-            ->first();
+        $ada = $this->pengajuanPenghalang([$veteran->id])->get($veteran->id);
 
         if ($ada) {
             throw ValidationException::withMessages([
@@ -86,6 +82,25 @@ class PengajuanAhliWarisService
                     .'Pengajuan baru hanya bisa dibuat bila pengajuan sebelumnya ditolak.',
             ]);
         }
+    }
+
+    /**
+     * Pengajuan yang menghalangi pengajuan baru (aktif atau DISETUJUI), satu per veteran, dalam satu query.
+     * Dipakai aturan BR-21 di atas dan hasil pencarian veteran, agar tombol Pilih tidak tampil
+     * untuk veteran yang pasti ditolak (temuan uji T-03).
+     *
+     * @param  iterable<int>  $veteranIds
+     * @return Collection<int, PengajuanAhliWaris> berkunci veteran_id
+     */
+    public function pengajuanPenghalang(iterable $veteranIds): Collection
+    {
+        $penghalang = [...MatriksStatusPengajuan::statusAktif(), KodeStatusPengajuan::DISETUJUI];
+
+        return PengajuanAhliWaris::whereIn('veteran_id', collect($veteranIds)->all())
+            ->whereIn('status_pengajuan_id', array_map(fn ($k) => StatusPengajuan::idDari($k), $penghalang))
+            ->with('status')
+            ->get()
+            ->keyBy('veteran_id');
     }
 
     /**

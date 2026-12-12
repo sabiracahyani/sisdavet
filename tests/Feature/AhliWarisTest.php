@@ -161,8 +161,18 @@ class AhliWarisTest extends TestCase
         $this->actingAs($tp2)->get(route('ahli-waris.create', ['veteran' => $veteran->id]))
             ->assertSee('sudah memiliki pengajuan ahli waris berstatus Draft');
 
+        // Temuan uji T-03: hasil pencarian tidak menawarkan Pilih, tetapi status dan tautan ke pengajuan.
+        $pilih = route('ahli-waris.create', ['veteran' => $veteran->id]);
+        $this->actingAs($tp2)->get(route('ahli-waris.create', ['cari' => $veteran->npv]))->assertOk()
+            ->assertSee('Sudah diajukan')
+            ->assertSee(route('ahli-waris.show', $pengajuan))
+            ->assertDontSee($pilih);
+
         // Setelah ditolak, pengajuan baru boleh dibuat.
         $this->aturStatus($pengajuan, KodeStatusPengajuan::DITOLAK);
+        $this->actingAs($tp2)->get(route('ahli-waris.create', ['cari' => $veteran->npv]))->assertOk()
+            ->assertSee($pilih)
+            ->assertDontSee('Sudah diajukan');
         $this->actingAs($tp2)->post(route('ahli-waris.store'), ['veteran_id' => $veteran->id, ...$this->isian('3273000000007102')])
             ->assertSessionHasNoErrors();
         $this->assertSame(2, PengajuanAhliWaris::where('veteran_id', $veteran->id)->count());
@@ -285,6 +295,30 @@ class AhliWarisTest extends TestCase
         $this->actingAs($tp2)->post(route('ahli-waris.verifikasi.ajukan-ulang', $lewat))->assertSessionHasErrors('status');
         $this->actingAs($tp1)->post(route('ahli-waris.verifikasi.tolak', $lewat), ['catatan' => 'Tidak diperbaiki.'])->assertSessionHasNoErrors();
         $this->assertSame(KodeStatusPengajuan::DITOLAK, $lewat->fresh()->status->kode);
+    }
+
+    // Temuan uji T-02: perbaikan pengajuan hanya dalam batas 14 hari kerja (FR-019, FR-022).
+    public function test_ubah_pengajuan_tertutup_setelah_lewat_batas(): void
+    {
+        $tp2 = $this->pengguna('operator.tp2');
+        $dalam = $this->pengajuanLengkap($this->veteranBandung());
+        $this->aturStatus($dalam, KodeStatusPengajuan::DIKEMBALIKAN, now()->toDateString());
+        $lewat = $this->pengajuanLengkap($this->veteranBandung('3273000000006002', '09000102'));
+        $this->aturStatus($lewat, KodeStatusPengajuan::DIKEMBALIKAN, now()->subDays(3)->toDateString());
+
+        // Hari batas masih boleh menambah ahli waris.
+        $this->actingAs($tp2)->post(route('ahli-waris.pewaris.store', $dalam), $this->isian('3273000000007201'))
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($tp2)->put(route('ahli-waris.update', $lewat), ['tanggal_meninggal' => '2026-11-02'])->assertForbidden();
+        $this->actingAs($tp2)->post(route('ahli-waris.pewaris.store', $lewat), $this->isian('3273000000007202'))->assertForbidden();
+        $this->actingAs($tp2)->post(route('ahli-waris.dokumen.store', $lewat), [
+            'jenis_dokumen_id' => JenisDokumen::where('peruntukan', PeruntukanDokumen::AHLI_WARIS)->value('id'),
+            'berkas' => UploadedFile::fake()->create('kk.pdf', 50, 'application/pdf'),
+        ])->assertForbidden();
+        $this->actingAs($tp2)->get(route('ahli-waris.show', $lewat))->assertOk()
+            ->assertDontSee('Ubah tanggal meninggal')
+            ->assertSee('Pengajuan tidak dapat diubah atau diajukan ulang');
     }
 
     public function test_tolak_pusat_tidak_mengubah_veteran_dan_alasan_hanya_terlihat_pusat(): void

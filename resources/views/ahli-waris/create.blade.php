@@ -1,7 +1,8 @@
 {{--
     Ajukan ahli waris (UC-13, FR-018). Langkah 1: cari veteran dengan NPV atau NIK di satuan sendiri.
     Langkah 2: isi tanggal meninggal dan ahli waris pertama. Ahli waris lain dan dokumen ditambahkan di layar detail.
-    Variabel: $cari, $hasil (null bila belum mencari), $veteran (terpilih), $penghalang (pesan BR-21), $hubungan.
+    Variabel: $cari, $hasil (null bila belum mencari), $pengajuanAda (pengajuan penghalang per veteran_id),
+    $veteran (terpilih), $penghalang (pesan BR-21), $hubungan.
 --}}
 <x-layouts.app judul="Ajukan ahli waris">
     @php
@@ -48,9 +49,19 @@
                                 <td class="angka-tetap whitespace-nowrap">{{ $baris->cavet->nik }}</td>
                                 <td>{{ $baris->golongan->jenisVeteran->nama }}</td>
                                 <td class="whitespace-nowrap">
-                                    <x-button varian="tautan" :href="route('ahli-waris.create', ['veteran' => $baris->id])">
-                                        Pilih<span class="sr-only"> {{ $baris->cavet->nama }}</span>
-                                    </x-button>
+                                    @if ($ada = $pengajuanAda->get($baris->id))
+                                        {{-- BR-21: pengajuan baru baru boleh setelah pengajuan sebelumnya ditolak. --}}
+                                        <span class="inline-flex items-center gap-2 text-sm">
+                                            Sudah diajukan <x-status-badge :status="$ada->status->kode" />
+                                        </span>
+                                        <x-button varian="tautan" :href="route('ahli-waris.show', $ada)" class="ml-2">
+                                            Lihat pengajuan<span class="sr-only"> {{ $baris->cavet->nama }}</span>
+                                        </x-button>
+                                    @else
+                                        <x-button varian="tautan" :href="route('ahli-waris.create', ['veteran' => $baris->id])">
+                                            Pilih<span class="sr-only"> {{ $baris->cavet->nama }}</span>
+                                        </x-button>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

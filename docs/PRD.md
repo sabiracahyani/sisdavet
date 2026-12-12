@@ -23,6 +23,7 @@ Catatan perubahan:
 |---|---|---|
 | 1.1 | 5 Desember 2026 | Tambahan dari perbandingan dengan tampilan sistem informasi veteran Pusvet yang berjalan saat ini: filter serta ekspor CSV, Excel, dan cetak (PDF lewat browser) pada data veteran (FR-015), ringkasan jumlah pengajuan ahli waris (FR-019, FR-020), dan filter tahun penetapan pada dashboard (FR-016). Semuanya hanya membaca data. Tidak ada tabel, kolom, peran, status, atau transisi baru. **[Perlu Validasi Dosen]** |
 | 1.1 | 5 Desember 2026 | Revisi tampilan atas permintaan penulis: tombol tampilkan kata sandi pada halaman masuk (FR-001), pilihan dengan pencarian pada form cavet (FR-003, FR-004), dan status hidup atau meninggal pada detail veteran ditulis sebagai rincian, bukan lencana (FR-015). Tidak mengubah aturan bisnis, data, atau alur. |
+| 1.1 | 12 Desember 2026 | Hasil uji black box (BB-77): kriteria penerimaan FR-018 dilengkapi dengan aturan NIK ahli waris yang sudah ada di aplikasi, yaitu tidak boleh sama dengan NIK veteran dan tidak boleh ganda dalam satu pengajuan. Galat yang membuat aturan pertama terlewati saat menambah ahli waris sudah diperbaiki. Tidak ada tabel, kolom, status, atau alur baru. |
 ---
 
 # Product Overview
@@ -406,6 +407,7 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
   - Veteran dicari berdasarkan NPV atau NIK dalam cakupan satuan aktor.
   - Pengajuan ditolak bila veteran sudah memiliki pengajuan ahli waris yang masih aktif.
   - Validasi isian wajib dan format NIK berjalan. Pengajuan tersimpan berstatus DRAFT dengan riwayat.
+  - NIK ahli waris tidak boleh sama dengan NIK veteran, dan satu NIK hanya muncul sekali dalam satu pengajuan. Aturan ini berlaku saat pengajuan dibuat dan saat ahli waris ditambahkan pada pengajuan yang sudah ada.
   - Teruskan pada verifikasi TP-II (FR-019) memeriksa kelengkapan isian dan dokumen wajib, lalu mengubah status menjadi DIAJUKAN_KE_TP1.
 
 ### FR-019 Verifikasi pengajuan ahli waris

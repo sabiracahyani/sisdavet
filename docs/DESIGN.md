@@ -159,6 +159,7 @@ Setiap status memakai lencana berisi teks kapital kecil seperti di basis data, d
 - Bahasa Indonesia baku yang ringan. Kalimat pendek, kata kerja aktif, istilah konsisten: cavet, veteran, NPV, TP-I, TP-II, Admin Pusat, ahli waris.
 - Tanpa tanda seru, emoji, atau gaya promosi. Tidak ada klaim, testimoni, atau statistik yang tidak berasal dari data sistem.
 - Galat memberi tahu penyebab dan perbaikan. Contoh: "NIK harus 16 digit angka." bukan "Input tidak valid."
+- Galat aturan yang diperiksa server tampil di bawah kolom yang bersangkutan, sama seperti galat format, dan isian lain tetap terisi. Contoh pada kolom NIK form ahli waris: "NIK ahli waris tidak boleh sama dengan NIK veteran."
 - Data contoh seeder berupa data fiktif yang jelas fiktif. Jangan memakai nama atau NIK nyata.
 
 ## 8. Aksesibilitas

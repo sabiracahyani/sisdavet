@@ -188,7 +188,7 @@ Catatan BB-35: akun demo hanya ada satu per peran dan semuanya berada di jalur T
 | BB-79 | Unggah dokumen ahli waris | Unggah Surat kematian, KK, KEP veteran, Dokumen Tundayatu | Keempatnya tampil di tabel Dokumen | Jenis dokumen: ['Surat kematian (wajib)', 'KK (wajib)', 'KEP veteran (wajib)', 'Dokumen Tundayatu (wajib)']. Baris di tabel Dokumen (4): ['Surat kematian Wajib aw-15.pdf 39 KB Unduh Surat kematian', 'KK Wajib aw-16.pdf 39 KB Unduh KK', 'KEP veteran Wajib aw-17.pdf 39 KB Unduh KEP veteran', 'Dokumen Tundayatu Wajib aw-18.pdf 39 KB Unduh Dokumen Tundayatu']. | Berhasil |
 | BB-121 | Cari veteran yang sudah diajukan | Setelah BB-89, cari NPV veteran yang pengajuannya disetujui. Ulangi untuk veteran dengan pengajuan Draft | Kolom Aksi menulis "Sudah diajukan" dengan lencana status (Disetujui atau Draft) dan tautan Lihat pengajuan. Tidak ada tombol Pilih | Cari 09000001: "Veteran Contoh 01 09.000.001 9900000000000001 Pejuang Kemerdekaan RI Sudah diajukan Disetujui Lihat pengajuan Veteran Contoh 01". Cari 09000005: "Veteran Contoh 06 09.000.005 9900000000000006 Perdamaian RI Sudah diajukan Draft Lihat pengajuan Veteran Contoh 06". Tidak ada tautan Pilih. | Berhasil |
 | BB-122 | Cari veteran yang pengajuannya ditolak | Setelah BB-87, cari NPV veteran yang pengajuannya ditolak | Tombol Pilih tersedia | Cari 09000002 (pengajuan ditolak di BB-87): "Veteran Contoh 02 09.000.002 9900000000000002 Pembela Trikora Pilih Veteran Contoh 02". | Berhasil |
-| BB-125 | Panjang NIK ahli waris | Pada Ajukan ahli waris dan Tambah ahli waris, ketik NIK lebih dari 16 angka | Kolom berhenti menerima ketikan setelah 16 angka, sama seperti NIK pada Tambah cavet | Bagian server: kolom NIK pada form buat pengajuan dan form Tambah ahli waris memakai maxlength="16"; NIK 17 digit yang dikirim langsung ditolak server dengan pesan "NIK harus 16 digit angka." (feature test test_kolom_nik_ahli_waris_dibatasi_16_karakter). Mengetik di browser: menunggu uji ulang manual setelah perbaikan T-05. | |
+| BB-125 | Panjang NIK ahli waris | Pada Ajukan ahli waris dan Tambah ahli waris, ketik NIK lebih dari 16 angka | Kolom berhenti menerima ketikan setelah 16 angka, sama seperti NIK pada Tambah cavet | Bagian server: kolom NIK pada form buat pengajuan dan form Tambah ahli waris memakai maxlength="16"; NIK 17 digit yang dikirim langsung ditolak server dengan pesan "NIK harus 16 digit angka." (feature test test_kolom_nik_ahli_waris_dibatasi_16_karakter). Diuji ulang manual di browser oleh penulis setelah perbaikan T-05: ketikan berhenti di angka ke-16 pada form buat pengajuan dan form Tambah ahli waris. | Berhasil |
 
 ## UC-14 Verifikasi Pengajuan Ahli Waris (FR-019, FR-022)
 
@@ -246,13 +246,13 @@ Catatan BB-35: akun demo hanya ada satu per peran dan semuanya berada di jalur T
 | UC-08 Kelola Hasil Penetapan | 7 | 7 | 0 | 0 |
 | UC-09 Lihat Data Veteran | 11 | 11 | 0 | 0 |
 | UC-10 Lihat Dashboard | 8 | 8 | 0 | 0 |
-| UC-13 Ajukan Ahli Waris | 13 | 12 | 0 | 1 |
+| UC-13 Ajukan Ahli Waris | 13 | 13 | 0 | 0 |
 | UC-14 Verifikasi Ahli Waris | 10 | 10 | 0 | 0 |
 | UC-15 Tetapkan Ahli Waris | 8 | 8 | 0 | 0 |
 | Riwayat status | 4 | 4 | 0 | 0 |
-| **Total** | **125** | **124** | **0** | **1** |
+| **Total** | **125** | **125** | **0** | **0** |
 
-Lima belas kasus interaktif (BB-25, BB-26, BB-40, BB-42, BB-76, BB-102, BB-107, BB-108, BB-109 sampai BB-115) diuji manual di browser oleh penulis pada 12 Desember 2026 dan semuanya berhasil. Bagian servernya diperiksa lebih dulu dengan skrip. BB-77 gagal pada uji pertama dan berhasil setelah perbaikan (T-01). BB-119 sampai BB-124 ditambahkan untuk menguji tindak lanjut T-02 sampai T-04. BB-125 ditambahkan untuk temuan uji manual T-05 dan menunggu uji ulang manual setelah perbaikan.
+Lima belas kasus interaktif (BB-25, BB-26, BB-40, BB-42, BB-76, BB-102, BB-107, BB-108, BB-109 sampai BB-115) diuji manual di browser oleh penulis pada 12 Desember 2026 dan semuanya berhasil. Bagian servernya diperiksa lebih dulu dengan skrip. BB-77 gagal pada uji pertama dan berhasil setelah perbaikan (T-01). BB-119 sampai BB-124 ditambahkan untuk menguji tindak lanjut T-02 sampai T-04. BB-125 ditambahkan untuk temuan uji manual T-05 dan berhasil pada uji ulang manual setelah perbaikan.
 
 ## Temuan
 

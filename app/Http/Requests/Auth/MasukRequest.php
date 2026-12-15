@@ -26,6 +26,7 @@ class MasukRequest extends FormRequest
         return [
             'username' => ['required', 'string', 'max:50'],
             'password' => ['required', 'string'],
+            'ingat' => ['nullable', 'boolean'],
         ];
     }
 
@@ -65,7 +66,8 @@ class MasukRequest extends FormRequest
             ]);
         }
 
-        Auth::login($pengguna);
+        // "Ingat saya" memakai kolom pengguna.remember_token (Appendix B PRD).
+        Auth::login($pengguna, $this->boolean('ingat'));
         RateLimiter::clear($this->kunciBatas());
     }
 

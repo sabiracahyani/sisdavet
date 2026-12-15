@@ -8,6 +8,7 @@ use App\Models\Provinsi;
 use App\Models\Veteran;
 use App\Services\DashboardService;
 use App\Support\FilterVeteran;
+use App\Support\PerHalaman;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -40,7 +41,7 @@ class VeteranController extends Controller
         $veteran = $filter->terapkan(Veteran::dalamCakupan($pengguna))
             ->with(self::RELASI_DAFTAR)
             ->latest('id')
-            ->paginate(config('sisdavet.per_halaman')[0])
+            ->paginate(PerHalaman::dari($request))
             ->withQueryString();
 
         return view('veteran.index', [

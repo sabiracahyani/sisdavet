@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\Concerns\MembuatDataUji;
 use Tests\TestCase;
 
@@ -19,7 +20,8 @@ class AutentikasiTest extends TestCase
     {
         $this->get('/masuk')
             ->assertOk()
-            ->assertSee('Masuk ke SISDAVET')
+            ->assertSee('Sistem Informasi Terpusat Data Veteran')
+            ->assertSee('Ingat saya')
             ->assertDontSee('Daftar')
             ->assertDontSee('Lupa kata sandi?')
             // Tombol mata untuk menampilkan kata sandi, terhubung ke isiannya.
@@ -99,6 +101,33 @@ class AutentikasiTest extends TestCase
         $respons->assertSessionHasErrors('username');
         $this->assertStringContainsString('Terlalu banyak percobaan masuk', session('errors')->first('username'));
         $this->assertGuest();
+    }
+
+    public function test_ingat_saya_memasang_cookie_hanya_bila_dicentang(): void
+    {
+        $namaCookie = Auth::guard('web')->getRecallerName();
+
+        $this->post('/masuk', ['username' => 'operator.tp2', 'password' => DemoSeeder::KATA_SANDI_DEMO])
+            ->assertRedirect(route('dashboard'))
+            ->assertCookieMissing($namaCookie);
+        $this->post(route('logout'));
+
+        $this->post('/masuk', ['username' => 'operator.tp2', 'password' => DemoSeeder::KATA_SANDI_DEMO, 'ingat' => '1'])
+            ->assertRedirect(route('dashboard'))
+            ->assertCookie($namaCookie);
+        $this->assertNotNull($this->pengguna('operator.tp2')->fresh()->remember_token);
+    }
+
+    public function test_cookie_ingat_saya_tidak_berlaku_untuk_akun_nonaktif(): void
+    {
+        $pengguna = $this->pengguna('operator.tp2');
+        $pengguna->forceFill(['remember_token' => 'token-uji-ingat'])->save();
+        $penyedia = Auth::createUserProvider('users');
+
+        $this->assertTrue($pengguna->is($penyedia->retrieveByToken($pengguna->id, 'token-uji-ingat')));
+
+        $pengguna->update(['aktif' => false]);
+        $this->assertNull($penyedia->retrieveByToken($pengguna->id, 'token-uji-ingat'));
     }
 
     public function test_halaman_selain_masuk_tidak_dapat_diakses_tanpa_autentikasi(): void

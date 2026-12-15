@@ -100,11 +100,11 @@ class ThemeGuideTest extends TestCase
 
         $this->actingAs($this->pengguna('admin.pusat'))
             ->postJson('/theme-guide', $this->nilaiDengan([
-                'color-brand-900' => '#7a1f10',
-                'color-netral-teks' => '#000000',
+                'primary' => '#7a1f10',
+                'status-draft-foreground' => '#000000',
                 'text-sm' => 15,
                 'spacing' => 5,
-                'radius-card' => 10,
+                'radius' => 10,
                 'font-sans' => 'sistem',
                 'shadow-dialog' => 'tipis',
             ]))
@@ -112,26 +112,28 @@ class ThemeGuideTest extends TestCase
             ->assertJson(['tidak_ditemukan' => []]);
 
         $css = file_get_contents($this->css);
-        $this->assertStringContainsString('--color-brand-900: #7A1F10;', $css);
+        $this->assertStringContainsString('--primary: #7A1F10;', $css);
         $this->assertStringContainsString('--text-sm: 0.9375rem;', $css);
         $this->assertStringContainsString('--spacing: 0.3125rem;', $css);
-        $this->assertStringContainsString('--radius-card: 10px;', $css);
+        $this->assertStringContainsString('--radius: 0.625rem;', $css);
         $this->assertStringContainsString('--font-sans: system-ui, sans-serif;', $css);
         $this->assertStringContainsString('--shadow-dialog: '.TemaToken::BAYANGAN['tipis']['css'].';', $css);
-        // Token yang tidak diubah tetap.
-        $this->assertStringContainsString('--color-line: #DDD5D2;', $css);
+        // Token yang tidak diubah tetap, termasuk yang namanya diawali nama token lain.
+        $this->assertStringContainsString('--primary-foreground: #FFFFFF;', $css);
+        $this->assertStringContainsString('--sidebar-primary: #660B05;', $css);
+        $this->assertStringContainsString('--color-primary: var(--primary);', $css);
+        $this->assertStringContainsString('--radius-md: var(--radius);', $css);
 
         $md = file_get_contents($this->design);
-        $this->assertStringContainsString('| `--brand-900` | `#7A1F10` |', $md);
-        $this->assertStringContainsString('- Teks putih di atas `--brand-900` '.TemaToken::formatRasio(TemaToken::rasioKontras('#FFFFFF', '#7A1F10')).'.', $md);
-        // Rasio lencana netral dihitung ulang dari warna baru.
-        $this->assertStringContainsString('| Netral | `#000000` | `#ECE8E6` | '.TemaToken::formatRasio(TemaToken::rasioKontras('#000000', '#ECE8E6')).' |', $md);
-        $this->assertStringContainsString('- Skala: 12 (keterangan), 15 (tabel, form padat)', $md);
-        $this->assertStringContainsString('- Satuan dasar 5 px. Skala jarak: 5, 10, 15, 20, 30, 40, 60.', $md);
-        $this->assertStringContainsString('- Sudut membulat 6 px untuk kontrol dan 10 px untuk kartu.', $md);
+        $this->assertStringContainsString('| `--primary` | `#7A1F10` |', $md);
+        $this->assertStringContainsString('| Primary foreground di atas primary (tombol utama) | '.TemaToken::formatRasio(TemaToken::rasioKontras('#FFFFFF', '#7A1F10')).' |', $md);
+        // Rasio tag draft dihitung ulang dari warna baru.
+        $this->assertStringContainsString('| Draft | `--status-draft` | `#E5E7EB` | `#000000` | '.TemaToken::formatRasio(TemaToken::rasioKontras('#000000', '#E5E7EB')).' |', $md);
+        $this->assertStringContainsString('- Skala huruf: 12 (info kecil), 15 (isi dan tabel)', $md);
+        $this->assertStringContainsString('- Satuan dasar jarak 5 px.', $md);
+        $this->assertStringContainsString('- `--radius` 10 px untuk input dan tombol. `--radius-kartu` 8 px untuk kartu', $md);
         $this->assertStringContainsString('dialog memakai `--shadow-dialog` tingkat tipis', $md);
-        $this->assertStringContainsString('- Keluarga: font bawaan sistem operasi', $md);
-        $this->assertStringContainsString("  --color-brand-900: #7A1F10;\n", $md);
+        $this->assertStringContainsString('- Keluarga huruf: Font sistem', $md);
         $this->assertSame(1, substr_count($md, '<!-- tema:mulai -->'));
     }
 
@@ -141,11 +143,11 @@ class ThemeGuideTest extends TestCase
         $sebelum = md5_file($this->css).md5_file($this->design);
         $pusat = $this->pengguna('admin.pusat');
 
-        $this->actingAs($pusat)->postJson('/theme-guide', $this->nilaiDengan(['color-ink' => 'merah']))
-            ->assertStatus(422)->assertJsonValidationErrors('color-ink');
-        $this->actingAs($pusat)->postJson('/theme-guide', $this->nilaiDengan(['radius-card' => 40]))
-            ->assertStatus(422)->assertJsonValidationErrors('radius-card');
-        $this->actingAs($pusat)->postJson('/theme-guide', $this->nilaiDengan(['font-sans' => "x;} body{display:none"]))
+        $this->actingAs($pusat)->postJson('/theme-guide', $this->nilaiDengan(['foreground' => 'merah']))
+            ->assertStatus(422)->assertJsonValidationErrors('foreground');
+        $this->actingAs($pusat)->postJson('/theme-guide', $this->nilaiDengan(['radius' => 40]))
+            ->assertStatus(422)->assertJsonValidationErrors('radius');
+        $this->actingAs($pusat)->postJson('/theme-guide', $this->nilaiDengan(['font-sans' => 'x;} body{display:none']))
             ->assertStatus(422)->assertJsonValidationErrors('font-sans');
 
         // Tanpa JavaScript: kembali ke halaman dengan pesan galat.
@@ -162,7 +164,7 @@ class ThemeGuideTest extends TestCase
         $cssAwal = file_get_contents($this->css);
         $pusat = $this->pengguna('admin.pusat');
 
-        $this->actingAs($pusat)->post('/theme-guide', $this->nilaiDengan(['color-bg' => '#FFFFFF', 'radius-control' => 2]))
+        $this->actingAs($pusat)->post('/theme-guide', $this->nilaiDengan(['background' => '#FFFFFF', 'radius' => 2]))
             ->assertRedirect('/theme-guide')->assertSessionHas('berhasil');
         $this->assertNotSame($designAwal, file_get_contents($this->design));
 
@@ -178,15 +180,16 @@ class ThemeGuideTest extends TestCase
     public function test_css_runtime_hanya_memuat_token_terdaftar(): void
     {
         file_put_contents($this->css, str_replace(
-            '--radius-card: 8px;',
-            "--radius-card: 8px;\n    --warna-liar: red;",
+            '--radius: 0.25rem;',
+            "--radius: 0.25rem;\n  --warna-liar: red;",
             file_get_contents($this->css),
         ));
 
         $runtime = app(TemaToken::class)->cssRuntime();
 
         $this->assertStringStartsWith(':root{', $runtime);
-        $this->assertStringContainsString('--color-brand-900: #660B05;', $runtime);
+        $this->assertStringContainsString('--primary: #660B05;', $runtime);
+        $this->assertStringContainsString('--status-ms: #DEFBE6;', $runtime);
         $this->assertStringContainsString('--spacing: 0.25rem;', $runtime);
         $this->assertStringNotContainsString('warna-liar', $runtime);
     }

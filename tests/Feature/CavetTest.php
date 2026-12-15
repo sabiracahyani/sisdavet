@@ -168,7 +168,9 @@ class CavetTest extends TestCase
 
         $this->actingAs($this->pengguna('admin.pusat'))->get(route('cavet.index', ['cari' => 'tidak-ada-yang-cocok']))
             ->assertSee('Tidak ada cavet yang cocok dengan "tidak-ada-yang-cocok"')
-            ->assertSee('Reset');
+            ->assertSee('Atur ulang')
+            // Filter aktif tampil sebagai chip yang bisa dihapus.
+            ->assertSee('Kata kunci: tidak-ada-yang-cocok');
     }
 
     public function test_daftar_kosong_dan_pagination_15_baris(): void

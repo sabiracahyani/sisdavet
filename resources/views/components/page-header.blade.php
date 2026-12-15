@@ -6,18 +6,18 @@
 
 <div class="mb-6">
     @isset($remah)
-        <nav aria-label="Penelusuran" class="mb-2 text-sm text-muted">{{ $remah }}</nav>
+        <nav aria-label="Penelusuran" class="mb-2 text-sm text-muted-foreground">{{ $remah }}</nav>
     @endisset
 
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <div class="flex flex-wrap items-center gap-3">
-                <h1 class="text-2xl font-semibold text-ink">{{ $judul }}</h1>
+                <h1 class="text-2xl font-semibold text-foreground">{{ $judul }}</h1>
                 {{-- Lencana status di samping judul (DESIGN.md, layar detail). --}}
                 @isset($lencana){{ $lencana }}@endisset
             </div>
             @if ($keterangan)
-                <p class="mt-1 text-sm text-muted">{{ $keterangan }}</p>
+                <p class="mt-1 text-sm text-muted-foreground">{{ $keterangan }}</p>
             @endif
         </div>
 

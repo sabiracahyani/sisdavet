@@ -121,7 +121,9 @@ class VeteranTest extends TestCase
 
         $this->actingAs($tp2)->get(route('veteran.index', ['jenis' => 'SEROJA', 'status' => 'meninggal']))
             ->assertSee('21.000.103')->assertDontSee('21.000.102')
-            ->assertSee('1 veteran sesuai filter.');
+            ->assertSee('Menampilkan 1 sampai 1 dari 1 data')
+            ->assertSee('Jenis: Seroja')
+            ->assertSee('Status: Meninggal');
 
         // Gabungan filter dengan pencarian NPV.
         $this->actingAs($tp2)->get(route('veteran.index', ['cari' => '21000102', 'status' => 'meninggal']))

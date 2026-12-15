@@ -12,6 +12,7 @@ use App\Models\Kategori;
 use App\Models\Provinsi;
 use App\Models\StatusCavet;
 use App\Services\CavetService;
+use App\Support\PerHalaman;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -28,9 +29,6 @@ class CavetController extends Controller
 
         $cari = trim((string) $request->query('cari', ''));
         $statusDipilih = KodeStatusCavet::tryFrom((string) $request->query('status', ''));
-        $perHalaman = in_array((int) $request->query('per_halaman'), config('sisdavet.per_halaman'), true)
-            ? (int) $request->query('per_halaman')
-            : config('sisdavet.per_halaman')[0];
 
         $cavet = Cavet::dalamCakupan($pengguna)
             ->with(['satuan:id,nama', 'status', 'riwayatTerakhir'])
@@ -41,14 +39,13 @@ class CavetController extends Controller
             ->when($statusDipilih, fn ($q) => $q->where('status_cavet_id', StatusCavet::idDari($statusDipilih)))
             ->latest('updated_at')
             ->latest('id')
-            ->paginate($perHalaman)
+            ->paginate(PerHalaman::dari($request))
             ->withQueryString();
 
         return view('cavet.index', [
             'cavet' => $cavet,
             'cari' => $cari,
             'statusDipilih' => $statusDipilih,
-            'perHalaman' => $perHalaman,
             'adaFilter' => $cari !== '' || $statusDipilih !== null,
         ]);
     }

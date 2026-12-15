@@ -29,8 +29,8 @@
         $dokumenPerJenis = $pengajuan->dokumen->keyBy('jenis_dokumen_id');
 
         $galatKeputusan = collect(['status', 'kelengkapan', 'ttd_atasan', 'hasil'])->flatMap(fn ($kunci) => $errors->get($kunci));
-        $kelasIsian = fn (string $nama) => 'block w-full rounded-control border bg-surface px-3 text-base md:text-sm text-ink '
-            .($errors->has($nama) ? 'border-danger' : 'border-line-strong');
+        $kelasIsian = fn (string $nama) => 'block w-full rounded-md border bg-card px-3 text-sm text-foreground '
+            .($errors->has($nama) ? 'border-destructive' : 'border-input');
         $isianAhliWarisGagal = $errors->hasAny(['nama', 'nik', 'tanggal_lahir', 'alamat', 'hubungan_keluarga_id']);
         // Dialog yang gagal divalidasi dibuka lagi agar catatan yang sudah diketik tidak hilang.
         $dialogTerakhir = old('_dialog');
@@ -44,10 +44,10 @@
     <x-page-header :judul="$cavet->nama"
                    :keterangan="'Pengajuan ahli waris, NPV '.$veteran->npv_tampil.', '.$cavet->satuan->nama">
         <x-slot:remah>
-            <a href="{{ route($ruteAntrean) }}" class="text-brand-900 hover:underline">{{ $labelAntrean }}</a>
+            <a href="{{ route($ruteAntrean) }}" class="text-primary hover:underline">{{ $labelAntrean }}</a>
             <span aria-hidden="true">/</span> {{ $cavet->nama }}
         </x-slot:remah>
-        <x-slot:lencana><x-status-badge :status="$status" /></x-slot:lencana>
+        <x-slot:lencana><x-status-tag :status="$status" /></x-slot:lencana>
         <x-slot:aksi>
             <x-button varian="sekunder" :href="route('veteran.show', $veteran)">Lihat data veteran</x-button>
         </x-slot:aksi>
@@ -56,9 +56,9 @@
     {{-- Pemberitahuan status (FR-019, FR-020, FR-022). --}}
     @if ($status === S::DIKEMBALIKAN && $riwayatTerakhir)
         <div @class([
-            'mb-6 rounded-card border p-4 text-sm',
-            'border-danger bg-bahaya-latar text-bahaya-teks' => $lewatBatas,
-            'border-peringatan-teks/40 bg-peringatan-latar text-peringatan-teks' => ! $lewatBatas,
+            'mb-6 rounded-(--radius-kartu) border p-4 text-sm',
+            'border-destructive bg-status-tolak text-destructive' => $lewatBatas,
+            'border-status-kembali-foreground/40 bg-status-kembali text-status-kembali-foreground' => ! $lewatBatas,
         ])>
             <div class="flex flex-wrap items-center gap-3">
                 <p class="font-semibold">Pengajuan dikembalikan untuk diperbaiki.</p>
@@ -74,7 +74,7 @@
             @endif
         </div>
     @elseif ($status === S::DITOLAK)
-        <div class="mb-6 rounded-card border border-danger bg-bahaya-latar p-4 text-sm text-bahaya-teks">
+        <div class="mb-6 rounded-(--radius-kartu) border border-destructive bg-status-tolak p-4 text-sm text-destructive">
             <p class="font-semibold">Pengajuan ini ditolak dan tidak dapat diubah atau diajukan ulang.</p>
             @if ($riwayatTerakhir?->catatan)
                 <p class="mt-1 whitespace-pre-line">Catatan penolakan: {{ $riwayatTerakhir->catatan }}</p>
@@ -85,17 +85,17 @@
             <p class="mt-1">Pengajuan baru untuk veteran ini dapat dibuat lewat menu Ajukan ahli waris.</p>
         </div>
     @elseif ($status === S::DISETUJUI)
-        <div class="mb-6 rounded-card border border-berhasil-teks/40 bg-berhasil-latar p-4 text-sm text-berhasil-teks">
+        <div class="mb-6 rounded-(--radius-kartu) border border-status-ms-foreground/40 bg-status-ms p-4 text-sm text-status-ms-foreground">
             <p class="font-semibold">Pengajuan disetujui. Ahli waris tercatat pada data veteran.</p>
             <p class="mt-1">Status veteran tercatat meninggal sejak {{ $veteran->tanggal_meninggal?->translatedFormat('j F Y') }}.</p>
         </div>
     @endif
 
-    <div @class(['grid gap-6', 'xl:grid-cols-[1fr_380px]' => $adaPanel])>
-        <div class="min-w-0 space-y-6">
+    <div @class(['grid gap-4', 'xl:grid-cols-[1fr_380px]' => $adaPanel])>
+        <div class="min-w-0 space-y-4">
             {{-- Veteran dan data kematian. Tanggal disimpan pada pengajuan sampai disetujui (D-5). --}}
-            <section aria-labelledby="judul-veteran" class="rounded-card border border-line bg-surface p-4 md:p-6">
-                <h2 id="judul-veteran" class="text-xl font-semibold">Veteran</h2>
+            <section aria-labelledby="judul-veteran" class="kartu p-4">
+                <h2 id="judul-veteran" class="text-base font-semibold">Veteran</h2>
                 <dl class="mt-4 grid gap-x-6 gap-y-4 md:grid-cols-2">
                     @foreach ([
                         'NPV' => $veteran->npv_tampil,
@@ -104,13 +104,13 @@
                         'Provinsi domisili' => $cavet->provinsi->nama,
                     ] as $label => $nilai)
                         <div>
-                            <dt class="text-sm text-muted">{{ $label }}</dt>
+                            <dt class="text-sm text-muted-foreground">{{ $label }}</dt>
                             <dd @class(['mt-0.5', 'angka-tetap' => in_array($label, ['NPV', 'NIK'], true)])>{{ $nilai }}</dd>
                         </div>
                     @endforeach
                     <div class="md:col-span-2">
-                        <dt class="text-sm text-muted">Tanggal meninggal pada pengajuan</dt>
-                        <dd @class(['mt-0.5', 'text-muted' => ! $pengajuan->tanggal_meninggal])>
+                        <dt class="text-sm text-muted-foreground">Tanggal meninggal pada pengajuan</dt>
+                        <dd @class(['mt-0.5', 'text-muted-foreground' => ! $pengajuan->tanggal_meninggal])>
                             {{ $pengajuan->tanggal_meninggal?->translatedFormat('j F Y') ?? 'Belum diisi' }}
                         </dd>
                     </div>
@@ -118,7 +118,7 @@
 
                 @if ($bolehUbah)
                     <form method="post" action="{{ route('ahli-waris.update', $pengajuan) }}" data-kirim-sekali novalidate
-                          class="mt-4 grid gap-x-4 border-t border-line pt-4 md:grid-cols-[1fr_auto] max-md:[&>*]:mb-4">
+                          class="mt-4 grid gap-x-4 border-t border-border pt-4 md:grid-cols-[1fr_auto] max-md:[&>*]:mb-4">
                         @csrf
                         @method('put')
                         <x-field label="Ubah tanggal meninggal" name="tanggal_meninggal" type="date" wajib
@@ -132,12 +132,12 @@
 
             {{-- Ahli waris (A-06: satu pengajuan bisa memuat beberapa ahli waris). --}}
             <section aria-labelledby="judul-ahli-waris" class="space-y-4">
-                <h2 id="judul-ahli-waris" class="text-xl font-semibold">Ahli waris</h2>
+                <h2 id="judul-ahli-waris" class="text-base font-semibold">Ahli waris</h2>
 
                 @if ($pengajuan->detail->isEmpty())
-                    <div class="rounded-card border border-line bg-surface p-6">
+                    <div class="kartu p-4">
                         <p class="font-semibold">Belum ada ahli waris.</p>
-                        <p class="mt-1 text-sm text-muted">Pengajuan perlu sedikitnya satu ahli waris sebelum diteruskan ke TP-I.</p>
+                        <p class="mt-1 text-sm text-muted-foreground">Pengajuan perlu sedikitnya satu ahli waris sebelum diteruskan ke TP-I.</p>
                     </div>
                 @else
                     <x-table keterangan="Ahli waris pada pengajuan ini">
@@ -156,7 +156,7 @@
                         <tbody>
                             @foreach ($pengajuan->detail as $detail)
                                 <tr>
-                                    <td class="font-semibold">{{ $detail->ahliWaris->nama }}</td>
+                                    <td class="font-medium">{{ $detail->ahliWaris->nama }}</td>
                                     <td class="angka-tetap whitespace-nowrap">{{ $detail->ahliWaris->nik }}</td>
                                     <td class="whitespace-nowrap">{{ $detail->ahliWaris->tanggal_lahir->translatedFormat('j M Y') }}</td>
                                     <td>{{ $detail->hubunganKeluarga->nama }}</td>
@@ -175,12 +175,12 @@
                 @endif
 
                 @if ($bolehUbah)
-                    <details class="rounded-card border border-line bg-surface p-4 md:p-6" @if ($isianAhliWarisGagal) open @endif>
-                        <summary class="text-sm font-semibold text-brand-900">Tambah ahli waris</summary>
+                    <details class="kartu p-4" @if ($isianAhliWarisGagal) open @endif>
+                        <summary class="text-sm font-semibold text-primary">Tambah ahli waris</summary>
                         <form method="post" action="{{ route('ahli-waris.pewaris.store', $pengajuan) }}" data-kirim-sekali novalidate>
                             @csrf
                             @if ($isianAhliWarisGagal)
-                                <p role="alert" class="mt-4 rounded-control border border-danger bg-bahaya-latar p-3 text-sm text-bahaya-teks">
+                                <p role="alert" class="mt-4 rounded-md border border-destructive bg-status-tolak p-3 text-sm text-destructive">
                                     Ahli waris belum tersimpan. Periksa isian yang ditandai.
                                 </p>
                             @endif
@@ -195,16 +195,16 @@
 
             {{-- Dokumen pengajuan. Daftar dan status wajib [Perlu Validasi Pusvet]. TODO validasi: Q-19 --}}
             <section id="dokumen" aria-labelledby="judul-dokumen" class="scroll-mt-20 space-y-4">
-                <h2 id="judul-dokumen" class="text-xl font-semibold">Dokumen</h2>
+                <h2 id="judul-dokumen" class="text-base font-semibold">Dokumen</h2>
 
                 @if ($bolehUbah)
                     @php $maksMb = config('sisdavet.dokumen_maks_kb') / 1024; @endphp
                     <form method="post" action="{{ route('ahli-waris.dokumen.store', $pengajuan) }}" enctype="multipart/form-data"
                           data-kirim-sekali novalidate
-                          class="grid gap-x-4 rounded-card border border-line bg-surface p-4 md:grid-cols-[1fr_1fr_auto] md:p-6 max-md:[&>*]:mb-4">
+                          class="grid gap-x-4 kartu p-4 md:grid-cols-[1fr_1fr_auto] max-md:[&>*]:mb-4">
                         @csrf
                         <x-field label="Jenis dokumen" name="jenis_dokumen_id" wajib>
-                            <select id="jenis_dokumen_id" name="jenis_dokumen_id" required class="{{ $kelasIsian('jenis_dokumen_id') }} h-11 md:h-10"
+                            <select id="jenis_dokumen_id" name="jenis_dokumen_id" required class="{{ $kelasIsian('jenis_dokumen_id') }} h-11 md:h-9"
                                     @error('jenis_dokumen_id') aria-describedby="jenis_dokumen_id-galat" aria-invalid="true" @enderror>
                                 <option value="">Pilih jenis dokumen</option>
                                 @foreach ($jenisDokumen as $jenis)
@@ -218,7 +218,7 @@
                                  bantuan="PDF, JPG, atau PNG. Paling besar {{ $maksMb }} MB. Unggah ulang jenis yang sama menggantikan berkas sebelumnya.">
                             <input id="berkas" name="berkas" type="file" required
                                    accept="{{ collect(config('sisdavet.dokumen_tipe'))->map(fn ($t) => '.'.$t)->implode(',') }}"
-                                   class="{{ $kelasIsian('berkas') }} p-2 file:mr-3 file:rounded-control file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-900"
+                                   class="{{ $kelasIsian('berkas') }} p-2 file:mr-3 file:rounded-md file:border-0 file:bg-accent file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-primary"
                                    aria-describedby="berkas-bantuan @error('berkas') berkas-galat @enderror" @error('berkas') aria-invalid="true" @enderror>
                         </x-field>
                         <div class="md:col-start-3 md:row-start-3 md:mt-1">
@@ -241,13 +241,13 @@
                         @foreach ($jenisDokumen as $jenis)
                             @php $dok = $dokumenPerJenis->get($jenis->id); @endphp
                             <tr>
-                                <td class="font-semibold">{{ $jenis->nama }}</td>
+                                <td class="font-medium">{{ $jenis->nama }}</td>
                                 <td class="whitespace-nowrap">{{ $jenis->wajib ? 'Wajib' : 'Tidak wajib' }}</td>
                                 <td class="wrap-anywhere">
                                     @if ($dok)
                                         {{ $dok->nama_file }}
                                     @else
-                                        <span class="text-muted">Belum diunggah</span>
+                                        <span class="text-muted-foreground">Belum diunggah</span>
                                     @endif
                                 </td>
                                 <td class="whitespace-nowrap">{{ $dok?->ukuranTampil() }}</td>
@@ -265,25 +265,25 @@
             </section>
 
             {{-- Riwayat status (FR-021). --}}
-            <section aria-labelledby="judul-riwayat" class="rounded-card border border-line bg-surface p-4 md:p-6">
-                <h2 id="judul-riwayat" class="text-xl font-semibold">Riwayat status</h2>
-                <p class="mt-1 text-sm text-muted">Urut dari yang terbaru. Riwayat tidak dapat diubah atau dihapus.</p>
+            <section aria-labelledby="judul-riwayat" class="kartu p-4">
+                <h2 id="judul-riwayat" class="text-base font-semibold">Riwayat status</h2>
+                <p class="mt-1 text-sm text-muted-foreground">Urut dari yang terbaru. Riwayat tidak dapat diubah atau dihapus.</p>
 
-                <ol class="mt-4 divide-y divide-line">
+                <ol class="mt-4 divide-y divide-border">
                     @foreach ($pengajuan->riwayatStatus as $riwayat)
                         <li class="py-4 first:pt-0 last:pb-0">
                             <div class="flex flex-wrap items-center gap-2 text-sm">
                                 @if ($riwayat->statusAsal)
-                                    <x-status-badge :status="$riwayat->statusAsal->kode" />
-                                    <span class="text-muted">menjadi</span>
+                                    <x-status-tag :status="$riwayat->statusAsal->kode" />
+                                    <span class="text-muted-foreground">menjadi</span>
                                 @else
-                                    <span class="text-muted">Dibuat sebagai</span>
+                                    <span class="text-muted-foreground">Dibuat sebagai</span>
                                 @endif
-                                <x-status-badge :status="$riwayat->statusTujuan->kode" />
+                                <x-status-tag :status="$riwayat->statusTujuan->kode" />
                             </div>
                             <p class="mt-1 text-sm">
                                 {{ $riwayat->pengguna->nama }}, {{ $riwayat->pengguna->satuan->nama }}
-                                <span class="text-muted">
+                                <span class="text-muted-foreground">
                                     <time datetime="{{ $riwayat->created_at->toIso8601String() }}">{{ $riwayat->created_at->translatedFormat('j F Y, H.i') }}</time>
                                 </span>
                             </p>
@@ -300,11 +300,11 @@
         </div>
 
         @if ($adaPanel)
-            <section aria-labelledby="judul-keputusan" class="h-fit rounded-card border border-line bg-surface p-4 md:p-6 xl:sticky xl:top-20">
-                <h2 id="judul-keputusan" class="text-xl font-semibold">{{ $bolehTetapkan ? 'Hasil sidang' : 'Keputusan' }}</h2>
+            <section aria-labelledby="judul-keputusan" class="h-fit kartu p-4 xl:sticky xl:top-6">
+                <h2 id="judul-keputusan" class="text-base font-semibold">{{ $bolehTetapkan ? 'Hasil sidang' : 'Keputusan' }}</h2>
 
                 @if ($galatKeputusan->isNotEmpty())
-                    <div role="alert" class="mt-4 rounded-control border border-danger bg-bahaya-latar p-3 text-sm text-bahaya-teks">
+                    <div role="alert" class="mt-4 rounded-md border border-destructive bg-status-tolak p-3 text-sm text-destructive">
                         <p class="flex items-center gap-2 font-semibold"><x-ikon nama="galat" class="size-4" /> Keputusan belum tersimpan.</p>
                         <ul class="mt-1 list-disc space-y-0.5 pl-5">
                             @foreach ($galatKeputusan as $pesan)
@@ -323,7 +323,7 @@
                     </div>
                 @elseif ($diAntrean)
                     @if ($kekurangan !== [])
-                        <div class="mt-4 rounded-control bg-peringatan-latar p-3 text-sm text-peringatan-teks">
+                        <div class="mt-4 rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
                             <p class="font-semibold">Belum dapat diteruskan ke {{ $tujuanTeruskan }}:</p>
                             <ul class="mt-1 list-disc space-y-0.5 pl-5">
                                 @foreach ($kekurangan as $butir)
@@ -334,12 +334,12 @@
                     @endif
 
                     {{-- Checklist tanda tangan atasan (A-10). TODO validasi: Q-15 --}}
-                    <label class="mt-4 flex items-start gap-3 rounded-control border border-line-strong p-3 text-sm">
-                        <input type="checkbox" id="ttd-atasan" data-ttd-atasan class="mt-0.5 size-5 shrink-0 accent-brand-900"
+                    <label class="mt-4 flex items-start gap-3 rounded-md border border-input p-3 text-sm">
+                        <input type="checkbox" id="ttd-atasan" data-ttd-atasan class="mt-0.5 size-5 shrink-0 accent-primary"
                                aria-describedby="ttd-atasan-bantuan">
                         <span>
                             <span class="font-semibold">Tanda tangan atasan pada berkas fisik sudah ada</span>
-                            <span id="ttd-atasan-bantuan" class="mt-0.5 block text-muted">Tombol keputusan aktif setelah kotak ini dicentang.</span>
+                            <span id="ttd-atasan-bantuan" class="mt-0.5 block text-muted-foreground">Tombol keputusan aktif setelah kotak ini dicentang.</span>
                         </span>
                     </label>
 
@@ -352,7 +352,7 @@
                 @elseif ($status === S::DIKEMBALIKAN)
                     @if (! $lewatBatas && ! $tp1)
                         @if ($kekurangan !== [])
-                            <div class="mt-4 rounded-control bg-peringatan-latar p-3 text-sm text-peringatan-teks">
+                            <div class="mt-4 rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
                                 <p class="font-semibold">Belum dapat diajukan ulang:</p>
                                 <ul class="mt-1 list-disc space-y-0.5 pl-5">
                                     @foreach ($kekurangan as $butir)
@@ -367,7 +367,7 @@
                         </div>
                     @elseif (! $lewatBatas)
                         <p class="mt-4 text-sm">Menunggu perbaikan dari TP-II sampai {{ $batasPerbaikan?->translatedFormat('j F Y') }}.</p>
-                        <p class="mt-1 text-sm text-muted">Pengajuan dapat ditolak bila batas perbaikan terlampaui tanpa diajukan ulang.</p>
+                        <p class="mt-1 text-sm text-muted-foreground">Pengajuan dapat ditolak bila batas perbaikan terlampaui tanpa diajukan ulang.</p>
                     @else
                         {{-- TODO validasi: Q-04 (penolakan manual setelah lewat batas) --}}
                         <p class="mt-4 text-sm">Batas perbaikan sudah terlampaui. Pengajuan dapat ditolak dengan catatan.</p>
@@ -420,7 +420,7 @@
                 @csrf
                 <input type="hidden" name="_dialog" value="kembalikan">
                 <input type="hidden" name="ttd_atasan" value="0" data-salin-ttd>
-                <p class="rounded-control bg-peringatan-latar p-3 text-sm text-peringatan-teks">
+                <p class="rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
                     Batas perbaikan {{ config('sisdavet.batas_perbaikan_hari_kerja') }} hari kerja, sampai
                     <strong>{{ $batasBaru->translatedFormat('l, j F Y') }}</strong>.
                 </p>
@@ -444,7 +444,7 @@
                 @csrf
                 <input type="hidden" name="_dialog" value="tolak">
                 <input type="hidden" name="ttd_atasan" value="0" data-salin-ttd>
-                <p class="rounded-control bg-bahaya-latar p-3 text-sm text-bahaya-teks">
+                <p class="rounded-md bg-status-tolak p-3 text-sm text-destructive">
                     Pengajuan yang ditolak tidak dapat diubah atau diajukan ulang. Pengajuan berikutnya dibuat sebagai pengajuan baru.
                 </p>
                 <div class="mt-4">
@@ -466,7 +466,7 @@
             <form id="form-ajukan-ulang" method="post" action="{{ route('ahli-waris.verifikasi.ajukan-ulang', $pengajuan) }}" data-kirim-sekali>
                 @csrf
                 <p class="text-sm">Perbaikan pengajuan ahli waris <strong>{{ $cavet->nama }}</strong> akan diajukan ulang dan berstatus <strong>Diajukan ke TP-I</strong>.</p>
-                <p class="mt-2 text-sm text-muted">Pastikan isian dan dokumen sudah diperbaiki sesuai catatan.</p>
+                <p class="mt-2 text-sm text-muted-foreground">Pastikan isian dan dokumen sudah diperbaiki sesuai catatan.</p>
             </form>
             <x-slot:kaki>
                 <x-button varian="sekunder" data-tutup-dialog>Batal</x-button>
@@ -482,7 +482,7 @@
                 @csrf
                 <input type="hidden" name="hasil" value="DISETUJUI">
                 <p class="text-sm">Pengajuan ahli waris <strong>{{ $cavet->nama }}</strong> akan berstatus <strong>Disetujui</strong>.</p>
-                <p class="mt-2 rounded-control bg-peringatan-latar p-3 text-sm text-peringatan-teks">
+                <p class="mt-2 rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
                     Data veteran akan berubah: status menjadi meninggal dengan tanggal meninggal
                     <strong>{{ $pengajuan->tanggal_meninggal?->translatedFormat('j F Y') ?? 'belum diisi' }}</strong>.
                     Hasil tidak dapat diubah setelah tersimpan.
@@ -498,7 +498,7 @@
             <form id="form-tolak-pusat" method="post" action="{{ route('ahli-waris.penetapan.store', $pengajuan) }}" data-kirim-sekali novalidate>
                 @csrf
                 <input type="hidden" name="hasil" value="DITOLAK">
-                <p class="rounded-control bg-bahaya-latar p-3 text-sm text-bahaya-teks">
+                <p class="rounded-md bg-status-tolak p-3 text-sm text-destructive">
                     Pengajuan akan berstatus Ditolak. Data veteran tidak berubah. Hasil tidak dapat diubah setelah tersimpan.
                 </p>
                 <div class="mt-4">

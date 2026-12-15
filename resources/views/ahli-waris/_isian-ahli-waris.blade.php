@@ -4,10 +4,10 @@
     Variabel: $hubungan.
 --}}
 @php
-    $kelasPilihan = 'block w-full h-11 md:h-10 px-3 rounded-control border bg-surface text-base md:text-sm text-ink '
-        .($errors->has('hubungan_keluarga_id') ? 'border-danger' : 'border-line-strong');
-    $kelasAlamat = 'block w-full rounded-control border bg-surface px-3 py-2 text-base md:text-sm text-ink '
-        .($errors->has('alamat') ? 'border-danger' : 'border-line-strong');
+    $kelasPilihan = 'block w-full h-11 md:h-9 px-3 rounded-md border bg-card text-sm text-foreground '
+        .($errors->has('hubungan_keluarga_id') ? 'border-destructive' : 'border-input');
+    $kelasAlamat = 'block w-full rounded-md border bg-card px-3 py-2 text-sm text-foreground '
+        .($errors->has('alamat') ? 'border-destructive' : 'border-input');
 @endphp
 
 <div class="mt-4 -mb-4 grid gap-x-4 md:grid-cols-2 [&>*]:mb-4">

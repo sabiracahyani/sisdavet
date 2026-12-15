@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 /**
  * Daftar antrean cavet untuk satu atau beberapa status: dalam cakupan pengguna,
- * pencarian nama atau NIK, urut dari yang paling lama menunggu, 15 baris per halaman.
+ * pencarian nama atau NIK, urut dari yang paling lama menunggu, jumlah baris per halaman lewat PerHalaman.
  * Dipakai antrean verifikasi TP, verifikasi akhir, dan penetapan.
  */
 class AntreanCavet
@@ -30,7 +30,7 @@ class AntreanCavet
             })
             ->oldest('updated_at')
             ->oldest('id')
-            ->paginate(config('sisdavet.per_halaman')[0])
+            ->paginate(PerHalaman::dari($request))
             ->withQueryString();
     }
 }

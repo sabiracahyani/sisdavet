@@ -16,10 +16,10 @@
 
     <x-page-header :judul="$cavet->nama" :keterangan="'NIK '.$cavet->nik.', '.$cavet->satuan->nama">
         <x-slot:remah>
-            <a href="{{ route('cavet.index') }}" class="text-brand-900 hover:underline">Data cavet</a>
+            <a href="{{ route('cavet.index') }}" class="text-primary hover:underline">Data cavet</a>
             <span aria-hidden="true">/</span> {{ $cavet->nama }}
         </x-slot:remah>
-        <x-slot:lencana><x-status-badge :status="$cavet->status->kode" /></x-slot:lencana>
+        <x-slot:lencana><x-status-tag :status="$cavet->status->kode" /></x-slot:lencana>
         @if ($bolehVerifikasi || $bolehUbah || $bolehHapus || auth()->user()->can('verifikasiAkhir', $cavet) || auth()->user()->can('tetapkan', $cavet))
             <x-slot:aksi>
                 @if ($bolehVerifikasi)
@@ -43,12 +43,12 @@
 
     @include('cavet._pengembalian')
 
-    <nav aria-label="Bagian detail cavet" class="mb-6 flex gap-1 border-b border-line">
+    <nav aria-label="Bagian detail cavet" class="mb-6 flex gap-1 border-b border-border">
         @foreach ($daftarTab as $kunci => $label)
             <a href="{{ route('cavet.show', [$cavet, 'tab' => $kunci]) }}"
                @if ($tab === $kunci) aria-current="page" @endif
                class="-mb-px inline-flex h-11 items-center border-b-2 px-4 text-sm font-semibold
-                      {{ $tab === $kunci ? 'border-brand-900 text-brand-900' : 'border-transparent text-muted hover:text-ink hover:border-line-strong' }}">
+                      {{ $tab === $kunci ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground hover:border-input' }}">
                 {{ $label }}
                 @if ($kunci === 'dokumen')
                     <span class="ml-1.5 font-normal">({{ $cavet->dokumen->count() }})</span>
@@ -85,15 +85,15 @@
             ];
         @endphp
 
-        <div class="space-y-6">
+        <div class="space-y-4">
             @foreach ($bagian as $judulBagian => $baris)
-                <section aria-labelledby="bagian-{{ $loop->index }}" class="rounded-card border border-line bg-surface p-4 md:p-6">
-                    <h2 id="bagian-{{ $loop->index }}" class="text-xl font-semibold">{{ $judulBagian }}</h2>
+                <section aria-labelledby="bagian-{{ $loop->index }}" class="kartu p-4">
+                    <h2 id="bagian-{{ $loop->index }}" class="text-base font-semibold">{{ $judulBagian }}</h2>
                     <dl class="mt-4 grid gap-x-6 gap-y-4 md:grid-cols-2">
                         @foreach ($baris as $label => $nilai)
                             <div @class(['md:col-span-2' => in_array($label, ['Alamat', 'Riwayat perjuangan'], true)])>
-                                <dt class="text-sm text-muted">{{ $label }}</dt>
-                                <dd @class(['mt-0.5 whitespace-pre-line', 'angka-tetap' => $label === 'NIK', 'text-muted' => $nilai === null])>{{ $nilai ?? 'Belum diisi' }}</dd>
+                                <dt class="text-sm text-muted-foreground">{{ $label }}</dt>
+                                <dd @class(['mt-0.5 whitespace-pre-line', 'angka-tetap' => $label === 'NIK', 'text-muted-foreground' => $nilai === null])>{{ $nilai ?? 'Belum diisi' }}</dd>
                             </div>
                         @endforeach
                     </dl>
@@ -103,33 +103,33 @@
             {{-- Hasil penetapan (FR-013). Alasan TMS hanya dimuat untuk Admin Pusat di CavetController. --}}
             @if ($cavet->penetapan)
                 @php $penetapan = $cavet->penetapan; @endphp
-                <section aria-labelledby="bagian-penetapan" class="rounded-card border border-line bg-surface p-4 md:p-6">
-                    <h2 id="bagian-penetapan" class="text-xl font-semibold">Hasil penetapan</h2>
+                <section aria-labelledby="bagian-penetapan" class="kartu p-4">
+                    <h2 id="bagian-penetapan" class="text-base font-semibold">Hasil penetapan</h2>
                     <dl class="mt-4 grid gap-x-6 gap-y-4 md:grid-cols-2">
                         <div>
-                            <dt class="text-sm text-muted">Hasil</dt>
-                            <dd class="mt-1"><x-status-badge :status="$cavet->status->kode" /></dd>
+                            <dt class="text-sm text-muted-foreground">Hasil</dt>
+                            <dd class="mt-1"><x-status-tag :status="$cavet->status->kode" /></dd>
                         </div>
                         @if ($cavet->veteran)
                             <div>
-                                <dt class="text-sm text-muted">NPV</dt>
+                                <dt class="text-sm text-muted-foreground">NPV</dt>
                                 <dd class="mt-0.5">
-                                    <a href="{{ route('veteran.show', $cavet->veteran) }}" class="angka-tetap font-semibold text-brand-900 hover:underline">{{ $cavet->veteran->npv_tampil }}</a>
+                                    <a href="{{ route('veteran.show', $cavet->veteran) }}" class="angka-tetap font-semibold text-primary hover:underline">{{ $cavet->veteran->npv_tampil }}</a>
                                 </dd>
                             </div>
                         @endif
                         <div>
-                            <dt class="text-sm text-muted">Tanggal sidang</dt>
+                            <dt class="text-sm text-muted-foreground">Tanggal sidang</dt>
                             <dd class="mt-0.5">{{ $penetapan->tanggal_sidang->translatedFormat('j F Y') }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm text-muted">Nomor berita acara</dt>
+                            <dt class="text-sm text-muted-foreground">Nomor berita acara</dt>
                             <dd class="mt-0.5">{{ $penetapan->nomor_berita_acara }}</dd>
                         </div>
                         @can('lihatAlasanTms', App\Models\Cavet::class)
                             @if ($penetapan->hasil === App\Enums\HasilPenetapan::TMS)
                                 <div class="md:col-span-2">
-                                    <dt class="text-sm text-muted">Alasan TMS <span class="text-xs">(hanya terlihat oleh Admin Pusat)</span></dt>
+                                    <dt class="text-sm text-muted-foreground">Alasan TMS <span class="text-xs">(hanya terlihat oleh Admin Pusat)</span></dt>
                                     <dd class="mt-0.5 whitespace-pre-line">{{ $penetapan->alasan_tms }}</dd>
                                 </div>
                             @endif
@@ -141,16 +141,16 @@
     @endif
 
     @if ($tab === 'dokumen')
-        <div class="space-y-6">
+        <div class="space-y-4">
             @if ($bolehUnggah)
                 @php
-                    $kelasIsian = fn (string $nama) => 'block w-full rounded-control border bg-surface text-base md:text-sm text-ink '
-                        .($errors->has($nama) ? 'border-danger' : 'border-line-strong');
+                    $kelasIsian = fn (string $nama) => 'block w-full rounded-md border bg-card text-sm text-foreground '
+                        .($errors->has($nama) ? 'border-destructive' : 'border-input');
                     $maksMb = config('sisdavet.dokumen_maks_kb') / 1024;
                 @endphp
-                <section aria-labelledby="judul-unggah" class="rounded-card border border-line bg-surface p-4 md:p-6">
-                    <h2 id="judul-unggah" class="text-xl font-semibold">Unggah dokumen scan</h2>
-                    <p class="mt-1 text-sm text-muted">
+                <section aria-labelledby="judul-unggah" class="kartu p-4">
+                    <h2 id="judul-unggah" class="text-base font-semibold">Unggah dokumen scan</h2>
+                    <p class="mt-1 text-sm text-muted-foreground">
                         Dokumen scan adalah arsip digital dan bahan verifikasi. Berkas fisik tetap dikirim seperti biasa.
                     </p>
 
@@ -158,7 +158,7 @@
                           data-kirim-sekali novalidate class="mt-4 grid gap-x-4 md:grid-cols-[1fr_1fr_auto] max-md:[&>*]:mb-4">
                         @csrf
                         <x-field label="Jenis dokumen" name="jenis_dokumen_id" wajib>
-                            <select id="jenis_dokumen_id" name="jenis_dokumen_id" required class="{{ $kelasIsian('jenis_dokumen_id') }} h-11 md:h-10 px-3"
+                            <select id="jenis_dokumen_id" name="jenis_dokumen_id" required class="{{ $kelasIsian('jenis_dokumen_id') }} h-11 md:h-9 px-3"
                                     @error('jenis_dokumen_id') aria-describedby="jenis_dokumen_id-galat" aria-invalid="true" @enderror>
                                 <option value="">Pilih jenis dokumen</option>
                                 @foreach ($jenisDokumen->where('nama', '!=', App\Models\JenisDokumen::NAMA_FV7) as $jenis)
@@ -172,7 +172,7 @@
                                  bantuan="PDF, JPG, atau PNG. Paling besar {{ $maksMb }} MB. Unggah ulang jenis yang sama menggantikan berkas sebelumnya.">
                             <input id="berkas" name="berkas" type="file" required
                                    accept="{{ collect(config('sisdavet.dokumen_tipe'))->map(fn ($t) => '.'.$t)->implode(',') }}"
-                                   class="{{ $kelasIsian('berkas') }} p-2 file:mr-3 file:rounded-control file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-900"
+                                   class="{{ $kelasIsian('berkas') }} p-2 file:mr-3 file:rounded-md file:border-0 file:bg-accent file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-primary"
                                    aria-describedby="berkas-bantuan @error('berkas') berkas-galat @enderror" @error('berkas') aria-invalid="true" @enderror>
                         </x-field>
                         {{-- Baris ketiga subgrid x-field adalah baris kotak isian. Kolom ditulis eksplisit karena item
@@ -189,25 +189,25 @@
     @endif
 
     @if ($tab === 'riwayat')
-        <section aria-labelledby="judul-riwayat" class="rounded-card border border-line bg-surface p-4 md:p-6">
-            <h2 id="judul-riwayat" class="text-xl font-semibold">Riwayat status</h2>
-            <p class="mt-1 text-sm text-muted">Urut dari yang terbaru. Riwayat tidak dapat diubah atau dihapus.</p>
+        <section aria-labelledby="judul-riwayat" class="kartu p-4">
+            <h2 id="judul-riwayat" class="text-base font-semibold">Riwayat status</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Urut dari yang terbaru. Riwayat tidak dapat diubah atau dihapus.</p>
 
-            <ol class="mt-4 divide-y divide-line">
+            <ol class="mt-4 divide-y divide-border">
                 @foreach ($cavet->riwayatStatus as $riwayat)
                     <li class="py-4 first:pt-0 last:pb-0">
                         <div class="flex flex-wrap items-center gap-2 text-sm">
                             @if ($riwayat->statusAsal)
-                                <x-status-badge :status="$riwayat->statusAsal->kode" />
-                                <span class="text-muted">menjadi</span>
+                                <x-status-tag :status="$riwayat->statusAsal->kode" />
+                                <span class="text-muted-foreground">menjadi</span>
                             @else
-                                <span class="text-muted">Dibuat sebagai</span>
+                                <span class="text-muted-foreground">Dibuat sebagai</span>
                             @endif
-                            <x-status-badge :status="$riwayat->statusTujuan->kode" />
+                            <x-status-tag :status="$riwayat->statusTujuan->kode" />
                         </div>
                         <p class="mt-1 text-sm">
                             {{ $riwayat->pengguna->nama }}, {{ $riwayat->pengguna->satuan->nama }}
-                            <span class="text-muted">
+                            <span class="text-muted-foreground">
                                 <time datetime="{{ $riwayat->created_at->toIso8601String() }}">{{ $riwayat->created_at->translatedFormat('j F Y, H.i') }}</time>
                             </span>
                         </p>
@@ -226,7 +226,7 @@
     @if ($bolehHapus)
         <x-dialog id="dialog-hapus" judul="Hapus draft cavet">
             <p class="text-sm">Draft cavet <strong>{{ $cavet->nama }}</strong> (NIK <span class="angka-tetap">{{ $cavet->nik }}</span>) akan dihapus.</p>
-            <p class="mt-2 text-sm text-muted">Draft yang dihapus tidak tampil lagi di daftar cavet dan tidak dapat dipulihkan lewat aplikasi.</p>
+            <p class="mt-2 text-sm text-muted-foreground">Draft yang dihapus tidak tampil lagi di daftar cavet dan tidak dapat dipulihkan lewat aplikasi.</p>
             <x-slot:kaki>
                 <x-button varian="sekunder" data-tutup-dialog>Batal</x-button>
                 <form method="post" action="{{ route('cavet.destroy', $cavet) }}" data-kirim-sekali>

@@ -66,7 +66,16 @@ Koneksi Neon: untuk migration pakai connection string langsung (non-pooled) deng
 
 ## Tampilan
 
-Ikuti `docs/DESIGN.md` untuk arah visual dan komponen. Gunakan skill anti-slop sebagai filter. Bila bentrok soal warna, font, atau tata letak, `docs/DESIGN.md` menang. Akhiri setiap sprint yang menyentuh tampilan dengan laporan PASS atau FAIL dari anti-slop. Setiap aksi yang mengubah status memakai konfirmasi dan pesan hasil yang jelas.
+Bahasa Indonesia. Font Inter. Warna utama #660B05, latar #F7F7F8, kartu putih, border #E5E7EB. Token ada di resources/css/app.css, jangan hardcode warna.
+Teks minimal 12px, isi dan tabel 14px. Radius 4px untuk input dan tombol, 8px untuk kartu, tabel, dan dialog, tag status 2px. Bayangan hanya tingkat paling kecil (setara shadow-2xs). Semua kartu memakai kelas `kartu` (sudut 8px, border, bayangan minimal); jangan menulis gaya kartu dengan tangan. Tanpa gradasi, emoji, banner sapaan, dan ikon dekoratif.
+Sidebar putih lebar 240px, bergrup, menu sesuai peran. Item aktif latar tint marun. Header halaman berisi judul dan satu kalimat sub-judul, tanpa header bar tambahan.
+Halaman daftar selalu berpola: header, toolbar (search, jumlah baris, tombol "Atur ulang"), tabel, footer (jumlah data dan pagination). Chip filter hanya muncul bila filter aktif dan bisa dihapus.
+Tabel: baris 44px, kolom Aksi menempel di kanan dan tidak boleh terpotong, tanpa kolom "dibuat pada" kecuali tanggal pengajuan. Aksi utama berupa tautan berlabel ("Lihat"). Aksi hapus atau tolak hanya lewat menu dan ConfirmDialog.
+Dashboard: ringkasan satu baris kartu putih terpisah (label, angka besar 30px, keterangan di bawah angka, bisa diklik untuk memfilter) dan tabel. Tanpa ikon, bukan kartu berwarna-warni.
+Status selalu tampil sebagai StatusTag dengan teks. Setiap halaman punya state kosong, loading, dan error.
+Login: kartu di tengah selebar 400px, logo dan nama sistem, username dan password, "Ingat saya", tombol Masuk. Tanpa gambar, tanpa akun demo.
+
+Rincian token, komponen, dan peta status ada di `docs/DESIGN.md`. Gunakan skill anti-slop sebagai filter. Bila bentrok soal warna, font, atau tata letak, `docs/DESIGN.md` menang. Akhiri setiap sprint yang menyentuh tampilan dengan laporan PASS atau FAIL dari anti-slop. Setiap aksi yang mengubah status memakai konfirmasi dan pesan hasil yang jelas.
 
 ## Urutan sprint yang disarankan
 

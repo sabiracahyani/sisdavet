@@ -229,7 +229,7 @@ function pasangPencarian(select) {
     isian.id = idAsli;
     isian.autocomplete = 'off';
     isian.placeholder = kosong ? kosong.textContent.trim() : 'Ketik untuk mencari';
-    isian.className = `${select.className} pr-10 placeholder:text-muted`;
+    isian.className = `${select.className} pr-10 placeholder:text-muted-foreground`;
     isian.setAttribute('role', 'combobox');
     isian.setAttribute('aria-autocomplete', 'list');
     isian.setAttribute('aria-expanded', 'false');
@@ -241,7 +241,7 @@ function pasangPencarian(select) {
     });
 
     const panah = document.createElement('span');
-    panah.className = 'pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted';
+    panah.className = 'pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground';
     panah.setAttribute('aria-hidden', 'true');
     panah.innerHTML = '<svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5.5 8l4.5 4.5L14.5 8"/></svg>';
 
@@ -249,7 +249,7 @@ function pasangPencarian(select) {
     daftar.id = idDaftar;
     daftar.hidden = true;
     daftar.setAttribute('role', 'listbox');
-    daftar.className = 'absolute left-0 right-0 z-30 mt-1 max-h-64 overflow-auto rounded-control border border-line-strong bg-surface py-1 text-base md:text-sm shadow-(--shadow-menu)';
+    daftar.className = 'absolute left-0 right-0 z-30 mt-1 max-h-64 overflow-auto rounded-md border border-input bg-card py-1 text-sm shadow-(--shadow-menu)';
 
     // Select asli disembunyikan dari tampilan dan pembaca layar, tetapi tetap ikut terkirim.
     select.id = `${idAsli}-asli`;
@@ -272,7 +272,7 @@ function pasangPencarian(select) {
 
         if (tampil.length === 0) {
             const li = document.createElement('li');
-            li.className = 'px-3 py-2 text-muted';
+            li.className = 'px-3 py-2 text-muted-foreground';
             li.textContent = 'Tidak ada pilihan yang cocok.';
             daftar.append(li);
             return;
@@ -283,7 +283,7 @@ function pasangPencarian(select) {
             if (p.grup && p.grup !== grupSebelum) {
                 const judul = document.createElement('li');
                 judul.setAttribute('role', 'presentation');
-                judul.className = 'px-3 pt-2 pb-1 text-xs font-semibold text-muted';
+                judul.className = 'px-3 pt-2 pb-1 text-xs font-semibold text-muted-foreground';
                 judul.textContent = p.grup;
                 daftar.append(judul);
                 grupSebelum = p.grup;
@@ -292,7 +292,7 @@ function pasangPencarian(select) {
             li.id = p.id;
             li.setAttribute('role', 'option');
             li.setAttribute('aria-selected', String(p.nilai === select.value));
-            li.className = 'cursor-pointer px-3 py-2 min-h-11 md:min-h-0 flex items-center hover:bg-brand-50 aria-selected:font-semibold aria-selected:text-brand-900';
+            li.className = 'cursor-pointer px-3 py-2 min-h-11 md:min-h-0 flex items-center hover:bg-accent aria-selected:font-semibold aria-selected:text-primary';
             li.textContent = p.teks;
             // mousedown agar pilihan terambil sebelum isian kehilangan fokus.
             li.addEventListener('mousedown', (event) => {
@@ -304,14 +304,14 @@ function pasangPencarian(select) {
     }
 
     function sorot(indeks) {
-        daftar.querySelectorAll('[role="option"]').forEach((li) => li.classList.remove('bg-brand-100'));
+        daftar.querySelectorAll('[role="option"]').forEach((li) => li.classList.remove('bg-accent'));
         aktif = indeks;
         if (indeks < 0 || !tampil[indeks]) {
             isian.removeAttribute('aria-activedescendant');
             return;
         }
         const li = document.getElementById(tampil[indeks].id);
-        li.classList.add('bg-brand-100');
+        li.classList.add('bg-accent');
         li.scrollIntoView({ block: 'nearest' });
         isian.setAttribute('aria-activedescendant', li.id);
     }
@@ -453,17 +453,17 @@ if (formTema) {
             baris.querySelector('[data-rasio]').textContent = rasio.toFixed(1).replace('.', ',');
             const hasil = baris.querySelector('[data-hasil]');
             hasil.textContent = lolos ? 'Lolos' : 'Kurang';
-            hasil.classList.toggle('bg-berhasil-latar', lolos);
-            hasil.classList.toggle('text-berhasil-teks', lolos);
-            hasil.classList.toggle('bg-bahaya-latar', !lolos);
-            hasil.classList.toggle('text-bahaya-teks', !lolos);
+            hasil.classList.toggle('bg-status-ms', lolos);
+            hasil.classList.toggle('text-status-ms-foreground', lolos);
+            hasil.classList.toggle('bg-status-tolak', !lolos);
+            hasil.classList.toggle('text-destructive', !lolos);
         });
     }
 
     function terapkan(isian) {
         const css = nilaiCss(isian);
-        isian.classList.toggle('border-danger', css === null);
-        isian.classList.toggle('border-line-strong', css !== null);
+        isian.classList.toggle('border-destructive', css === null);
+        isian.classList.toggle('border-input', css !== null);
         isian.toggleAttribute('aria-invalid', css === null);
         if (css === null) {
             return false;
@@ -483,8 +483,8 @@ if (formTema) {
 
     function tulisStatus(teks, gagal = false) {
         statusTema.textContent = teks;
-        statusTema.classList.toggle('text-bahaya-teks', gagal);
-        statusTema.classList.toggle('text-muted', !gagal);
+        statusTema.classList.toggle('text-destructive', gagal);
+        statusTema.classList.toggle('text-muted-foreground', !gagal);
     }
 
     async function simpanTema() {

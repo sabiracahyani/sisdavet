@@ -5,7 +5,6 @@
 <x-layouts.app judul="Data veteran">
     @php
         $pengguna = auth()->user();
-        $kelasIsian = 'block w-full h-11 md:h-10 px-3 rounded-control border border-line-strong bg-surface text-base md:text-sm text-ink';
         $labelJenis = App\Services\DashboardService::LABEL_JENIS;
     @endphp
 
@@ -29,65 +28,56 @@
         @endunless
     </x-page-header>
 
-    <form method="get" action="{{ route('veteran.index') }}" role="search" aria-label="Cari dan saring veteran"
-          class="mb-4 flex flex-wrap items-end gap-3 rounded-card border border-line bg-surface p-4">
-        <div class="min-w-56 flex-1 space-y-1">
-            <label for="cari" class="block text-sm font-semibold">Cari NPV atau NIK</label>
-            <p id="cari-bantuan" class="text-xs text-muted">NPV boleh diketik dengan titik (format XX.XXX.XXX) atau tanpa titik.</p>
-            <input id="cari" name="cari" type="search" value="{{ $filter->cari }}" inputmode="numeric" aria-describedby="cari-bantuan" class="{{ $kelasIsian }} angka-tetap">
-        </div>
-        <div class="space-y-1">
-            <label for="jenis" class="block text-sm font-semibold">Jenis veteran</label>
-            <select id="jenis" name="jenis" class="{{ $kelasIsian }}">
-                <option value="">Semua jenis</option>
-                @foreach ($pilihanJenis as $j)
-                    <option value="{{ $j->kode }}" @selected($filter->jenis === $j->kode)>{{ $labelJenis[$j->kode] }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="space-y-1">
-            <label for="provinsi" class="block text-sm font-semibold">Provinsi domisili</label>
-            <select id="provinsi" name="provinsi" class="{{ $kelasIsian }} max-w-64">
-                <option value="">Semua provinsi</option>
-                @foreach ($pilihanProvinsi as $p)
-                    <option value="{{ $p->id }}" @selected($filter->provinsi === $p->id)>{{ $p->nama }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="space-y-1">
-            <label for="status" class="block text-sm font-semibold">Status</label>
-            <select id="status" name="status" class="{{ $kelasIsian }}">
-                <option value="">Hidup dan meninggal</option>
-                @foreach (App\Support\FilterVeteran::STATUS as $kunci => $label)
-                    <option value="{{ $kunci }}" @selected($filter->status === $kunci)>{{ $label }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="flex gap-3">
-            <x-button varian="sekunder" type="submit">Terapkan</x-button>
-            @if ($filter->aktif())
-                <x-button varian="tautan" :href="route('veteran.index')">Reset</x-button>
-            @endif
-        </div>
-    </form>
+    @php
+        $tanpa = fn (string $kunci) => request()->fullUrlWithoutQuery([$kunci, 'page']);
+        $chip = array_values(array_filter([
+            $filter->cari !== '' ? ['label' => 'Kata kunci: '.$filter->cari, 'hapus' => $tanpa('cari')] : null,
+            $filter->jenis ? ['label' => 'Jenis: '.$labelJenis[$filter->jenis], 'hapus' => $tanpa('jenis')] : null,
+            $filter->provinsi ? ['label' => 'Provinsi: '.($pilihanProvinsi->firstWhere('id', $filter->provinsi)?->nama ?? 'tidak dikenal'), 'hapus' => $tanpa('provinsi')] : null,
+            $filter->status ? ['label' => 'Status: '.App\Support\FilterVeteran::STATUS[$filter->status], 'hapus' => $tanpa('status')] : null,
+        ]));
+        $kelasPilihan = 'h-11 md:h-9 rounded-md border border-input bg-card px-3 text-sm text-foreground';
+    @endphp
+
+    <x-toolbar :action="route('veteran.index')" :cari="$filter->cari" label-cari="Cari NPV atau NIK" :chip="$chip"
+               petunjuk="NPV boleh diketik dengan titik (format XX.XXX.XXX) atau tanpa titik." inputmode="numeric" class="angka-tetap">
+        <label for="jenis" class="sr-only">Jenis veteran</label>
+        <select id="jenis" name="jenis" class="{{ $kelasPilihan }}">
+            <option value="">Semua jenis</option>
+            @foreach ($pilihanJenis as $j)
+                <option value="{{ $j->kode }}" @selected($filter->jenis === $j->kode)>{{ $labelJenis[$j->kode] }}</option>
+            @endforeach
+        </select>
+        <label for="provinsi" class="sr-only">Provinsi domisili</label>
+        <select id="provinsi" name="provinsi" class="{{ $kelasPilihan }} max-w-64">
+            <option value="">Semua provinsi</option>
+            @foreach ($pilihanProvinsi as $p)
+                <option value="{{ $p->id }}" @selected($filter->provinsi === $p->id)>{{ $p->nama }}</option>
+            @endforeach
+        </select>
+        <label for="status" class="sr-only">Status hidup</label>
+        <select id="status" name="status" class="{{ $kelasPilihan }}">
+            <option value="">Hidup dan meninggal</option>
+            @foreach (App\Support\FilterVeteran::STATUS as $kunci => $label)
+                <option value="{{ $kunci }}" @selected($filter->status === $kunci)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </x-toolbar>
 
     @if ($veteran->isEmpty())
-        <div class="rounded-card border border-line bg-surface p-6">
+        <div class="kartu p-4">
             @if ($filter->cari !== '')
                 <p class="font-semibold">Tidak ada veteran dengan NPV atau NIK "{{ $filter->cari }}"{{ $filter->jenis || $filter->provinsi || $filter->status ? ' pada filter yang dipilih' : '' }}.</p>
-                <p class="mt-1 text-sm text-muted">Periksa angka yang diketik atau pilih Reset untuk menampilkan semua veteran.</p>
+                <p class="mt-1 text-sm text-muted-foreground">Periksa angka yang diketik atau pilih Atur ulang untuk menampilkan semua veteran.</p>
             @elseif ($filter->aktif())
                 <p class="font-semibold">Tidak ada veteran pada filter yang dipilih.</p>
-                <p class="mt-1 text-sm text-muted">Ubah pilihan filter atau pilih Reset untuk menampilkan semua veteran.</p>
+                <p class="mt-1 text-sm text-muted-foreground">Ubah pilihan filter atau pilih Atur ulang untuk menampilkan semua veteran.</p>
             @else
                 <p class="font-semibold">Belum ada data veteran dalam cakupan Anda.</p>
-                <p class="mt-1 text-sm text-muted">Data veteran terbit otomatis saat Admin Pusat menetapkan cavet Memenuhi syarat.</p>
+                <p class="mt-1 text-sm text-muted-foreground">Data veteran terbit otomatis saat Admin Pusat menetapkan cavet Memenuhi syarat.</p>
             @endif
         </div>
     @else
-        <p class="mb-2 text-sm text-muted" aria-live="polite">
-            {{ number_format($veteran->total(), 0, ',', '.') }} veteran{{ $filter->aktif() ? ' sesuai filter' : '' }}.
-        </p>
 
         <x-table keterangan="Daftar veteran">
             <thead>
@@ -107,7 +97,7 @@
                     <tr>
                         <td>
                             <span class="font-semibold">{{ $baris->cavet->nama }}</span>
-                            <span class="angka-tetap block text-xs text-muted">NIK {{ $baris->cavet->nik }}</span>
+                            <span class="angka-tetap block text-xs text-muted-foreground">NIK {{ $baris->cavet->nik }}</span>
                         </td>
                         <td class="angka-tetap whitespace-nowrap">{{ $baris->npv_tampil }}</td>
                         <td class="whitespace-nowrap">{{ $labelJenis[$baris->golongan->jenisVeteran->kode] ?? $baris->golongan->jenisVeteran->nama }}</td>
@@ -115,7 +105,7 @@
                         <td>{{ $baris->cavet->provinsi->nama }}</td>
                         <td>{{ $baris->cavet->satuan->nama }}</td>
                         <td>
-                            <x-status-badge :label="$baris->hidup ? 'Hidup' : 'Meninggal'" :nada="$baris->hidup ? 'berhasil' : 'slate'" />
+                            <x-status-tag :label="$baris->hidup ? 'Hidup' : 'Meninggal'" :nada="$baris->hidup ? 'ms' : 'draft'" />
                         </td>
                         <td class="whitespace-nowrap">
                             <x-button varian="tautan" :href="route('veteran.show', $baris)">

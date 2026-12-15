@@ -1,8 +1,5 @@
 <x-layouts.app judul="Data cavet">
-    @php
-        $pengguna = auth()->user();
-        $kelasIsian = 'block h-11 md:h-10 px-3 rounded-control border border-line-strong bg-surface text-base md:text-sm text-ink';
-    @endphp
+    @php $pengguna = auth()->user(); @endphp
 
     <x-page-header judul="Data cavet"
                    :keterangan="$pengguna->satuanTerjangkauIds() === null ? 'Seluruh cavet di semua satuan.' : 'Cavet dalam cakupan satuan Anda.'">
@@ -13,51 +10,36 @@
         @endcan
     </x-page-header>
 
-    {{-- Bilah pencarian dan filter. Dikirim lewat GET agar alamat bisa disimpan dan dibagikan. --}}
-    <form method="get" action="{{ route('cavet.index') }}" role="search" aria-label="Cari cavet"
-          class="mb-4 flex flex-wrap items-end gap-3 rounded-card border border-line bg-surface p-4">
-        <div class="min-w-56 flex-1 space-y-1">
-            <label for="cari" class="block text-sm font-semibold">Cari nama atau NIK</label>
-            <input id="cari" name="cari" type="search" value="{{ $cari }}" class="{{ $kelasIsian }} w-full">
-        </div>
-        <div class="space-y-1">
-            <label for="status" class="block text-sm font-semibold">Status</label>
-            <select id="status" name="status" class="{{ $kelasIsian }}">
-                <option value="">Semua status</option>
-                @foreach (App\Enums\KodeStatusCavet::cases() as $kode)
-                    <option value="{{ $kode->value }}" @selected($statusDipilih === $kode)>{{ $kode->label() }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="space-y-1">
-            <label for="per_halaman" class="block text-sm font-semibold">Baris per halaman</label>
-            <select id="per_halaman" name="per_halaman" class="{{ $kelasIsian }}">
-                @foreach (config('sisdavet.per_halaman') as $jumlah)
-                    <option value="{{ $jumlah }}" @selected($perHalaman === $jumlah)>{{ $jumlah }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="flex gap-3">
-            <x-button varian="sekunder" type="submit">Terapkan</x-button>
-            @if ($adaFilter)
-                <x-button varian="tautan" :href="route('cavet.index')">Reset</x-button>
-            @endif
-        </div>
-    </form>
+    @php
+        $chip = array_values(array_filter([
+            $cari !== '' ? ['label' => 'Kata kunci: '.$cari, 'hapus' => request()->fullUrlWithoutQuery(['cari', 'page'])] : null,
+            $statusDipilih ? ['label' => 'Status: '.$statusDipilih->label(), 'hapus' => request()->fullUrlWithoutQuery(['status', 'page'])] : null,
+        ]));
+    @endphp
+
+    <x-toolbar :action="route('cavet.index')" :cari="$cari" label-cari="Cari nama atau NIK" :chip="$chip">
+        <label for="status" class="sr-only">Status</label>
+        <select id="status" name="status" class="h-11 md:h-9 rounded-md border border-input bg-card px-3 text-sm text-foreground">
+            <option value="">Semua status</option>
+            @foreach (App\Enums\KodeStatusCavet::cases() as $kode)
+                <option value="{{ $kode->value }}" @selected($statusDipilih === $kode)>{{ $kode->label() }}</option>
+            @endforeach
+        </select>
+    </x-toolbar>
 
     @if ($cavet->isEmpty())
-        <div class="rounded-card border border-line bg-surface p-6">
+        <div class="kartu p-4">
             @if ($adaFilter)
                 <p class="font-semibold">
                     Tidak ada cavet yang cocok{{ $cari !== '' ? ' dengan "'.$cari.'"' : '' }}{{ $statusDipilih ? ' berstatus '.$statusDipilih->label() : '' }}.
                 </p>
-                <p class="mt-1 text-sm text-muted">Periksa ejaan atau pilih Reset untuk menampilkan semua cavet.</p>
+                <p class="mt-1 text-sm text-muted-foreground">Periksa ejaan atau pilih Atur ulang untuk menampilkan semua cavet.</p>
             @elseif ($pengguna->can('create', App\Models\Cavet::class))
                 <p class="font-semibold">Belum ada cavet di satuan ini.</p>
-                <p class="mt-1 text-sm text-muted">Pilih Tambah cavet untuk memulai.</p>
+                <p class="mt-1 text-sm text-muted-foreground">Pilih Tambah cavet untuk memulai.</p>
             @else
                 <p class="font-semibold">Belum ada cavet dalam cakupan Anda.</p>
-                <p class="mt-1 text-sm text-muted">Cavet tampil di sini setelah TP-II di bawah satuan Anda mendaftarkannya.</p>
+                <p class="mt-1 text-sm text-muted-foreground">Cavet tampil di sini setelah TP-II di bawah satuan Anda mendaftarkannya.</p>
             @endif
         </div>
     @else
@@ -74,19 +56,19 @@
             <tbody>
                 @foreach ($cavet as $baris)
                     <tr>
-                        <td class="font-semibold">{{ $baris->nama }}</td>
+                        <td class="font-medium">{{ $baris->nama }}</td>
                         <td class="angka-tetap whitespace-nowrap">{{ $baris->nik }}</td>
                         <td>{{ $baris->satuan->nama }}</td>
                         <td>
                             {{-- Cavet DIKEMBALIKAN dan DITOLAK tampil beserta catatannya (FR-010, FR-011). --}}
                             <div class="flex flex-wrap items-center gap-2">
-                                <x-status-badge :status="$baris->status->kode" />
+                                <x-status-tag :status="$baris->status->kode" />
                                 @if ($baris->status->kode === App\Enums\KodeStatusCavet::DIKEMBALIKAN)
                                     <x-sisa-hari :batas="$baris->riwayatTerakhir?->batas_perbaikan" />
                                 @endif
                             </div>
                             @if (in_array($baris->status->kode, [App\Enums\KodeStatusCavet::DIKEMBALIKAN, App\Enums\KodeStatusCavet::DITOLAK], true) && $baris->riwayatTerakhir?->catatan)
-                                <p class="mt-1 max-w-xs truncate text-xs text-muted" title="{{ $baris->riwayatTerakhir->catatan }}">
+                                <p class="mt-1 max-w-xs truncate text-xs text-muted-foreground" title="{{ $baris->riwayatTerakhir->catatan }}">
                                     Catatan: {{ $baris->riwayatTerakhir->catatan }}
                                 </p>
                             @endif

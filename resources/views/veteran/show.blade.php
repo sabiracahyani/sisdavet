@@ -11,7 +11,7 @@
 
     <x-page-header :judul="$cavet->nama" :keterangan="'Veteran '.$veteran->golongan->jenisVeteran->nama">
         <x-slot:remah>
-            <a href="{{ route('veteran.index') }}" class="text-brand-900 hover:underline">Data veteran</a>
+            <a href="{{ route('veteran.index') }}" class="text-primary hover:underline">Data veteran</a>
             <span aria-hidden="true">/</span> {{ $cavet->nama }}
         </x-slot:remah>
         <x-slot:aksi>
@@ -22,33 +22,33 @@
         </x-slot:aksi>
     </x-page-header>
 
-    <div class="space-y-6">
-        <section aria-labelledby="judul-npv" class="rounded-card border border-line bg-surface p-4 md:p-6">
-            <h2 id="judul-npv" class="text-xl font-semibold">Nomor Pokok Veteran</h2>
-            <p class="angka-tetap mt-2 text-3xl font-semibold text-brand-900">{{ $veteran->npv_tampil }}</p>
+    <div class="space-y-4">
+        <section aria-labelledby="judul-npv" class="kartu p-4">
+            <h2 id="judul-npv" class="text-base font-semibold">Nomor Pokok Veteran</h2>
+            <p class="angka-tetap mt-2 text-2xl font-semibold text-primary">{{ $veteran->npv_tampil }}</p>
             <dl class="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                    <dt class="text-sm text-muted">Golongan</dt>
+                    <dt class="text-sm text-muted-foreground">Golongan</dt>
                     <dd class="mt-0.5">{{ $veteran->golongan->nama }} ({{ $veteran->golongan->jenisVeteran->kode }})</dd>
                 </div>
                 <div>
-                    <dt class="text-sm text-muted">Jenis veteran</dt>
+                    <dt class="text-sm text-muted-foreground">Jenis veteran</dt>
                     <dd class="mt-0.5">{{ $veteran->golongan->jenisVeteran->nama }}</dd>
                 </div>
                 {{-- Status hidup ditulis sebagai rincian, bukan lencana di samping nama. --}}
                 <div>
-                    <dt class="text-sm text-muted">Status</dt>
+                    <dt class="text-sm text-muted-foreground">Status</dt>
                     <dd class="mt-0.5 font-semibold">{{ $veteran->hidup ? 'Hidup' : 'Meninggal' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-sm text-muted">Tanggal meninggal</dt>
-                    <dd @class(['mt-0.5', 'text-muted' => ! $veteran->tanggal_meninggal])>{{ $veteran->tanggal_meninggal?->translatedFormat('j F Y') ?? 'Tidak ada' }}</dd>
+                    <dt class="text-sm text-muted-foreground">Tanggal meninggal</dt>
+                    <dd @class(['mt-0.5', 'text-muted-foreground' => ! $veteran->tanggal_meninggal])>{{ $veteran->tanggal_meninggal?->translatedFormat('j F Y') ?? 'Tidak ada' }}</dd>
                 </div>
             </dl>
         </section>
 
-        <section aria-labelledby="judul-diri" class="rounded-card border border-line bg-surface p-4 md:p-6">
-            <h2 id="judul-diri" class="text-xl font-semibold">Data diri</h2>
+        <section aria-labelledby="judul-diri" class="kartu p-4">
+            <h2 id="judul-diri" class="text-base font-semibold">Data diri</h2>
             <dl class="mt-4 grid gap-x-6 gap-y-4 md:grid-cols-2">
                 @foreach ([
                     'NIK' => $cavet->nik,
@@ -59,31 +59,31 @@
                     'Satuan pendaftar' => $cavet->satuan->nama,
                 ] as $label => $nilai)
                     <div>
-                        <dt class="text-sm text-muted">{{ $label }}</dt>
+                        <dt class="text-sm text-muted-foreground">{{ $label }}</dt>
                         <dd @class(['mt-0.5', 'angka-tetap' => $label === 'NIK'])>{{ $nilai }}</dd>
                     </div>
                 @endforeach
                 <div class="md:col-span-2">
-                    <dt class="text-sm text-muted">Alamat</dt>
+                    <dt class="text-sm text-muted-foreground">Alamat</dt>
                     <dd class="mt-0.5 whitespace-pre-line">{{ $cavet->alamat }}</dd>
                 </div>
             </dl>
         </section>
 
         @if ($penetapan)
-            <section aria-labelledby="judul-penetapan" class="rounded-card border border-line bg-surface p-4 md:p-6">
-                <h2 id="judul-penetapan" class="text-xl font-semibold">Penetapan</h2>
+            <section aria-labelledby="judul-penetapan" class="kartu p-4">
+                <h2 id="judul-penetapan" class="text-base font-semibold">Penetapan</h2>
                 <dl class="mt-4 grid gap-x-6 gap-y-4 md:grid-cols-3">
                     <div>
-                        <dt class="text-sm text-muted">Tanggal sidang</dt>
+                        <dt class="text-sm text-muted-foreground">Tanggal sidang</dt>
                         <dd class="mt-0.5">{{ $penetapan->tanggal_sidang->translatedFormat('j F Y') }}</dd>
                     </div>
                     <div>
-                        <dt class="text-sm text-muted">Nomor berita acara</dt>
+                        <dt class="text-sm text-muted-foreground">Nomor berita acara</dt>
                         <dd class="mt-0.5">{{ $penetapan->nomor_berita_acara }}</dd>
                     </div>
                     <div>
-                        <dt class="text-sm text-muted">Dicatat oleh</dt>
+                        <dt class="text-sm text-muted-foreground">Dicatat oleh</dt>
                         <dd class="mt-0.5">{{ $penetapan->pengguna->nama }}, {{ $penetapan->created_at->translatedFormat('j F Y') }}</dd>
                     </div>
                 </dl>
@@ -92,10 +92,10 @@
 
         {{-- Ahli waris tercatat berasal dari pengajuan yang DISETUJUI Admin Pusat (FR-020). --}}
         <section aria-labelledby="judul-ahli-waris" class="space-y-4">
-            <h2 id="judul-ahli-waris" class="text-xl font-semibold">Ahli waris</h2>
+            <h2 id="judul-ahli-waris" class="text-base font-semibold">Ahli waris</h2>
 
             @if ($disetujui)
-                <x-table keterangan="Ahli waris tercatat untuk veteran {{ $cavet->nama }}">
+                <x-table :aksi="false" keterangan="Ahli waris tercatat untuk veteran {{ $cavet->nama }}">
                     <thead>
                         <tr>
                             <th scope="col">Nama</th>
@@ -107,7 +107,7 @@
                     <tbody>
                         @foreach ($disetujui->detail as $detail)
                             <tr>
-                                <td class="font-semibold">{{ $detail->ahliWaris->nama }}</td>
+                                <td class="font-medium">{{ $detail->ahliWaris->nama }}</td>
                                 <td class="angka-tetap whitespace-nowrap">{{ $detail->ahliWaris->nik }}</td>
                                 <td>{{ $detail->hubunganKeluarga->nama }}</td>
                                 <td class="whitespace-nowrap">{{ $detail->ahliWaris->tanggal_lahir->translatedFormat('j M Y') }}</td>
@@ -116,9 +116,9 @@
                     </tbody>
                 </x-table>
             @else
-                <div class="rounded-card border border-line bg-surface p-6">
+                <div class="kartu p-4">
                     <p class="font-semibold">Belum ada ahli waris tercatat.</p>
-                    <p class="mt-1 text-sm text-muted">Ahli waris tercatat setelah pengajuan ahli waris disetujui Admin Pusat.</p>
+                    <p class="mt-1 text-sm text-muted-foreground">Ahli waris tercatat setelah pengajuan ahli waris disetujui Admin Pusat.</p>
                 </div>
             @endif
 
@@ -137,7 +137,7 @@
                             <tr>
                                 <td class="whitespace-nowrap">{{ $p->created_at->translatedFormat('j M Y') }}</td>
                                 <td>{{ $p->detail->count() }}</td>
-                                <td><x-status-badge :status="$p->status->kode" /></td>
+                                <td><x-status-tag :status="$p->status->kode" /></td>
                                 <td class="whitespace-nowrap">
                                     <x-button varian="tautan" :href="route('ahli-waris.show', $p)">
                                         Lihat pengajuan<span class="sr-only"> tanggal {{ $p->created_at->translatedFormat('j M Y') }}</span>

@@ -8,6 +8,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="16x16 32x32 48x48">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <title>Data veteran {{ now()->format('Ymd-His') }} | SISDAVET</title>
     @vite(['resources/css/app.css'])
     <x-tema-lokal />
@@ -21,29 +23,29 @@
         }
     </style>
 </head>
-<body class="bg-surface font-sans text-ink antialiased">
+<body class="bg-card font-sans text-foreground antialiased">
     <div class="mx-auto max-w-6xl p-6 print:max-w-none print:p-0">
         <div class="mb-6 flex flex-wrap items-center gap-3 print:hidden">
             <x-button type="button" onclick="window.print()">Cetak / Simpan PDF</x-button>
             <x-button varian="tautan" :href="route('veteran.index', $filter->parameter())">Kembali ke data veteran</x-button>
-            <p class="w-full text-sm text-muted">Untuk berkas PDF, pilih tujuan "Simpan sebagai PDF" pada dialog cetak.</p>
+            <p class="w-full text-sm text-muted-foreground">Untuk berkas PDF, pilih tujuan "Simpan sebagai PDF" pada dialog cetak.</p>
         </div>
 
-        <header class="mb-4 border-b-2 border-brand-900 pb-3">
-            <p class="text-xs font-semibold uppercase tracking-wide text-brand-900">Sistem Informasi Terpusat Data Veteran</p>
+        <header class="mb-4 border-b-2 border-primary pb-3">
+            <p class="text-xs font-semibold uppercase tracking-wide text-primary">Sistem Informasi Terpusat Data Veteran</p>
             <h1 class="mt-1 text-2xl font-semibold">Data veteran</h1>
             <dl class="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
-                <dt class="text-muted">Cakupan</dt>
+                <dt class="text-muted-foreground">Cakupan</dt>
                 <dd>{{ $cakupan }}</dd>
-                <dt class="text-muted">Filter</dt>
+                <dt class="text-muted-foreground">Filter</dt>
                 <dd>{{ $keteranganFilter ? implode(', ', $keteranganFilter) : 'Tanpa filter' }}</dd>
-                <dt class="text-muted">Dicetak</dt>
+                <dt class="text-muted-foreground">Dicetak</dt>
                 <dd>{{ now()->translatedFormat('j F Y, H.i') }} oleh {{ $pengguna->nama }}</dd>
             </dl>
         </header>
 
         @php $jumlah = 0; @endphp
-        <table class="w-full border-collapse text-left text-xs [&_td]:border [&_td]:border-line [&_td]:px-2 [&_td]:py-1.5 [&_th]:border [&_th]:border-line [&_th]:bg-bg [&_th]:px-2 [&_th]:py-1.5 [&_th]:font-semibold">
+        <table class="w-full border-collapse text-left text-xs [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-1.5 [&_th]:border [&_th]:border-border [&_th]:bg-background [&_th]:px-2 [&_th]:py-1.5 [&_th]:font-semibold">
             <caption class="sr-only">Data veteran sesuai filter</caption>
             <thead>
                 <tr>

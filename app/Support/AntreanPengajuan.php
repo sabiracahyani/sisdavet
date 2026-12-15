@@ -41,7 +41,7 @@ class AntreanPengajuan
             })
             ->oldest('updated_at')
             ->oldest('id')
-            ->paginate(config('sisdavet.per_halaman')[0])
+            ->paginate(PerHalaman::dari($request))
             ->withQueryString();
     }
 

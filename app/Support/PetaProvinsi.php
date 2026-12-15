@@ -11,12 +11,15 @@ use RuntimeException;
  */
 class PetaProvinsi
 {
-    /** Warna bertingkat dari --brand-100 ke --brand-900 (DESIGN.md bagian Dashboard). */
-    public const WARNA_KELAS = ['#F7E4E1', '#E0A096', '#B04A3C', '#660B05'];
+    /**
+     * Warna bertingkat dari --accent ke --primary (DESIGN.md bagian Dashboard). Ditulis sebagai hex karena
+     * atribut fill SVG tidak membaca var(); samakan bila token di app.css diubah.
+     */
+    public const WARNA_KELAS = ['#F7ECEB', '#E0A096', '#B04A3C', '#660B05'];
 
     public const WARNA_NOL = '#FFFFFF';
 
-    public const WARNA_DI_LUAR_CAKUPAN = '#ECE8E6';
+    public const WARNA_DI_LUAR_CAKUPAN = '#F3F4F6';
 
     private static ?array $data = null;
 
@@ -71,7 +74,7 @@ class PetaProvinsi
 
     /**
      * Warna isian untuk satu jumlah. Bila kelas kurang dari empat, warna diambil merata
-     * dari ujung terang sampai ujung gelap agar kelas tertinggi selalu --brand-900.
+     * dari ujung terang sampai ujung gelap agar kelas tertinggi selalu --primary.
      */
     public static function warna(int $jumlah, array $ambang): string
     {

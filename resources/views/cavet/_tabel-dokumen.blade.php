@@ -19,7 +19,7 @@
         @foreach ($jenisDokumen as $jenis)
             @php $dok = $dokumenPerJenis->get($jenis->id); @endphp
             <tr>
-                <td class="font-semibold">{{ $jenis->nama }}</td>
+                <td class="font-medium">{{ $jenis->nama }}</td>
                 <td class="whitespace-nowrap">
                     @if ($jenis->nama === App\Models\JenisDokumen::NAMA_FV7)
                         Diunggah TP-I
@@ -31,7 +31,7 @@
                     @if ($dok)
                         {{ $dok->nama_file }}
                     @else
-                        <span class="text-muted">Belum diunggah</span>
+                        <span class="text-muted-foreground">Belum diunggah</span>
                     @endif
                 </td>
                 <td class="whitespace-nowrap">{{ $dok?->ukuranTampil() }}</td>

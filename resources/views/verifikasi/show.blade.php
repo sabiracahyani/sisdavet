@@ -16,18 +16,18 @@
         $tujuanKembali = $tp1 ? 'TP-II' : 'pemohon';
         $galatKeputusan = collect(['status', 'kelengkapan', 'ttd_atasan', 'berkas_fv7'])
             ->flatMap(fn ($kunci) => $errors->get($kunci));
-        $kelasIsian = fn (string $nama) => 'block w-full rounded-control border bg-surface px-3 text-base md:text-sm text-ink '
-            .($errors->has($nama) ? 'border-danger' : 'border-line-strong');
+        $kelasIsian = fn (string $nama) => 'block w-full rounded-md border bg-card px-3 text-sm text-foreground '
+            .($errors->has($nama) ? 'border-destructive' : 'border-input');
         // Dialog yang gagal divalidasi dibuka lagi agar catatan yang sudah diketik tidak hilang.
         $dialogTerakhir = old('_dialog');
     @endphp
 
     <x-page-header :judul="$cavet->nama" :keterangan="'NIK '.$cavet->nik.', '.$cavet->satuan->nama">
         <x-slot:remah>
-            <a href="{{ route('verifikasi.index') }}" class="text-brand-900 hover:underline">Verifikasi berkas</a>
+            <a href="{{ route('verifikasi.index') }}" class="text-primary hover:underline">Verifikasi berkas</a>
             <span aria-hidden="true">/</span> {{ $cavet->nama }}
         </x-slot:remah>
-        <x-slot:lencana><x-status-badge :status="$status" /></x-slot:lencana>
+        <x-slot:lencana><x-status-tag :status="$status" /></x-slot:lencana>
         <x-slot:aksi>
             <x-button varian="sekunder" :href="route('cavet.show', [$cavet, 'tab' => 'riwayat'])">Lihat riwayat</x-button>
         </x-slot:aksi>
@@ -35,14 +35,14 @@
 
     @include('cavet._pengembalian')
 
-    <div class="grid gap-6 xl:grid-cols-[1fr_380px]">
+    <div class="grid gap-4 xl:grid-cols-[1fr_380px]">
         @include('cavet._ringkasan')
 
-        <section aria-labelledby="judul-keputusan" class="h-fit rounded-card border border-line bg-surface p-4 md:p-6 xl:sticky xl:top-20">
-            <h2 id="judul-keputusan" class="text-xl font-semibold">Keputusan</h2>
+        <section aria-labelledby="judul-keputusan" class="h-fit kartu p-4 xl:sticky xl:top-6">
+            <h2 id="judul-keputusan" class="text-base font-semibold">Keputusan</h2>
 
             @if ($galatKeputusan->isNotEmpty())
-                <div role="alert" class="mt-4 rounded-control border border-danger bg-bahaya-latar p-3 text-sm text-bahaya-teks">
+                <div role="alert" class="mt-4 rounded-md border border-destructive bg-status-tolak p-3 text-sm text-destructive">
                     <p class="flex items-center gap-2 font-semibold"><x-ikon nama="galat" class="size-4" /> Keputusan belum tersimpan.</p>
                     <ul class="mt-1 list-disc space-y-0.5 pl-5">
                         @foreach ($galatKeputusan as $pesan)
@@ -55,7 +55,7 @@
             @if ($diAntrean)
                 {{-- Kekurangan isian atau dokumen wajib membuat Teruskan nonaktif (FR-006). --}}
                 @if ($kekurangan !== [])
-                    <div class="mt-4 rounded-control bg-peringatan-latar p-3 text-sm text-peringatan-teks">
+                    <div class="mt-4 rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
                         <p class="font-semibold">Belum dapat diteruskan ke {{ $tujuanTeruskan }}:</p>
                         <ul class="mt-1 list-disc space-y-0.5 pl-5">
                             @foreach ($kekurangan as $butir)
@@ -70,12 +70,12 @@
                 @endif
 
                 {{-- Checklist tanda tangan atasan (A-10). TODO validasi: Q-15 --}}
-                <label class="mt-4 flex items-start gap-3 rounded-control border border-line-strong p-3 text-sm">
-                    <input type="checkbox" id="ttd-atasan" data-ttd-atasan class="mt-0.5 size-5 shrink-0 accent-brand-900"
+                <label class="mt-4 flex items-start gap-3 rounded-md border border-input p-3 text-sm">
+                    <input type="checkbox" id="ttd-atasan" data-ttd-atasan class="mt-0.5 size-5 shrink-0 accent-primary"
                            aria-describedby="ttd-atasan-bantuan">
                     <span>
                         <span class="font-semibold">Tanda tangan atasan pada berkas fisik sudah ada</span>
-                        <span id="ttd-atasan-bantuan" class="mt-0.5 block text-muted">Tombol keputusan aktif setelah kotak ini dicentang.</span>
+                        <span id="ttd-atasan-bantuan" class="mt-0.5 block text-muted-foreground">Tombol keputusan aktif setelah kotak ini dicentang.</span>
                     </span>
                 </label>
 
@@ -88,7 +88,7 @@
             @elseif ($status === $S::DIKEMBALIKAN)
                 @if (! $lewatBatas && ! $tp1)
                     @if ($kekurangan !== [])
-                        <div class="mt-4 rounded-control bg-peringatan-latar p-3 text-sm text-peringatan-teks">
+                        <div class="mt-4 rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
                             <p class="font-semibold">Belum dapat diajukan ulang:</p>
                             <ul class="mt-1 list-disc space-y-0.5 pl-5">
                                 @foreach ($kekurangan as $butir)
@@ -105,7 +105,7 @@
                     </div>
                 @elseif (! $lewatBatas)
                     <p class="mt-4 text-sm">Menunggu perbaikan dari TP-II sampai {{ $batasPerbaikan?->translatedFormat('j F Y') }}.</p>
-                    <p class="mt-1 text-sm text-muted">Berkas dapat ditolak bila batas perbaikan terlampaui tanpa diajukan ulang.</p>
+                    <p class="mt-1 text-sm text-muted-foreground">Berkas dapat ditolak bila batas perbaikan terlampaui tanpa diajukan ulang.</p>
                 @else
                     {{-- TODO validasi: Q-04 (penolakan manual setelah lewat batas) --}}
                     <p class="mt-4 text-sm">Batas perbaikan sudah terlampaui. Berkas dapat ditolak dengan catatan.</p>
@@ -135,7 +135,7 @@
                                  bantuan="PDF, JPG, atau PNG. Paling besar {{ config('sisdavet.dokumen_maks_kb') / 1024 }} MB.">
                             <input id="berkas_fv7" name="berkas_fv7" type="file" required
                                    accept="{{ collect(config('sisdavet.dokumen_tipe'))->map(fn ($t) => '.'.$t)->implode(',') }}"
-                                   class="{{ $kelasIsian('berkas_fv7') }} p-2 file:mr-3 file:rounded-control file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-900"
+                                   class="{{ $kelasIsian('berkas_fv7') }} p-2 file:mr-3 file:rounded-md file:border-0 file:bg-accent file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-primary"
                                    aria-describedby="berkas_fv7-bantuan @error('berkas_fv7') berkas_fv7-galat @enderror" @error('berkas_fv7') aria-invalid="true" @enderror>
                         </x-field>
                     </div>
@@ -153,7 +153,7 @@
                 <input type="hidden" name="_dialog" value="kembalikan">
                 <input type="hidden" name="ttd_atasan" value="0" data-salin-ttd>
                 {{-- Batas 14 hari kerja (BR-03). Aturan hari kerja tunduk pada validasi Pusvet. --}}
-                <p class="rounded-control bg-peringatan-latar p-3 text-sm text-peringatan-teks">
+                <p class="rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
                     Batas perbaikan {{ config('sisdavet.batas_perbaikan_hari_kerja') }} hari kerja, sampai
                     <strong>{{ $batasBaru->translatedFormat('l, j F Y') }}</strong>.
                 </p>
@@ -177,7 +177,7 @@
                 @csrf
                 <input type="hidden" name="_dialog" value="tolak">
                 <input type="hidden" name="ttd_atasan" value="0" data-salin-ttd>
-                <p class="rounded-control bg-bahaya-latar p-3 text-sm text-bahaya-teks">
+                <p class="rounded-md bg-status-tolak p-3 text-sm text-destructive">
                     Berkas yang ditolak tidak dapat diubah atau diajukan ulang. Pendaftaran berikutnya dilakukan sebagai cavet baru.
                 </p>
                 <div class="mt-4">
@@ -199,7 +199,7 @@
             <form id="form-ajukan-ulang" method="post" action="{{ route('verifikasi.ajukan-ulang', $cavet) }}" data-kirim-sekali>
                 @csrf
                 <p class="text-sm">Perbaikan berkas <strong>{{ $cavet->nama }}</strong> akan diajukan ulang dan berstatus <strong>Diajukan ke TP-I</strong>.</p>
-                <p class="mt-2 text-sm text-muted">Pastikan data dan dokumen sudah diperbaiki sesuai catatan.</p>
+                <p class="mt-2 text-sm text-muted-foreground">Pastikan data dan dokumen sudah diperbaiki sesuai catatan.</p>
             </form>
             <x-slot:kaki>
                 <x-button varian="sekunder" data-tutup-dialog>Batal</x-button>

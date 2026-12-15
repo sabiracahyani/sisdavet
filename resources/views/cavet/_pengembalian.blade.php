@@ -10,9 +10,9 @@
 @if ($kode === App\Enums\KodeStatusCavet::DIKEMBALIKAN && $riwayat)
     @php $lewat = $riwayat->batas_perbaikan && App\Support\HariKerja::lewatBatas($riwayat->batas_perbaikan); @endphp
     <div @class([
-        'mb-6 rounded-card border p-4 text-sm',
-        'border-danger bg-bahaya-latar text-bahaya-teks' => $lewat,
-        'border-peringatan-teks/40 bg-peringatan-latar text-peringatan-teks' => ! $lewat,
+        'mb-6 rounded-(--radius-kartu) border p-4 text-sm',
+        'border-destructive bg-status-tolak text-destructive' => $lewat,
+        'border-status-kembali-foreground/40 bg-status-kembali text-status-kembali-foreground' => ! $lewat,
     ])>
         <div class="flex flex-wrap items-center gap-3">
             <p class="font-semibold">Berkas dikembalikan untuk diperbaiki.</p>
@@ -31,7 +31,7 @@
         @endif
     </div>
 @elseif ($kode === App\Enums\KodeStatusCavet::DITOLAK)
-    <div class="mb-6 rounded-card border border-danger bg-bahaya-latar p-4 text-sm text-bahaya-teks">
+    <div class="mb-6 rounded-(--radius-kartu) border border-destructive bg-status-tolak p-4 text-sm text-destructive">
         <p class="font-semibold">Berkas ini ditolak dan tidak dapat diubah atau diajukan ulang.</p>
         @if ($riwayat?->catatan)
             <p class="mt-1 whitespace-pre-line">Catatan penolakan: {{ $riwayat->catatan }}</p>

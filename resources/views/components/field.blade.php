@@ -5,10 +5,11 @@
     Dengan slot, isian lain (select, textarea) diletakkan di slot dan wajib memakai id yang sama
     (bawaan sama dengan name) serta aria-describedby ke "{id}-bantuan" dan "{id}-galat" bila ada.
     Prop id dipakai bila satu halaman memuat dua isian dengan name yang sama.
+    Prop besar: tinggi 40 px, hanya untuk halaman login.
     Isian kata sandi mendapat tombol mata untuk menampilkan atau menyembunyikan isinya (data-intip-sandi di app.js).
     Tombol disembunyikan sampai JavaScript aktif, jadi tanpa JavaScript isian tetap berfungsi biasa.
 --}}
-@props(['label', 'name', 'id' => null, 'wajib' => false, 'bantuan' => null, 'type' => 'text', 'nilai' => null])
+@props(['label', 'name', 'id' => null, 'wajib' => false, 'bantuan' => null, 'type' => 'text', 'nilai' => null, 'besar' => false])
 
 @php
     $id ??= $name;
@@ -16,8 +17,9 @@
     $idBantuan = $bantuan ? "{$id}-bantuan" : null;
     $idGalat = $galat ? "{$id}-galat" : null;
     $deskripsi = trim(($idBantuan ?? '').' '.($idGalat ?? '')) ?: null;
-    $kelasIsian = 'block w-full h-11 md:h-10 px-3 rounded-control border bg-surface text-base md:text-sm text-ink '
-        .($galat ? 'border-danger' : 'border-line-strong');
+    // Tinggi 36 px, atau 40 px (besar) khusus halaman login. 44 px di layar sentuh.
+    $kelasIsian = 'block w-full h-11 '.($besar ? 'md:h-10' : 'md:h-9').' px-3 rounded-md border bg-card text-sm text-foreground placeholder:text-muted-foreground '
+        .($galat ? 'border-destructive' : 'border-input');
 @endphp
 
 {{--
@@ -27,12 +29,12 @@
     kosong tidak menambah jarak karena jarak diberikan lewat margin, bukan gap.
 --}}
 <div class="grid grid-rows-subgrid row-span-4 gap-y-0 content-start">
-    <label for="{{ $id }}" class="row-start-1 block text-sm font-semibold text-ink">
-        {{ $label }}@if ($wajib) <span class="font-normal text-muted">(wajib)</span>@endif
+    <label for="{{ $id }}" class="row-start-1 block text-sm font-medium text-foreground">
+        {{ $label }}@if ($wajib) <span class="font-normal text-muted-foreground">(wajib)</span>@endif
     </label>
 
     @if ($bantuan)
-        <p id="{{ $idBantuan }}" class="row-start-2 mt-1 text-xs text-muted">{{ $bantuan }}</p>
+        <p id="{{ $idBantuan }}" class="row-start-2 mt-1 text-xs text-muted-foreground">{{ $bantuan }}</p>
     @endif
 
     <div class="row-start-3 mt-1">
@@ -44,7 +46,7 @@
                        @if ($galat) aria-invalid="true" @endif
                        {{ $attributes->merge(['class' => $kelasIsian.' pr-12']) }}>
                 <button type="button" hidden aria-controls="{{ $id }}" aria-pressed="false" aria-label="Tampilkan kata sandi"
-                        class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-control text-muted hover:text-brand-900">
+                        class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted-foreground hover:text-primary">
                     <x-ikon nama="mata" data-ikon-tampil />
                     <x-ikon nama="mata-tutup" data-ikon-sembunyi class="size-5 shrink-0 hidden" />
                 </button>
@@ -62,7 +64,7 @@
     </div>
 
     @if ($galat)
-        <p id="{{ $idGalat }}" class="row-start-4 mt-1 flex items-start gap-1.5 text-sm text-bahaya-teks">
+        <p id="{{ $idGalat }}" class="row-start-4 mt-1 flex items-start gap-1.5 text-sm text-destructive">
             <x-ikon nama="galat" class="size-4 mt-0.5" />
             <span>{{ $galat }}</span>
         </p>

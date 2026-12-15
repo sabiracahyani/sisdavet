@@ -7,10 +7,10 @@ use RuntimeException;
 /**
  * Token tampilan untuk halaman Theme Guide (alat pengembang lokal, di luar PRD).
  *
- * Sumber kebenaran tetap blok @theme di resources/css/app.css. Kelas ini membaca nilainya,
- * menulis nilai baru hanya untuk token yang terdaftar di DEFINISI, lalu menyamakan angka
- * yang tertulis di docs/DESIGN.md (tabel warna, kontras, skala huruf, jarak, sudut, bayangan,
- * dan blok token di antara penanda tema:mulai dan tema:selesai).
+ * Sumber kebenaran tetap resources/css/app.css: variabel di blok :root (warna bergaya shadcn, warna tag status,
+ * --radius, bayangan) dan blok @theme (huruf dan jarak). Kelas ini membaca nilainya, menulis nilai baru hanya
+ * untuk token yang terdaftar di DEFINISI, lalu menulis ulang bagian token di docs/DESIGN.md
+ * (di antara penanda tema:mulai dan tema:selesai).
  *
  * Nilai "form" adalah nilai yang dilihat pengguna: hex untuk warna, px bulat untuk ukuran,
  * dan kunci pilihan untuk font dan bayangan. Nilai "css" adalah yang tertulis di app.css.
@@ -19,23 +19,25 @@ class TemaToken
 {
     public const GRUP = [
         'warna' => 'Warna utama',
-        'status' => 'Warna lencana status',
+        'sidebar' => 'Warna sidebar',
+        'status' => 'Warna tag status',
         'tipografi' => 'Tipografi',
         'jarak' => 'Jarak',
         'radius' => 'Sudut membulat',
         'bayangan' => 'Bayangan',
     ];
 
-    /** Pilihan font. Hanya Public Sans yang dipasang lewat npm, sisanya font bawaan sistem. */
+    /** Pilihan font. Hanya Inter yang dipasang lewat npm, sisanya font bawaan sistem. */
     public const FONT = [
-        'public-sans' => ['label' => 'Public Sans (bawaan)', 'css' => "'Public Sans Variable', system-ui, sans-serif"],
+        'inter' => ['label' => 'Inter (bawaan)', 'css' => "'Inter', system-ui, sans-serif"],
         'sistem' => ['label' => 'Font sistem', 'css' => 'system-ui, sans-serif'],
         'arial' => ['label' => 'Arial', 'css' => 'Arial, Helvetica, sans-serif'],
     ];
 
-    /** Tingkat bayangan. Nilainya sama dengan bayangan sm, md, dan lg bawaan Tailwind. */
+    /** Tingkat bayangan. Nilainya sama dengan bayangan 2xs, sm, md, dan lg bawaan Tailwind. */
     public const BAYANGAN = [
         'tanpa' => ['label' => 'Tanpa', 'css' => 'none'],
+        'minimal' => ['label' => 'Minimal', 'css' => '0 1px rgb(0 0 0 / 0.05)'],
         'tipis' => ['label' => 'Tipis', 'css' => '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)'],
         'sedang' => ['label' => 'Sedang', 'css' => '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)'],
         'tebal' => ['label' => 'Tebal', 'css' => '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)'],
@@ -46,56 +48,69 @@ class TemaToken
      * Kunci = nama variabel CSS tanpa "--". Bawaan dalam nilai form.
      */
     public const DEFINISI = [
-        'color-brand-900' => ['grup' => 'warna', 'label' => 'Brand 900', 'pakai' => 'Header, tombol utama, tautan penting', 'jenis' => 'warna', 'bawaan' => '#660B05'],
-        'color-brand-700' => ['grup' => 'warna', 'label' => 'Brand 700', 'pakai' => 'Hover tombol utama', 'jenis' => 'warna', 'bawaan' => '#8C1A10'],
-        'color-brand-100' => ['grup' => 'warna', 'label' => 'Brand 100', 'pakai' => 'Garis pilihan aktif, sorotan lembut', 'jenis' => 'warna', 'bawaan' => '#F7E4E1'],
-        'color-brand-50' => ['grup' => 'warna', 'label' => 'Brand 50', 'pakai' => 'Latar menu aktif, baris terpilih', 'jenis' => 'warna', 'bawaan' => '#FCF3F1'],
-        'color-ink' => ['grup' => 'warna', 'label' => 'Ink', 'pakai' => 'Teks utama', 'jenis' => 'warna', 'bawaan' => '#1E1A19'],
-        'color-muted' => ['grup' => 'warna', 'label' => 'Muted', 'pakai' => 'Teks pendukung, label sekunder', 'jenis' => 'warna', 'bawaan' => '#5C5350'],
-        'color-line' => ['grup' => 'warna', 'label' => 'Line', 'pakai' => 'Garis tabel dan pemisah', 'jenis' => 'warna', 'bawaan' => '#DDD5D2'],
-        'color-line-strong' => ['grup' => 'warna', 'label' => 'Line strong', 'pakai' => 'Batas input dan kontrol', 'jenis' => 'warna', 'bawaan' => '#8C817D'],
-        'color-bg' => ['grup' => 'warna', 'label' => 'Bg', 'pakai' => 'Latar halaman', 'jenis' => 'warna', 'bawaan' => '#F7F4F3'],
-        'color-surface' => ['grup' => 'warna', 'label' => 'Surface', 'pakai' => 'Kartu, tabel, form', 'jenis' => 'warna', 'bawaan' => '#FFFFFF'],
-        'color-danger' => ['grup' => 'warna', 'label' => 'Danger', 'pakai' => 'Latar tombol bahaya', 'jenis' => 'warna', 'bawaan' => '#B3261E'],
+        'background' => ['grup' => 'warna', 'label' => 'Background', 'pakai' => 'Latar halaman', 'jenis' => 'warna', 'bawaan' => '#F7F7F8'],
+        'foreground' => ['grup' => 'warna', 'label' => 'Foreground', 'pakai' => 'Teks utama', 'jenis' => 'warna', 'bawaan' => '#1F2937'],
+        'card' => ['grup' => 'warna', 'label' => 'Card', 'pakai' => 'Latar kartu, tabel, form', 'jenis' => 'warna', 'bawaan' => '#FFFFFF'],
+        'card-foreground' => ['grup' => 'warna', 'label' => 'Card foreground', 'pakai' => 'Teks di kartu', 'jenis' => 'warna', 'bawaan' => '#1F2937'],
+        'popover' => ['grup' => 'warna', 'label' => 'Popover', 'pakai' => 'Latar daftar melayang', 'jenis' => 'warna', 'bawaan' => '#FFFFFF'],
+        'popover-foreground' => ['grup' => 'warna', 'label' => 'Popover foreground', 'pakai' => 'Teks daftar melayang', 'jenis' => 'warna', 'bawaan' => '#1F2937'],
+        'primary' => ['grup' => 'warna', 'label' => 'Primary', 'pakai' => 'Tombol utama, tautan, logo', 'jenis' => 'warna', 'bawaan' => '#660B05'],
+        'primary-foreground' => ['grup' => 'warna', 'label' => 'Primary foreground', 'pakai' => 'Teks di atas primary', 'jenis' => 'warna', 'bawaan' => '#FFFFFF'],
+        'secondary' => ['grup' => 'warna', 'label' => 'Secondary', 'pakai' => 'Hover tombol sekunder', 'jenis' => 'warna', 'bawaan' => '#F3F4F6'],
+        'secondary-foreground' => ['grup' => 'warna', 'label' => 'Secondary foreground', 'pakai' => 'Teks di atas secondary', 'jenis' => 'warna', 'bawaan' => '#1F2937'],
+        'muted' => ['grup' => 'warna', 'label' => 'Muted', 'pakai' => 'Hover baris tabel dan menu', 'jenis' => 'warna', 'bawaan' => '#F3F4F6'],
+        'muted-foreground' => ['grup' => 'warna', 'label' => 'Muted foreground', 'pakai' => 'Teks pendukung, header tabel', 'jenis' => 'warna', 'bawaan' => '#6B7280'],
+        'accent' => ['grup' => 'warna', 'label' => 'Accent', 'pakai' => 'Tint marun, sorotan pilihan', 'jenis' => 'warna', 'bawaan' => '#F7ECEB'],
+        'accent-foreground' => ['grup' => 'warna', 'label' => 'Accent foreground', 'pakai' => 'Teks di atas accent', 'jenis' => 'warna', 'bawaan' => '#660B05'],
+        'destructive' => ['grup' => 'warna', 'label' => 'Destructive', 'pakai' => 'Tombol tolak (garis), pesan galat', 'jenis' => 'warna', 'bawaan' => '#A2191F'],
+        'border' => ['grup' => 'warna', 'label' => 'Border', 'pakai' => 'Garis kartu, tabel, pemisah', 'jenis' => 'warna', 'bawaan' => '#E5E7EB'],
+        'input' => ['grup' => 'warna', 'label' => 'Input', 'pakai' => 'Batas isian dan tombol sekunder', 'jenis' => 'warna', 'bawaan' => '#D1D5DB'],
+        'ring' => ['grup' => 'warna', 'label' => 'Ring', 'pakai' => 'Cincin fokus', 'jenis' => 'warna', 'bawaan' => '#660B05'],
 
-        'color-netral-teks' => ['grup' => 'status', 'label' => 'Netral, teks', 'jenis' => 'warna', 'bawaan' => '#413A38'],
-        'color-netral-latar' => ['grup' => 'status', 'label' => 'Netral, latar', 'jenis' => 'warna', 'bawaan' => '#ECE8E6'],
-        'color-info-teks' => ['grup' => 'status', 'label' => 'Informasi, teks', 'jenis' => 'warna', 'bawaan' => '#1D4E89'],
-        'color-info-latar' => ['grup' => 'status', 'label' => 'Informasi, latar', 'jenis' => 'warna', 'bawaan' => '#E6EEF7'],
-        'color-peringatan-teks' => ['grup' => 'status', 'label' => 'Peringatan, teks', 'jenis' => 'warna', 'bawaan' => '#7A4A00'],
-        'color-peringatan-latar' => ['grup' => 'status', 'label' => 'Peringatan, latar', 'jenis' => 'warna', 'bawaan' => '#FFF1D6'],
-        'color-berhasil-teks' => ['grup' => 'status', 'label' => 'Berhasil, teks', 'jenis' => 'warna', 'bawaan' => '#1B6B3A'],
-        'color-berhasil-latar' => ['grup' => 'status', 'label' => 'Berhasil, latar', 'jenis' => 'warna', 'bawaan' => '#E3F3E8'],
-        'color-bahaya-teks' => ['grup' => 'status', 'label' => 'Bahaya, teks', 'jenis' => 'warna', 'bawaan' => '#A8231A'],
-        'color-bahaya-latar' => ['grup' => 'status', 'label' => 'Bahaya, latar', 'jenis' => 'warna', 'bawaan' => '#FCE8E6'],
-        'color-indigo-teks' => ['grup' => 'status', 'label' => 'Indigo, teks', 'jenis' => 'warna', 'bawaan' => '#3B3A8F'],
-        'color-indigo-latar' => ['grup' => 'status', 'label' => 'Indigo, latar', 'jenis' => 'warna', 'bawaan' => '#ECECFA'],
-        'color-teal-teks' => ['grup' => 'status', 'label' => 'Teal, teks', 'jenis' => 'warna', 'bawaan' => '#0F5F63'],
-        'color-teal-latar' => ['grup' => 'status', 'label' => 'Teal, latar', 'jenis' => 'warna', 'bawaan' => '#DFF2F2'],
-        'color-slate-teks' => ['grup' => 'status', 'label' => 'Slate, teks', 'jenis' => 'warna', 'bawaan' => '#3F4A55'],
-        'color-slate-latar' => ['grup' => 'status', 'label' => 'Slate, latar', 'jenis' => 'warna', 'bawaan' => '#E8ECEF'],
+        'sidebar' => ['grup' => 'sidebar', 'label' => 'Sidebar', 'pakai' => 'Latar sidebar', 'jenis' => 'warna', 'bawaan' => '#FFFFFF'],
+        'sidebar-foreground' => ['grup' => 'sidebar', 'label' => 'Sidebar foreground', 'pakai' => 'Teks menu', 'jenis' => 'warna', 'bawaan' => '#1F2937'],
+        'sidebar-primary' => ['grup' => 'sidebar', 'label' => 'Sidebar primary', 'pakai' => 'Cadangan, belum dipakai', 'jenis' => 'warna', 'bawaan' => '#660B05'],
+        'sidebar-primary-foreground' => ['grup' => 'sidebar', 'label' => 'Sidebar primary foreground', 'pakai' => 'Cadangan, belum dipakai', 'jenis' => 'warna', 'bawaan' => '#FFFFFF'],
+        'sidebar-accent' => ['grup' => 'sidebar', 'label' => 'Sidebar accent', 'pakai' => 'Latar menu aktif', 'jenis' => 'warna', 'bawaan' => '#F7ECEB'],
+        'sidebar-accent-foreground' => ['grup' => 'sidebar', 'label' => 'Sidebar accent foreground', 'pakai' => 'Teks menu aktif', 'jenis' => 'warna', 'bawaan' => '#660B05'],
+        'sidebar-border' => ['grup' => 'sidebar', 'label' => 'Sidebar border', 'pakai' => 'Garis sidebar', 'jenis' => 'warna', 'bawaan' => '#E5E7EB'],
+        'sidebar-ring' => ['grup' => 'sidebar', 'label' => 'Sidebar ring', 'pakai' => 'Cadangan, belum dipakai', 'jenis' => 'warna', 'bawaan' => '#660B05'],
 
-        'font-sans' => ['grup' => 'tipografi', 'label' => 'Keluarga huruf', 'jenis' => 'font', 'bawaan' => 'public-sans'],
-        'text-xs' => ['grup' => 'tipografi', 'label' => 'Keterangan (text-xs)', 'jenis' => 'ukuran', 'satuan' => 'rem', 'min' => 10, 'max' => 16, 'bawaan' => 12],
-        'text-sm' => ['grup' => 'tipografi', 'label' => 'Tabel, form padat (text-sm)', 'jenis' => 'ukuran', 'satuan' => 'rem', 'min' => 12, 'max' => 18, 'bawaan' => 14],
-        'text-base' => ['grup' => 'tipografi', 'label' => 'Isi (text-base)', 'jenis' => 'ukuran', 'satuan' => 'rem', 'min' => 14, 'max' => 20, 'bawaan' => 16],
-        'text-xl' => ['grup' => 'tipografi', 'label' => 'Judul kartu (text-xl)', 'jenis' => 'ukuran', 'satuan' => 'rem', 'min' => 16, 'max' => 28, 'bawaan' => 20],
+        'status-draft' => ['grup' => 'status', 'label' => 'Draft, latar', 'jenis' => 'warna', 'bawaan' => '#E5E7EB'],
+        'status-draft-foreground' => ['grup' => 'status', 'label' => 'Draft, teks', 'jenis' => 'warna', 'bawaan' => '#374151'],
+        'status-proses' => ['grup' => 'status', 'label' => 'Dalam proses, latar', 'jenis' => 'warna', 'bawaan' => '#D0E2FF'],
+        'status-proses-foreground' => ['grup' => 'status', 'label' => 'Dalam proses, teks', 'jenis' => 'warna', 'bawaan' => '#0043CE'],
+        'status-kembali' => ['grup' => 'status', 'label' => 'Dikembalikan, latar', 'jenis' => 'warna', 'bawaan' => '#FCF4D6'],
+        'status-kembali-foreground' => ['grup' => 'status', 'label' => 'Dikembalikan, teks', 'jenis' => 'warna', 'bawaan' => '#5C4300'],
+        'status-tolak' => ['grup' => 'status', 'label' => 'Ditolak dan TMS, latar', 'jenis' => 'warna', 'bawaan' => '#FFD7D9'],
+        'status-tolak-foreground' => ['grup' => 'status', 'label' => 'Ditolak dan TMS, teks', 'jenis' => 'warna', 'bawaan' => '#A2191F'],
+        'status-ms' => ['grup' => 'status', 'label' => 'MS, latar', 'jenis' => 'warna', 'bawaan' => '#DEFBE6'],
+        'status-ms-foreground' => ['grup' => 'status', 'label' => 'MS, teks', 'jenis' => 'warna', 'bawaan' => '#0E6027'],
+
+        'font-sans' => ['grup' => 'tipografi', 'label' => 'Keluarga huruf', 'jenis' => 'font', 'bawaan' => 'inter'],
+        'text-xs' => ['grup' => 'tipografi', 'label' => 'Info kecil (text-xs)', 'jenis' => 'ukuran', 'satuan' => 'rem', 'min' => 12, 'max' => 16, 'bawaan' => 12],
+        'text-sm' => ['grup' => 'tipografi', 'label' => 'Isi dan tabel (text-sm)', 'jenis' => 'ukuran', 'satuan' => 'rem', 'min' => 12, 'max' => 18, 'bawaan' => 14],
+        'text-base' => ['grup' => 'tipografi', 'label' => 'Judul seksi (text-base)', 'jenis' => 'ukuran', 'satuan' => 'rem', 'min' => 14, 'max' => 20, 'bawaan' => 16],
         'text-2xl' => ['grup' => 'tipografi', 'label' => 'Judul halaman (text-2xl)', 'jenis' => 'ukuran', 'satuan' => 'rem', 'min' => 18, 'max' => 36, 'bawaan' => 24],
         'text-3xl' => ['grup' => 'tipografi', 'label' => 'Angka ringkasan (text-3xl)', 'jenis' => 'ukuran', 'satuan' => 'rem', 'min' => 20, 'max' => 44, 'bawaan' => 30],
 
         'spacing' => ['grup' => 'jarak', 'label' => 'Satuan dasar jarak', 'jenis' => 'ukuran', 'satuan' => 'rem', 'min' => 2, 'max' => 8, 'bawaan' => 4],
 
-        'radius-control' => ['grup' => 'radius', 'label' => 'Kontrol (tombol, isian, lencana)', 'jenis' => 'ukuran', 'satuan' => 'px', 'min' => 0, 'max' => 16, 'bawaan' => 6],
-        'radius-card' => ['grup' => 'radius', 'label' => 'Kartu, tabel, dialog', 'jenis' => 'ukuran', 'satuan' => 'px', 'min' => 0, 'max' => 16, 'bawaan' => 8],
+        'radius' => ['grup' => 'radius', 'label' => 'Input dan tombol (--radius)', 'jenis' => 'ukuran', 'satuan' => 'rem', 'min' => 0, 'max' => 12, 'bawaan' => 4],
+        'radius-kartu' => ['grup' => 'radius', 'label' => 'Kartu, tabel, dialog', 'jenis' => 'ukuran', 'satuan' => 'rem', 'min' => 0, 'max' => 16, 'bawaan' => 8],
 
-        'shadow-dialog' => ['grup' => 'bayangan', 'label' => 'Dialog', 'jenis' => 'bayangan', 'bawaan' => 'tebal'],
-        'shadow-menu' => ['grup' => 'bayangan', 'label' => 'Daftar melayang (isian cari)', 'jenis' => 'bayangan', 'bawaan' => 'sedang'],
+        'shadow-dialog' => ['grup' => 'bayangan', 'label' => 'Dialog', 'jenis' => 'bayangan', 'bawaan' => 'minimal'],
+        'shadow-menu' => ['grup' => 'bayangan', 'label' => 'Daftar melayang (isian cari)', 'jenis' => 'bayangan', 'bawaan' => 'minimal'],
+        'shadow-kartu' => ['grup' => 'bayangan', 'label' => 'Kartu dan tabel', 'jenis' => 'bayangan', 'bawaan' => 'minimal'],
     ];
 
-    /** Nama baris tabel status di DESIGN.md bagian 2 dan kunci tokennya. */
+    /** Baris tabel tag status di DESIGN.md: kunci token dan status yang memakainya. */
     private const STATUS_DESIGN = [
-        'Netral' => 'netral', 'Informasi' => 'info', 'Peringatan' => 'peringatan', 'Berhasil' => 'berhasil',
-        'Bahaya' => 'bahaya', 'Indigo' => 'indigo', 'Teal' => 'teal', 'Slate' => 'slate',
+        'draft' => 'Draft',
+        'proses' => 'Diajukan ke TP-I, Diteruskan ke Pusat, Menunggu penetapan',
+        'kembali' => 'Dikembalikan',
+        'tolak' => 'Ditolak, Tidak memenuhi syarat',
+        'ms' => 'Memenuhi syarat, Disetujui',
     ];
 
     private string $pathCss;
@@ -189,24 +204,25 @@ class TemaToken
     }
 
     /**
-     * Pasangan warna yang diperiksa kontrasnya, sama dengan yang dicatat di DESIGN.md bagian 2.
-     * Teks berupa kunci token atau hex tetap (putih).
+     * Pasangan warna yang diperiksa kontrasnya, sama dengan tabel kontras di DESIGN.md bagian 2.
+     * Teks dan latar berupa kunci token.
      */
     public static function pasanganKontras(): array
     {
         $pasangan = [
-            ['label' => 'Ink di atas surface', 'teks' => 'color-ink', 'latar' => 'color-surface', 'batas' => 4.5],
-            ['label' => 'Muted di atas surface', 'teks' => 'color-muted', 'latar' => 'color-surface', 'batas' => 4.5],
-            ['label' => 'Muted di atas bg', 'teks' => 'color-muted', 'latar' => 'color-bg', 'batas' => 4.5],
-            ['label' => 'Putih di atas brand 900', 'teks' => '#FFFFFF', 'latar' => 'color-brand-900', 'batas' => 4.5],
-            ['label' => 'Putih di atas brand 700', 'teks' => '#FFFFFF', 'latar' => 'color-brand-700', 'batas' => 4.5],
-            ['label' => 'Brand 900 di atas brand 50', 'teks' => 'color-brand-900', 'latar' => 'color-brand-50', 'batas' => 4.5],
-            ['label' => 'Line strong di atas surface (batas kontrol)', 'teks' => 'color-line-strong', 'latar' => 'color-surface', 'batas' => 3.0],
-            ['label' => 'Putih di atas danger', 'teks' => '#FFFFFF', 'latar' => 'color-danger', 'batas' => 4.5],
+            ['label' => 'Foreground di atas background', 'teks' => 'foreground', 'latar' => 'background', 'batas' => 4.5],
+            ['label' => 'Foreground di atas card', 'teks' => 'foreground', 'latar' => 'card', 'batas' => 4.5],
+            ['label' => 'Muted foreground di atas card', 'teks' => 'muted-foreground', 'latar' => 'card', 'batas' => 4.5],
+            ['label' => 'Muted foreground di atas background', 'teks' => 'muted-foreground', 'latar' => 'background', 'batas' => 4.5],
+            ['label' => 'Primary foreground di atas primary (tombol utama)', 'teks' => 'primary-foreground', 'latar' => 'primary', 'batas' => 4.5],
+            ['label' => 'Primary di atas card (tautan)', 'teks' => 'primary', 'latar' => 'card', 'batas' => 4.5],
+            ['label' => 'Accent foreground di atas accent (menu aktif)', 'teks' => 'sidebar-accent-foreground', 'latar' => 'sidebar-accent', 'batas' => 4.5],
+            ['label' => 'Destructive di atas card (tombol tolak, galat)', 'teks' => 'destructive', 'latar' => 'card', 'batas' => 4.5],
+            ['label' => 'Input di atas card (batas isian)', 'teks' => 'input', 'latar' => 'card', 'batas' => 3.0],
         ];
 
-        foreach (self::STATUS_DESIGN as $nama => $kode) {
-            $pasangan[] = ['label' => "Lencana {$nama}", 'teks' => "color-{$kode}-teks", 'latar' => "color-{$kode}-latar", 'batas' => 4.5];
+        foreach (self::STATUS_DESIGN as $kode => $nama) {
+            $pasangan[] = ['label' => 'Tag '.explode(',', $nama)[0], 'teks' => "status-{$kode}-foreground", 'latar' => "status-{$kode}", 'batas' => 4.5];
         }
 
         return $pasangan;
@@ -252,62 +268,41 @@ class TemaToken
         return $isi;
     }
 
-    /** Mengambil isi blok @theme pertama: [posisi awal isi, panjang isi]. */
-    private function lokasiTheme(string $css): array
-    {
-        if (! preg_match('/@theme\s*\{/', $css, $m, PREG_OFFSET_CAPTURE)) {
-            throw new RuntimeException('Blok @theme tidak ditemukan di app.css.');
-        }
-
-        $awal = $m[0][1] + strlen($m[0][0]);
-        // Blok @theme tidak berisi kurung kurawal lain, jadi kurung tutup pertama adalah akhir blok.
-        $akhir = strpos($css, '}', $awal);
-
-        if ($akhir === false) {
-            throw new RuntimeException('Blok @theme di app.css tidak ditutup.');
-        }
-
-        return [$awal, $akhir - $awal];
-    }
-
-    /** Pasangan nama token => nilai css dari blok @theme. */
+    /**
+     * Pasangan nama token => nilai css dari seluruh app.css (blok :root dan @theme).
+     * Komentar dibuang dulu. Bila satu nama ditulis dua kali, yang pertama dipakai.
+     */
     private function bacaCss(): array
     {
-        $css = $this->baca($this->pathCss);
-        [$awal, $panjang] = $this->lokasiTheme($css);
-        $blok = preg_replace('#/\*.*?\*/#s', '', substr($css, $awal, $panjang));
+        $css = preg_replace('#/\*.*?\*/#s', '', $this->baca($this->pathCss));
 
-        preg_match_all('/--([a-z0-9-]+)\s*:\s*([^;]+);/i', $blok, $cocok, PREG_SET_ORDER);
+        preg_match_all('/(?<![\w-])--([a-z0-9-]+)\s*:\s*([^;{}]+);/i', $css, $cocok, PREG_SET_ORDER);
 
         $hasil = [];
         foreach ($cocok as [, $nama, $nilai]) {
-            $hasil[$nama] = trim($nilai);
+            $hasil[$nama] ??= trim($nilai);
         }
 
         return $hasil;
     }
 
+    /** Mengganti nilai setiap token terdaftar. Setiap token harus tertulis tepat satu kali di app.css. */
     private function tulisTheme(string $css, array $nilaiCss): string
     {
-        [$awal, $panjang] = $this->lokasiTheme($css);
-        $blok = substr($css, $awal, $panjang);
-
         foreach ($nilaiCss as $kunci => $nilai) {
-            // Titik dua langsung setelah nama, agar --color-line tidak mengenai --color-line-strong.
-            $blok = preg_replace_callback(
-                '/(--'.preg_quote($kunci, '/').'\s*:\s*)[^;]+;/',
-                fn ($m) => $m[1].$nilai.';',
-                $blok,
-                1,
-                $jumlah,
-            );
+            // Tanpa huruf atau tanda hubung sebelum "--", agar --radius tidak mengenai --color-radius,
+            // dan titik dua langsung setelah nama, agar --primary tidak mengenai --primary-foreground.
+            $pola = '/(?<![\w-])(--'.preg_quote($kunci, '/').'\s*:\s*)[^;{}]+;/';
+            $jumlah = preg_match_all($pola, $css);
 
             if ($jumlah !== 1) {
-                throw new RuntimeException("Token --{$kunci} tidak ditemukan di blok @theme app.css.");
+                throw new RuntimeException("Token --{$kunci} harus tertulis tepat satu kali di app.css, ditemukan {$jumlah}.");
             }
+
+            $css = preg_replace_callback($pola, fn ($m) => $m[1].$nilai.';', $css, 1);
         }
 
-        return substr($css, 0, $awal).$blok.substr($css, $awal + $panjang);
+        return $css;
     }
 
     private function keCss(array $def, mixed $nilai): string
@@ -349,108 +344,62 @@ class TemaToken
     }
 
     /**
-     * Menyamakan angka di DESIGN.md dengan token. Setiap bagian dicari dengan pola sendiri.
-     * Bagian yang tidak ditemukan tidak membatalkan simpanan, tetapi dilaporkan ke pengguna.
+     * Menulis ulang bagian token di DESIGN.md (di antara penanda tema:mulai dan tema:selesai).
+     * Bila penanda tidak ditemukan, simpanan tetap berjalan dan bagian itu dilaporkan ke pengguna.
      */
     private function perbaruiDesign(string $md, array $form, array $css): array
     {
-        $hilang = [];
-        $k = fn (string $teks, string $latar) => self::formatRasio(self::rasioKontras(
-            str_starts_with($teks, '#') ? $teks : $form[$teks],
-            str_starts_with($latar, '#') ? $latar : $form[$latar],
-        ));
+        $md = preg_replace_callback('/<!-- tema:mulai -->.*?<!-- tema:selesai -->/s', fn () => $this->blokToken($form, $css), $md, 1, $jumlah);
 
-        $ganti = function (string $pola, string $pengganti, string $nama) use (&$md, &$hilang) {
-            $md = preg_replace_callback($pola, fn () => $pengganti, $md, -1, $jumlah);
-            if ($jumlah === 0) {
-                $hilang[] = $nama;
-            }
-        };
-
-        // Bagian 2: tabel warna utama.
-        foreach (['brand-900', 'brand-700', 'brand-100', 'brand-50', 'ink', 'muted', 'line', 'line-strong', 'bg', 'surface'] as $nama) {
-            $md = preg_replace_callback(
-                '/^(\| `--'.preg_quote($nama, '/').'` \| `)#[0-9A-Fa-f]{6}(` \|)/m',
-                fn ($m) => $m[1].$form["color-{$nama}"].$m[2],
-                $md, 1, $jumlah,
-            );
-            if ($jumlah === 0) {
-                $hilang[] = "baris tabel warna --{$nama}";
-            }
-        }
-
-        // Bagian 2: rasio kontras.
-        $ganti('/^- `--ink` di atas surface [^\r\n]*$/m',
-            '- `--ink` di atas surface '.$k('color-ink', 'color-surface').'. `--muted` di atas surface '
-            .$k('color-muted', 'color-surface').' dan di atas bg '.$k('color-muted', 'color-bg').'.', 'kontras ink dan muted');
-        $ganti('/^- Teks putih di atas `--brand-900` [^\r\n]*$/m',
-            '- Teks putih di atas `--brand-900` '.$k('#FFFFFF', 'color-brand-900').'. Di atas `--brand-700` '
-            .$k('#FFFFFF', 'color-brand-700').'.', 'kontras teks putih di atas brand');
-        $ganti('/^- `--brand-900` di atas `--brand-50` [^\r\n]*$/m',
-            '- `--brand-900` di atas `--brand-50` '.$k('color-brand-900', 'color-brand-50').'.', 'kontras brand-900 di atas brand-50');
-        $ganti('/^- `--line-strong` di atas surface [^\r\n]*$/m',
-            '- `--line-strong` di atas surface '.$k('color-line-strong', 'color-surface').'.', 'kontras line-strong');
-
-        // Bagian 2: tabel warna status.
-        foreach (self::STATUS_DESIGN as $nama => $kode) {
-            $teks = $form["color-{$kode}-teks"];
-            $latar = $form["color-{$kode}-latar"];
-            $ganti('/^\| '.$nama.' \| `#[0-9A-Fa-f]{6}` \| `#[0-9A-Fa-f]{6}` \| [0-9]+,[0-9] \|/m',
-                "| {$nama} | `{$teks}` | `{$latar}` | ".self::formatRasio(self::rasioKontras($teks, $latar)).' |',
-                "baris tabel status {$nama}");
-        }
-
-        // Bagian 2 dan 6: tombol bahaya.
-        $danger = $form['color-danger'];
-        $ganti('/Tombol bahaya: latar `#[0-9A-Fa-f]{6}`, teks putih \(kontras [0-9]+,[0-9]\)\./',
-            "Tombol bahaya: latar `{$danger}`, teks putih (kontras ".$k('#FFFFFF', 'color-danger').').', 'kalimat tombol bahaya bagian 2');
-        $ganti('/Bahaya: latar `#[0-9A-Fa-f]{6}`/', "Bahaya: latar `{$danger}`", 'kalimat tombol bahaya bagian 6');
-
-        // Bagian 3: keluarga huruf dan skala.
-        $ganti('/^- Keluarga: [^\r\n]*$/m', match ($form['font-sans']) {
-            'public-sans' => '- Keluarga: Public Sans (variabel, open source). Pasang lewat paket npm `@fontsource-variable/public-sans` supaya berjalan lokal tanpa CDN. Cadangan: `system-ui, sans-serif`.',
-            'sistem' => '- Keluarga: font bawaan sistem operasi (`system-ui, sans-serif`), tanpa berkas font tambahan.',
-            'arial' => '- Keluarga: Arial, cadangan `Helvetica, sans-serif`.',
-        }, 'baris keluarga huruf');
-        $ganti('/^- Skala: [^\r\n]*$/m',
-            "- Skala: {$form['text-xs']} (keterangan), {$form['text-sm']} (tabel, form padat), {$form['text-base']} (isi), "
-            ."{$form['text-xl']} (judul kartu), {$form['text-2xl']} (judul halaman), {$form['text-3xl']} (angka ringkasan dashboard).",
-            'baris skala huruf');
-
-        // Bagian 4: jarak, sudut, bayangan. Skala jarak = satuan dasar x 1, 2, 3, 4, 6, 8, 12.
-        $s = (int) $form['spacing'];
-        $ganti('/^- Satuan dasar [^\r\n]*$/m',
-            "- Satuan dasar {$s} px. Skala jarak: ".implode(', ', array_map(fn ($x) => $x * $s, [1, 2, 3, 4, 6, 8, 12])).'.',
-            'baris satuan jarak');
-        $ganti('/^- Sudut membulat [^\r\n]*$/m',
-            "- Sudut membulat {$form['radius-control']} px untuk kontrol dan {$form['radius-card']} px untuk kartu. Tidak ada sudut yang lebih besar.",
-            'baris sudut membulat');
-        $tingkat = fn (string $kunci) => strtolower(self::BAYANGAN[$form[$kunci]]['label']);
-        $ganti('/^- Bayangan: [^\r\n]*$/m',
-            '- Bayangan: dialog memakai `--shadow-dialog` tingkat '.$tingkat('shadow-dialog')
-            .', daftar melayang memakai `--shadow-menu` tingkat '.$tingkat('shadow-menu').'.',
-            'baris bayangan');
-
-        // Bagian 9: blok token dibuat ulang seluruhnya di antara penanda.
-        $ganti('/<!-- tema:mulai -->.*?<!-- tema:selesai -->/s', $this->blokToken($css), 'blok token bagian 9 (penanda tema:mulai)');
-
-        return [$md, $hilang];
+        return [$md, $jumlah === 0 ? ['bagian token (penanda tema:mulai)'] : []];
     }
 
-    private function blokToken(array $css): string
+    private function blokToken(array $form, array $css): string
     {
-        $baris = ['<!-- tema:mulai -->', '```css', '/* resources/css/app.css */', '@import "tailwindcss";', '', '@theme {'];
-        $grupSebelum = null;
+        $k = fn (string $teks, string $latar) => self::formatRasio(self::rasioKontras($form[$teks], $form[$latar]));
+        $baris = [
+            '<!-- tema:mulai -->',
+            '<!-- Bagian ini ditulis ulang oleh Theme Guide (/theme-guide). Ubah nilainya lewat halaman itu atau app.css, bukan di sini. -->',
+            '',
+            '| Token | Nilai | Pemakaian |',
+            '|---|---|---|',
+        ];
 
         foreach (self::DEFINISI as $kunci => $def) {
-            if ($grupSebelum !== null && $grupSebelum !== $def['grup']) {
-                $baris[] = '';
+            if (in_array($def['grup'], ['warna', 'sidebar'], true)) {
+                $baris[] = "| `--{$kunci}` | `{$form[$kunci]}` | {$def['pakai']} |";
             }
-            $grupSebelum = $def['grup'];
-            $baris[] = "  --{$kunci}: {$css[$kunci]};";
         }
 
-        array_push($baris, '}', '```', '<!-- tema:selesai -->');
+        array_push($baris, '', 'Warna tag status. Latar tint, teks gelap, sudut 2 px, selalu bertulisan.', '',
+            '| Status | Token | Latar | Teks | Kontras |', '|---|---|---|---|---|');
+
+        foreach (self::STATUS_DESIGN as $kode => $nama) {
+            $baris[] = "| {$nama} | `--status-{$kode}` | `{$form["status-{$kode}"]}` | `{$form["status-{$kode}-foreground"]}` | "
+                .$k("status-{$kode}-foreground", "status-{$kode}").' |';
+        }
+
+        array_push($baris, '', 'Kontras (WCAG: teks butuh 4,5 atau lebih, batas kontrol 3 atau lebih):', '',
+            '| Pasangan | Rasio | Batas | Hasil |', '|---|---|---|---|');
+
+        foreach (self::pasanganKontras() as $p) {
+            $rasio = self::rasioKontras($form[$p['teks']], $form[$p['latar']]);
+            $baris[] = "| {$p['label']} | ".self::formatRasio($rasio).' | '.self::formatRasio($p['batas']).' | '
+                .(round($rasio, 1) >= $p['batas'] ? 'Lolos' : 'Kurang').' |';
+        }
+
+        $tingkat = fn (string $kunci) => strtolower(self::BAYANGAN[$form[$kunci]]['label']);
+
+        array_push($baris, '',
+            '- Keluarga huruf: '.self::FONT[$form['font-sans']]['label'].' (`'.$css['font-sans'].'`).',
+            "- Skala huruf: {$form['text-xs']} (info kecil), {$form['text-sm']} (isi dan tabel), {$form['text-base']} (judul seksi), {$form['text-2xl']} (judul halaman), {$form['text-3xl']} (angka ringkasan).",
+            "- Satuan dasar jarak {$form['spacing']} px.",
+            "- `--radius` {$form['radius']} px untuk input dan tombol. `--radius-kartu` {$form['radius-kartu']} px untuk kartu, tabel, dialog, dan pesan hasil. Tag status 2 px.",
+            '- Bayangan: dialog memakai `--shadow-dialog` tingkat '.$tingkat('shadow-dialog')
+                .', daftar melayang memakai `--shadow-menu` tingkat '.$tingkat('shadow-menu')
+                .', kartu dan tabel memakai `--shadow-kartu` tingkat '.$tingkat('shadow-kartu').'.',
+            '<!-- tema:selesai -->',
+        );
 
         return implode("\n", $baris);
     }

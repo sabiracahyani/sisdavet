@@ -4,10 +4,6 @@
     Variabel: $pengajuan (paginator), $ringkasan (jumlah per hasil dalam cakupan), $cari, $judul, $keterangan, $ruteIndex, $kosongJudul, $kosongKeterangan.
 --}}
 <x-layouts.app :judul="$judul">
-    @php
-        $kelasIsian = 'block w-full h-11 md:h-10 px-3 rounded-control border border-line-strong bg-surface text-base md:text-sm text-ink';
-    @endphp
-
     <x-page-header :judul="$judul" :keterangan="$keterangan">
         @can('create', App\Models\PengajuanAhliWaris::class)
             <x-slot:aksi>
@@ -17,49 +13,33 @@
     </x-page-header>
 
     {{-- Ringkasan seluruh pengajuan dalam cakupan, bukan hanya isi antrean di bawahnya. --}}
-    <section aria-labelledby="judul-ringkasan-pengajuan" class="mb-6">
+    <section aria-labelledby="judul-ringkasan-pengajuan" class="mb-4">
         <h2 id="judul-ringkasan-pengajuan" class="sr-only">Ringkasan pengajuan ahli waris</h2>
-        <dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            @foreach ([
-                'total' => 'Total pengajuan',
-                'proses' => 'Dalam proses',
-                'disetujui' => 'Disetujui',
-                'ditolak' => 'Ditolak',
-            ] as $kunci => $label)
-                <div class="rounded-card border {{ $kunci === 'total' ? 'border-brand-900' : 'border-line' }} bg-surface p-4">
-                    <dt class="text-sm font-semibold">{{ $label }}</dt>
-                    <dd class="mt-1 text-3xl leading-tight font-semibold tabular-nums {{ $kunci === 'total' ? 'text-brand-900' : '' }}">{{ number_format($ringkasan[$kunci], 0, ',', '.') }}</dd>
-                </div>
-            @endforeach
-        </dl>
-        <p class="mt-2 text-xs text-muted">
+        <x-ringkasan judul="Ringkasan pengajuan ahli waris" :item="[
+            ['label' => 'Total pengajuan', 'keterangan' => 'Semua status', 'nilai' => $ringkasan['total']],
+            ['label' => 'Dalam proses', 'keterangan' => 'Draft, diverifikasi, dikembalikan', 'nilai' => $ringkasan['proses']],
+            ['label' => 'Disetujui', 'nilai' => $ringkasan['disetujui']],
+            ['label' => 'Ditolak', 'nilai' => $ringkasan['ditolak']],
+        ]" />
+        <p class="mt-2 text-xs text-muted-foreground">
             Seluruh pengajuan ahli waris {{ auth()->user()->satuanTerjangkauIds() === null ? 'di semua satuan' : 'dari satuan dalam cakupan Anda' }}.
             Dalam proses mencakup draft, yang sedang diverifikasi, dan yang dikembalikan untuk perbaikan.
         </p>
     </section>
 
-    <form method="get" action="{{ route($ruteIndex) }}" role="search" aria-label="Cari di antrean"
-          class="mb-4 flex flex-wrap items-end gap-3 rounded-card border border-line bg-surface p-4">
-        <div class="min-w-56 flex-1 space-y-1">
-            <label for="cari" class="block text-sm font-semibold">Cari nama veteran, NIK, atau NPV</label>
-            <input id="cari" name="cari" type="search" value="{{ $cari }}" class="{{ $kelasIsian }}">
-        </div>
-        <div class="flex gap-3">
-            <x-button varian="sekunder" type="submit">Cari</x-button>
-            @if ($cari !== '')
-                <x-button varian="tautan" :href="route($ruteIndex)">Reset</x-button>
-            @endif
-        </div>
-    </form>
+    @php
+        $chip = $cari !== '' ? [['label' => 'Kata kunci: '.$cari, 'hapus' => request()->fullUrlWithoutQuery(['cari', 'page'])]] : [];
+    @endphp
+    <x-toolbar :action="route($ruteIndex)" :cari="$cari" label-cari="Cari nama veteran, NIK, atau NPV" :chip="$chip" />
 
     @if ($pengajuan->isEmpty())
-        <div class="rounded-card border border-line bg-surface p-6">
+        <div class="kartu p-4">
             @if ($cari !== '')
                 <p class="font-semibold">Tidak ada pengajuan di antrean yang cocok dengan "{{ $cari }}".</p>
-                <p class="mt-1 text-sm text-muted">Periksa ejaan atau pilih Reset untuk menampilkan seluruh antrean.</p>
+                <p class="mt-1 text-sm text-muted-foreground">Periksa ejaan atau pilih Atur ulang untuk menampilkan seluruh antrean.</p>
             @else
                 <p class="font-semibold">{{ $kosongJudul }}</p>
-                <p class="mt-1 text-sm text-muted">{{ $kosongKeterangan }}</p>
+                <p class="mt-1 text-sm text-muted-foreground">{{ $kosongKeterangan }}</p>
             @endif
         </div>
     @else
@@ -83,11 +63,11 @@
                     <tr>
                         <td>
                             <span class="font-semibold">{{ $cavet->nama }}</span>
-                            <span class="angka-tetap block text-xs text-muted">NIK {{ $cavet->nik }}</span>
+                            <span class="angka-tetap block text-xs text-muted-foreground">NIK {{ $cavet->nik }}</span>
                         </td>
                         <td class="angka-tetap whitespace-nowrap">{{ $baris->veteran->npv_tampil }}</td>
                         <td>{{ $cavet->satuan->nama }}</td>
-                        <td><x-status-badge :status="$baris->status->kode" /></td>
+                        <td><x-status-tag :status="$baris->status->kode" /></td>
                         <td class="whitespace-nowrap">
                             @if ($batas)
                                 <div class="flex flex-col items-start gap-1">
@@ -95,7 +75,7 @@
                                     <x-sisa-hari :batas="$batas" />
                                 </div>
                             @else
-                                <span class="text-muted">Tidak ada</span>
+                                <span class="text-muted-foreground">Tidak ada</span>
                             @endif
                         </td>
                         <td class="whitespace-nowrap">

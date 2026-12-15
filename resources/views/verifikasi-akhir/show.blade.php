@@ -5,30 +5,30 @@
 <x-layouts.app :judul="'Verifikasi akhir '.$cavet->nama">
     <x-page-header :judul="$cavet->nama" :keterangan="'NIK '.$cavet->nik.', '.$cavet->satuan->nama">
         <x-slot:remah>
-            <a href="{{ route('verifikasi-akhir.index') }}" class="text-brand-900 hover:underline">Verifikasi akhir</a>
+            <a href="{{ route('verifikasi-akhir.index') }}" class="text-primary hover:underline">Verifikasi akhir</a>
             <span aria-hidden="true">/</span> {{ $cavet->nama }}
         </x-slot:remah>
-        <x-slot:lencana><x-status-badge :status="$cavet->status->kode" /></x-slot:lencana>
+        <x-slot:lencana><x-status-tag :status="$cavet->status->kode" /></x-slot:lencana>
         <x-slot:aksi>
             <x-button varian="sekunder" :href="route('cavet.show', [$cavet, 'tab' => 'riwayat'])">Lihat riwayat</x-button>
         </x-slot:aksi>
     </x-page-header>
 
-    <div class="grid gap-6 xl:grid-cols-[1fr_380px]">
+    <div class="grid gap-4 xl:grid-cols-[1fr_380px]">
         @include('cavet._ringkasan')
 
-        <section aria-labelledby="judul-keputusan" class="h-fit rounded-card border border-line bg-surface p-4 md:p-6 xl:sticky xl:top-20">
-            <h2 id="judul-keputusan" class="text-xl font-semibold">Keputusan</h2>
+        <section aria-labelledby="judul-keputusan" class="h-fit kartu p-4 xl:sticky xl:top-6">
+            <h2 id="judul-keputusan" class="text-base font-semibold">Keputusan</h2>
 
             @error('status')
-                <div role="alert" class="mt-4 rounded-control border border-danger bg-bahaya-latar p-3 text-sm text-bahaya-teks">
+                <div role="alert" class="mt-4 rounded-md border border-destructive bg-status-tolak p-3 text-sm text-destructive">
                     <p class="flex items-center gap-2 font-semibold"><x-ikon nama="galat" class="size-4" /> Keputusan belum tersimpan.</p>
                     <p class="mt-1">{{ $message }}</p>
                 </div>
             @enderror
 
             <p class="mt-4 text-sm">Setelah verifikasi akhir, berkas menunggu sidang penetapan dan hasilnya dicatat di menu Penetapan.</p>
-            <p class="mt-1 text-sm text-muted">Pusat tidak mengembalikan berkas. Berkas yang gugur di sidang ditetapkan Tidak memenuhi syarat.</p>
+            <p class="mt-1 text-sm text-muted-foreground">Pusat tidak mengembalikan berkas. Berkas yang gugur di sidang ditetapkan Tidak memenuhi syarat.</p>
 
             <div class="mt-4">
                 <x-button data-buka-dialog="dialog-selesai">Selesaikan verifikasi akhir</x-button>

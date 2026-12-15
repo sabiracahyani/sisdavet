@@ -162,6 +162,14 @@ class PengajuanAhliWarisService
         $namaDisk = config('sisdavet.disk_dokumen');
         $path = $berkas->store("pengajuan/{$pengajuan->id}", $namaDisk);
 
+        // Disk memakai throw=false: gagal simpan hanya mengembalikan false. Tanpa cek ini
+        // baris dokumen tetap tersimpan dengan path "0" dan unggahan tampak berhasil.
+        if ($path === false) {
+            throw ValidationException::withMessages([
+                'berkas' => 'Berkas gagal disimpan ke penyimpanan. Coba lagi atau hubungi Admin Pusat.',
+            ]);
+        }
+
         try {
             [$dokumen, $pathLama] = DB::transaction(function () use ($pengajuan, $jenisDokumenId, $berkas, $path) {
                 $lama = DokumenPengajuan::where('pengajuan_ahli_waris_id', $pengajuan->id)

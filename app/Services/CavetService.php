@@ -87,6 +87,14 @@ class CavetService
         $namaDisk = config('sisdavet.disk_dokumen');
         $path = $berkas->store("cavet/{$cavet->id}", $namaDisk);
 
+        // Disk memakai throw=false: gagal simpan hanya mengembalikan false. Tanpa cek ini
+        // baris dokumen tetap tersimpan dengan path "0" dan unggahan tampak berhasil.
+        if ($path === false) {
+            throw ValidationException::withMessages([
+                'berkas' => 'Berkas gagal disimpan ke penyimpanan. Coba lagi atau hubungi Admin Pusat.',
+            ]);
+        }
+
         try {
             [$dokumen, $pathLama] = DB::transaction(function () use ($cavet, $jenisDokumenId, $berkas, $path) {
                 $lama = DokumenCavet::where('cavet_id', $cavet->id)

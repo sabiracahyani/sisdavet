@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Enums\KodeStatusCavet;
 use App\Models\DokumenCavet;
 use App\Models\JenisDokumen;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
 use Tests\Concerns\MembuatDataUji;
 use Tests\TestCase;
 
@@ -50,6 +52,26 @@ class DokumenCavetTest extends TestCase
         $this->assertSame('application/pdf', $dokumen->mime_type);
         $this->assertStringStartsWith("cavet/{$cavet->id}/", $dokumen->path);
         Storage::disk($this->disk)->assertExists($dokumen->path);
+    }
+
+    public function test_penyimpanan_gagal_ditolak_dan_tidak_membuat_baris_dokumen(): void
+    {
+        $cavet = $this->buatCavetUji($this->satuan('TP-II Bandung (contoh)'), '3273000000001009');
+
+        // Disk menolak menulis (misalnya kunci penyimpanan objek salah): putFileAs mengembalikan false.
+        $diskGagal = Mockery::mock(Filesystem::class);
+        $diskGagal->shouldReceive('putFileAs')->andReturn(false);
+        Storage::shouldReceive('disk')->with($this->disk)->andReturn($diskGagal);
+
+        $this->actingAs($this->pengguna('operator.tp2'))
+            ->post(route('cavet.dokumen.store', $cavet), [
+                'jenis_dokumen_id' => $this->jenis('FV-1'),
+                'berkas' => UploadedFile::fake()->create('fv1-fiktif.pdf', 300, 'application/pdf'),
+            ])
+            ->assertSessionHasErrors('berkas')
+            ->assertSessionMissing('berhasil');
+
+        $this->assertSame(0, DokumenCavet::where('cavet_id', $cavet->id)->count());
     }
 
     public function test_unggah_ulang_jenis_sama_menggantikan_berkas_lama(): void

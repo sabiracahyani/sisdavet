@@ -1,5 +1,6 @@
 <?php
 
+use Monolog\Formatter\LineFormatter;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -109,7 +110,10 @@ return [
             'handler_with' => [
                 'stream' => 'php://stderr',
             ],
-            'formatter' => env('LOG_STDERR_FORMATTER'),
+            // Satu baris tanpa stack trace: log Vercel memotong baris panjang sehingga
+            // pesan galat di awal hilang. Pesan, berkas:baris, dan galat sebelumnya tetap tercatat.
+            'formatter' => env('LOG_STDERR_FORMATTER', LineFormatter::class),
+            'formatter_with' => ['includeStacktraces' => false],
             'processors' => [PsrLogMessageProcessor::class],
         ],
 

@@ -14,6 +14,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Vercel memasang HTTPS di proxy. Tanpa ini URL dan redirect dibuat sebagai http.
+        // Hanya header For, Port, dan Proto yang dipercaya. Header Host dan Prefix tidak,
+        // karena keduanya bisa dipakai menyuntikkan URL palsu (advisori laravel/framework).
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO,
+        );
+
         $middleware->alias([
             'peran' => PastikanPeran::class,
         ]);

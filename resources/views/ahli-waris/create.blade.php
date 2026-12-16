@@ -57,6 +57,9 @@
                                         <x-button varian="tautan" :href="route('ahli-waris.show', $ada)" class="ml-2">
                                             Lihat pengajuan<span class="sr-only"> {{ $baris->cavet->nama }}</span>
                                         </x-button>
+                                    @elseif (! $baris->hidup)
+                                        {{-- BR-21: veteran yang sudah tercatat meninggal (misalnya Anumerta) tidak dapat diajukan. --}}
+                                        <span class="text-sm text-muted-foreground">Sudah tercatat meninggal</span>
                                     @else
                                         <x-button varian="tautan" :href="route('ahli-waris.create', ['veteran' => $baris->id])">
                                             Pilih<span class="sr-only"> {{ $baris->cavet->nama }}</span>

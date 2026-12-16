@@ -22,7 +22,7 @@ class DashboardController extends Controller
             ? (string) $request->query('status')
             : 'semua';
 
-        // Filter tahun penetapan. Hanya tahun yang ada datanya dalam cakupan yang diterima, selain itu semua tahun.
+        // Filter tahun KEP (FR-016). Hanya tahun yang ada datanya dalam cakupan yang diterima, selain itu semua tahun.
         $pilihanTahun = $dashboard->pilihanTahun($pengguna);
         $tahun = in_array((int) $request->query('tahun'), $pilihanTahun, true) ? (int) $request->query('tahun') : null;
 

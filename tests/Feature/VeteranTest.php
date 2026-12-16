@@ -46,7 +46,7 @@ class VeteranTest extends TestCase
             ->assertSee('22.000.001')
             ->assertDontSee('21.000.001');
         $this->actingAs($pusat)->get(route('veteran.index', ['cari' => 'abc']))
-            ->assertSee('Tidak ada veteran dengan NPV atau NIK "abc".', false);
+            ->assertSee('Tidak ada veteran dengan kata kunci "abc".', false);
     }
 
     public function test_detail_veteran_di_luar_cakupan_ditolak(): void
@@ -68,11 +68,13 @@ class VeteranTest extends TestCase
         $veteran = $this->buatVeteranUji($this->satuan('TP-II Bandung (contoh)'), '3273000000004021', '21000021');
 
         $namaRute = collect(Route::getRoutes()->getRoutesByName())->keys()->filter(fn ($n) => str_starts_with($n, 'veteran.'));
-        // Rute ekspor hanya GET dan baca saja.
+        // Rute ekspor hanya GET dan baca saja. Satu-satunya rute tulis adalah pencatatan KEP oleh Pusat (FR-026),
+        // yang hanya mengubah kolom KEP, bukan data veteran atau NPV.
         $this->assertEqualsCanonicalizing(
-            ['veteran.index', 'veteran.show', 'veteran.ekspor', 'veteran.ekspor-excel', 'veteran.cetak'],
+            ['veteran.index', 'veteran.show', 'veteran.ekspor', 'veteran.ekspor-excel', 'veteran.cetak', 'veteran.kep'],
             $namaRute->values()->all(),
         );
+        $this->assertSame(['PUT'], Route::getRoutes()->getByName('veteran.kep')->methods());
         foreach (['veteran.ekspor', 'veteran.ekspor-excel', 'veteran.cetak'] as $nama) {
             $this->assertSame(['GET', 'HEAD'], Route::getRoutes()->getByName($nama)->methods());
         }

@@ -1,12 +1,17 @@
 {{--
     Detail veteran baca saja (FR-015, BR-20). Data diri diambil dari cavet asal, veteran tidak menyalinnya.
-    Tidak ada tombol ubah atau hapus.
+    Tidak ada tombol ubah atau hapus. Pengecualian: Admin Pusat mencatat KEP Menhan (FR-026).
+    Ahli waris berasal dari pengajuan yang DISETUJUI, atau dari Cavet Anumerta (FR-025).
 --}}
 <x-layouts.app :judul="$veteran->cavet->nama">
     @php
         $cavet = $veteran->cavet;
         $penetapan = $cavet->penetapan;
         $disetujui = $veteran->pengajuanAhliWaris->first(fn ($p) => $p->status->kode === App\Enums\KodeStatusPengajuan::DISETUJUI);
+        // Ahli waris tercatat: dari pengajuan DISETUJUI, atau dari Cavet Anumerta saat penetapan MS.
+        $ahliWarisTercatat = $disetujui?->detail ?? ($cavet->ahliWaris->isNotEmpty() ? $cavet->ahliWaris : null);
+        $bolehCatatKep = auth()->user()->can('catatKep', App\Models\Veteran::class);
+        $kepGagal = $errors->hasAny(['nomor_kep', 'tanggal_kep', 'nomor_urut_kep']);
     @endphp
 
     <x-page-header :judul="$cavet->nama" :keterangan="'Veteran '.$veteran->golongan->jenisVeteran->nama">
@@ -44,7 +49,68 @@
                     <dt class="text-sm text-muted-foreground">Tanggal meninggal</dt>
                     <dd @class(['mt-0.5', 'text-muted-foreground' => ! $veteran->tanggal_meninggal])>{{ $veteran->tanggal_meninggal?->translatedFormat('j F Y') ?? 'Tidak ada' }}</dd>
                 </div>
+                <div>
+                    <dt class="text-sm text-muted-foreground">Masa bakti</dt>
+                    <dd @class(['mt-0.5', 'text-muted-foreground' => ! $cavet->masaBaktiTampil()])>{{ $cavet->masaBaktiTampil() ?? 'Tidak tercatat' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm text-muted-foreground">Nomor pendaftaran</dt>
+                    <dd @class(['mt-0.5 angka-tetap', 'text-muted-foreground' => ! $cavet->nomor_pendaftaran])>{{ $cavet->nomor_pendaftaran ?? 'Tidak tercatat' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm text-muted-foreground">Tanggal pendaftaran</dt>
+                    <dd @class(['mt-0.5', 'text-muted-foreground' => ! $cavet->tanggal_pendaftaran])>{{ $cavet->tanggal_pendaftaran?->translatedFormat('j F Y') ?? 'Tidak tercatat' }}</dd>
+                </div>
             </dl>
+        </section>
+
+        {{-- KEP Menhan terbit di luar sistem sekitar satu bulan setelah sidang (FR-026, W-08). --}}
+        <section aria-labelledby="judul-kep" class="kartu p-4">
+            <h2 id="judul-kep" class="text-base font-semibold">KEP Menhan</h2>
+            @if ($veteran->menungguKep())
+                <p class="mt-1 text-sm"><x-status-tag label="Menunggu KEP" nada="proses" /></p>
+                <p class="mt-2 text-sm text-muted-foreground">KEP belum dicatat. Veteran ini belum masuk hitungan tahun mana pun di dashboard.</p>
+            @else
+                <dl class="mt-4 grid gap-x-6 gap-y-4 md:grid-cols-3">
+                    <div>
+                        <dt class="text-sm text-muted-foreground">Nomor KEP</dt>
+                        <dd class="mt-0.5">{{ $veteran->nomor_kep }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm text-muted-foreground">Tanggal KEP</dt>
+                        <dd class="mt-0.5">{{ $veteran->tanggal_kep->translatedFormat('j F Y') }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm text-muted-foreground">Nomor urut dalam KEP</dt>
+                        <dd class="mt-0.5">{{ $veteran->nomor_urut_kep }}</dd>
+                    </div>
+                </dl>
+            @endif
+
+            @if ($bolehCatatKep)
+                <details class="mt-4" @if ($kepGagal || $veteran->menungguKep()) open @endif>
+                    <summary class="text-sm font-semibold text-primary">{{ $veteran->menungguKep() ? 'Catat KEP' : 'Koreksi KEP' }}</summary>
+                    <form method="post" action="{{ route('veteran.kep', $veteran) }}" data-kirim-sekali novalidate class="mt-4">
+                        @csrf
+                        @method('PUT')
+                        @if ($kepGagal)
+                            <p role="alert" class="mb-4 rounded-md border border-destructive bg-status-tolak p-3 text-sm text-destructive">
+                                KEP belum tersimpan. Periksa isian yang ditandai.
+                            </p>
+                        @endif
+                        <div class="-mb-4 grid gap-x-4 md:grid-cols-3 [&>*]:mb-4">
+                            <x-field label="Nomor KEP" name="nomor_kep" wajib maxlength="60" bantuan="Contoh KEP/1508/M/VII/2026." :nilai="$veteran->nomor_kep" />
+                            <x-field label="Tanggal KEP" name="tanggal_kep" type="date" wajib :max="now()->format('Y-m-d')"
+                                     bantuan="Menentukan tahun veteran di dashboard." :nilai="$veteran->tanggal_kep?->format('Y-m-d')" />
+                            <x-field label="Nomor urut dalam KEP" name="nomor_urut_kep" type="number" wajib min="1" inputmode="numeric"
+                                     bantuan="Tidak boleh sama dengan veteran lain pada KEP yang sama." :nilai="$veteran->nomor_urut_kep" />
+                        </div>
+                        <div class="mt-6">
+                            <x-button type="submit" data-teks-proses="Menyimpan">Simpan KEP</x-button>
+                        </div>
+                    </form>
+                </details>
+            @endif
         </section>
 
         <section aria-labelledby="judul-diri" class="kartu p-4">
@@ -90,11 +156,11 @@
             </section>
         @endif
 
-        {{-- Ahli waris tercatat berasal dari pengajuan yang DISETUJUI Admin Pusat (FR-020). --}}
+        {{-- Ahli waris tercatat berasal dari pengajuan yang DISETUJUI Admin Pusat (FR-020) atau dari Cavet Anumerta (FR-025). --}}
         <section aria-labelledby="judul-ahli-waris" class="space-y-4">
             <h2 id="judul-ahli-waris" class="text-base font-semibold">Ahli waris</h2>
 
-            @if ($disetujui)
+            @if ($ahliWarisTercatat)
                 <x-table :aksi="false" keterangan="Ahli waris tercatat untuk veteran {{ $cavet->nama }}">
                     <thead>
                         <tr>
@@ -105,7 +171,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($disetujui->detail as $detail)
+                        @foreach ($ahliWarisTercatat as $detail)
                             <tr>
                                 <td class="font-medium">{{ $detail->ahliWaris->nama }}</td>
                                 <td class="angka-tetap whitespace-nowrap">{{ $detail->ahliWaris->nik }}</td>

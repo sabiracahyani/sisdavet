@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\KodeStatusCavet;
 use App\Models\Cavet;
+use App\Models\JenisVeteran;
 use App\Models\Kategori;
 use App\Models\Provinsi;
 use App\Models\RiwayatStatusCavet;
@@ -26,11 +27,16 @@ class CavetTest extends TestCase
             'nik' => '3273010101500001',
             'nama' => 'Pejuang Fiktif Satu',
             'tempat_lahir' => 'Kota Contoh',
-            'tanggal_lahir' => '1950-08-17',
+            // NIK 3273010101500001 memuat tanggal lahir 01-01-50, cocok dengan isian (FR-027).
+            'tanggal_lahir' => '1950-01-01',
             'jenis_kelamin' => 'L',
             'kategori_id' => Kategori::where('kode', 'UMUM')->value('id'),
             'alamat' => 'Jalan Fiktif Nomor 1',
             'provinsi_id' => Provinsi::where('nama', 'JAWA BARAT')->value('id'),
+            'tanggal_pendaftaran' => '2026-12-10',
+            'jenis_veteran_id' => JenisVeteran::where('kode', 'PKRI')->value('id'),
+            'masa_bakti_tahun' => 4,
+            'masa_bakti_bulan' => 0,
             ...$ubah,
         ];
     }
@@ -68,6 +74,8 @@ class CavetTest extends TestCase
                 'kategori_id' => 'Kategori pemohon wajib diisi.',
                 'alamat' => 'Alamat wajib diisi.',
                 'provinsi_id' => 'Provinsi domisili wajib diisi.',
+                'tanggal_pendaftaran' => 'Tanggal pendaftaran wajib diisi.',
+                'jenis_veteran_id' => 'Predikat wajib diisi.',
             ]);
 
         $this->assertSame(0, Cavet::count());
@@ -136,13 +144,13 @@ class CavetTest extends TestCase
         $this->actingAs($this->pengguna('operator.tp2'))->get(route('cavet.create'))
             ->assertOk()
             ->assertSee('Simpan sebagai draft')
-            ->assertSee('<optgroup label="PKRI">', false)
-            ->assertSee('Golongan A (PKRI)')
+            ->assertSee('Anumerta Perdamaian')
+            ->assertSee('Terbit saat data disimpan')
             // Keempat pilihan mendapat kotak pencarian di peramban (app.js).
             ->assertSee('<select id="kategori_id" name="kategori_id" data-cari', false)
             ->assertSee('<select id="status_pendaftar" name="status_pendaftar" data-cari', false)
             ->assertSee('<select id="provinsi_id" name="provinsi_id" data-cari', false)
-            ->assertSee('<select id="usul_golongan_id" name="usul_golongan_id" data-cari', false);
+            ->assertSee('<select id="jenis_veteran_id" name="jenis_veteran_id" data-cari', false);
     }
 
     public function test_daftar_hanya_memuat_cavet_dalam_cakupan_dan_mendukung_pencarian(): void
@@ -209,7 +217,8 @@ class CavetTest extends TestCase
 
         $this->get(route('cavet.show', $cavet))->assertOk()
             ->assertSee('Pejuang Fiktif Satu')
-            ->assertSee('17 Agustus 1950')
+            ->assertSee('1 Januari 1950')
+            ->assertSee('IX/BANDUNG/001/XII/2026')
             ->assertSee('Ubah data')
             ->assertSee('Hapus draft');
 

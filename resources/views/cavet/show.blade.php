@@ -14,7 +14,7 @@
         $isi = fn ($nilai) => filled($nilai) ? $nilai : null;
     @endphp
 
-    <x-page-header :judul="$cavet->nama" :keterangan="'NIK '.$cavet->nik.', '.$cavet->satuan->nama">
+    <x-page-header :judul="$cavet->nama" :keterangan="($cavet->nomor_pendaftaran ? 'Nomor '.$cavet->nomor_pendaftaran.', ' : '').'NIK '.$cavet->nik.', '.$cavet->satuan->nama">
         <x-slot:remah>
             <a href="{{ route('cavet.index') }}" class="text-primary hover:underline">Data cavet</a>
             <span aria-hidden="true">/</span> {{ $cavet->nama }}
@@ -42,6 +42,7 @@
     </x-page-header>
 
     @include('cavet._penolakan')
+    @include('cavet._peringatan-nik')
 
     <nav aria-label="Bagian detail cavet" class="mb-6 flex gap-1 border-b border-border">
         @foreach ($daftarTab as $kunci => $label)
@@ -60,6 +61,11 @@
     @if ($tab === 'data')
         @php
             $bagian = [
+                'Pendaftaran' => [
+                    'Nomor pendaftaran' => $cavet->nomor_pendaftaran,
+                    'Tanggal pendaftaran' => $cavet->tanggal_pendaftaran?->translatedFormat('j F Y'),
+                    'Satuan pendaftar' => $cavet->satuan->nama,
+                ],
                 'Data pribadi' => [
                     'NIK' => $cavet->nik,
                     'Nama lengkap' => $cavet->nama,
@@ -69,17 +75,16 @@
                     'NRP atau NIP' => $isi($cavet->nrp_nip),
                     'Pekerjaan' => $isi($cavet->pekerjaan),
                     'Status pendaftar' => $cavet->status_pendaftar?->label(),
-                    'Predikat' => $isi($cavet->predikat),
                 ],
                 'Alamat dan domisili' => [
                     'Alamat' => $cavet->alamat,
                     'Provinsi domisili' => $cavet->provinsi->nama,
                 ],
-                'Pendaftaran' => [
-                    'Satuan pendaftar' => $cavet->satuan->nama,
-                    'Usul golongan' => $cavet->usulGolongan
-                        ? $cavet->usulGolongan->nama.' ('.$cavet->usulGolongan->jenisVeteran->kode.')'
-                        : null,
+                'Predikat dan perjuangan' => [
+                    'Predikat' => $cavet->golongan?->jenisVeteran->nama,
+                    'Masa bakti' => $cavet->masaBaktiTampil(),
+                    'Golongan' => $cavet->golongan?->nama,
+                    ...($cavet->anumerta() ? ['Tanggal meninggal pejuang' => $cavet->tanggal_meninggal?->translatedFormat('j F Y')] : []),
                     'Riwayat perjuangan' => $isi($cavet->riwayat_perjuangan),
                 ],
             ];
@@ -93,12 +98,16 @@
                         @foreach ($baris as $label => $nilai)
                             <div @class(['md:col-span-2' => in_array($label, ['Alamat', 'Riwayat perjuangan'], true)])>
                                 <dt class="text-sm text-muted-foreground">{{ $label }}</dt>
-                                <dd @class(['mt-0.5 whitespace-pre-line', 'angka-tetap' => $label === 'NIK', 'text-muted-foreground' => $nilai === null])>{{ $nilai ?? 'Belum diisi' }}</dd>
+                                <dd @class(['mt-0.5 whitespace-pre-line', 'angka-tetap' => in_array($label, ['NIK', 'Nomor pendaftaran'], true), 'text-muted-foreground' => $nilai === null])>{{ $nilai ?? 'Belum diisi' }}</dd>
                             </div>
                         @endforeach
                     </dl>
                 </section>
             @endforeach
+
+            @if ($cavet->anumerta())
+                @include('cavet._ahli-waris', ['bolehUbah' => $bolehUbah])
+            @endif
 
             {{-- Hasil penetapan (FR-013). Alasan TMS hanya dimuat untuk Admin Pusat di CavetController. --}}
             @if ($cavet->penetapan)

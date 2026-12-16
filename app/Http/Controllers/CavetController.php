@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Enums\KodeStatusCavet;
-use App\Enums\PeruntukanDokumen;
 use App\Http\Requests\SimpanCavetRequest;
+use App\Http\Requests\SimpanAhliWarisRequest;
+use App\Models\AhliWarisCavet;
 use App\Models\Cavet;
-use App\Models\Golongan;
+use App\Models\HubunganKeluarga;
 use App\Models\JenisDokumen;
+use App\Models\JenisVeteran;
 use App\Models\Kategori;
 use App\Models\Provinsi;
 use App\Models\StatusCavet;
@@ -34,7 +36,9 @@ class CavetController extends Controller
             ->with(['satuan:id,nama', 'status', 'riwayatTerakhir'])
             ->when($cari !== '', function ($q) use ($cari) {
                 $pola = addcslashes($cari, '%_\\');
-                $q->where(fn ($q) => $q->where('nama', 'ilike', "%{$pola}%")->orWhere('nik', 'like', "{$pola}%"));
+                $q->where(fn ($q) => $q->where('nama', 'ilike', "%{$pola}%")
+                    ->orWhere('nik', 'like', "{$pola}%")
+                    ->orWhere('nomor_pendaftaran', 'ilike', "%{$pola}%"));
             })
             ->when($statusDipilih, fn ($q) => $q->where('status_cavet_id', StatusCavet::idDari($statusDipilih)))
             ->latest('updated_at')
@@ -75,8 +79,8 @@ class CavetController extends Controller
         $tab = in_array($request->query('tab'), ['data', 'dokumen', 'riwayat'], true) ? $request->query('tab') : 'data';
 
         $cavet->load([
-            'satuan:id,nama', 'kategori', 'provinsi', 'usulGolongan.jenisVeteran', 'status',
-            'dokumen.jenisDokumen',
+            'satuan:id,nama', 'kategori', 'provinsi', 'golongan.jenisVeteran', 'status',
+            'dokumen.jenisDokumen', 'ahliWaris.ahliWaris', 'ahliWaris.hubunganKeluarga',
             'riwayatStatus' => fn ($q) => $q->with(['statusAsal', 'statusTujuan', 'pengguna.satuan'])->latest('created_at')->latest('id'),
         ]);
 
@@ -98,14 +102,15 @@ class CavetController extends Controller
         return view('cavet.show', [
             'cavet' => $cavet,
             'tab' => $tab,
-            'jenisDokumen' => JenisDokumen::where('peruntukan', PeruntukanDokumen::CAVET)->orderBy('id')->get(),
+            'jenisDokumen' => JenisDokumen::untukCavet($cavet),
+            'hubungan' => HubunganKeluarga::orderBy('id')->get(['id', 'nama']),
         ]);
     }
 
     public function edit(Cavet $cavet): View
     {
         Gate::authorize('update', $cavet);
-        $cavet->load('riwayatTerakhir');
+        $cavet->load('riwayatTerakhir', 'golongan');
 
         return view('cavet.edit', ['cavet' => $cavet, ...$this->pilihanForm()]);
     }
@@ -132,15 +137,40 @@ class CavetController extends Controller
             ->with('berhasil', "Draft cavet {$cavet->nama} dihapus.");
     }
 
+    // Tambah ahli waris Cavet Anumerta (FR-025). Hanya selama DRAFT, mengikuti aturan ubah.
+    public function tambahAhliWaris(SimpanAhliWarisRequest $request, Cavet $cavet): RedirectResponse
+    {
+        Gate::authorize('update', $cavet);
+
+        $data = $request->dataAhliWaris();
+        $this->layanan->tambahAhliWaris($cavet, $data);
+
+        return redirect()
+            ->route('cavet.show', $cavet)
+            ->with('berhasil', "Ahli waris {$data['nama']} ditambahkan.");
+    }
+
+    public function hapusAhliWaris(Cavet $cavet, AhliWarisCavet $ahliWaris): RedirectResponse
+    {
+        Gate::authorize('update', $cavet);
+        abort_unless($ahliWaris->cavet_id === $cavet->id, 404);
+
+        $nama = $ahliWaris->ahliWaris->nama;
+        $this->layanan->hapusAhliWaris($ahliWaris);
+
+        return redirect()
+            ->route('cavet.show', $cavet)
+            ->with('berhasil', "Ahli waris {$nama} dilepas dari cavet.");
+    }
+
     // Data pilihan untuk form tambah dan ubah.
     private function pilihanForm(): array
     {
         return [
-            'kategori' => Kategori::orderBy('id')->get(['id', 'nama']),
+            'kategori' => Kategori::orderBy('id')->get(['id', 'kode', 'nama']),
             'provinsi' => Provinsi::orderBy('nama')->get(['id', 'nama']),
-            // Golongan dikelompokkan per jenis veteran untuk optgroup (DESIGN.md bagian 6).
-            'golonganPerJenis' => Golongan::with('jenisVeteran')->orderBy('jenis_veteran_id')->orderBy('kode')->get()
-                ->groupBy(fn (Golongan $g) => $g->jenisVeteran->kode),
+            // Predikat adalah jenis veteran (BR-27), urut sesuai seeder.
+            'jenisVeteran' => JenisVeteran::orderBy('id')->get(['id', 'kode', 'nama']),
         ];
     }
 }

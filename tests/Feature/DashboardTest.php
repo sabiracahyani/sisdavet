@@ -36,6 +36,8 @@ class DashboardTest extends TestCase
     {
         $this->seed(DemoVeteranSeeder::class);
         $this->assertGreaterThan(0, Veteran::where('hidup', false)->count(), 'Data demo harus memuat veteran meninggal.');
+        $this->assertGreaterThan(0, Veteran::whereNull('tanggal_kep')->count(), 'Data demo harus memuat veteran menunggu KEP.');
+        $this->assertGreaterThan(0, Veteran::whereHas('golongan.jenisVeteran', fn ($q) => $q->where('kode', 'like', 'ANUMERTA_%'))->count(), 'Data demo harus memuat veteran Anumerta.');
 
         foreach (['operator.tp2', 'operator.tp1', 'admin.pusat'] as $username) {
             $pengguna = $this->pengguna($username);
@@ -55,7 +57,7 @@ class DashboardTest extends TestCase
 
                 foreach (DashboardService::URUTAN_JENIS as $kode) {
                     $this->assertSame(
-                        $harapan->filter(fn ($v) => $v->golongan->jenisVeteran->kode === $kode)->count(),
+                        $harapan->filter(fn ($v) => DashboardService::kelompok($v->golongan->jenisVeteran->kode) === $kode)->count(),
                         $respons->viewData('ringkasan')[$kode],
                         "Jenis {$kode} {$username} {$kunci}",
                     );
@@ -75,6 +77,7 @@ class DashboardTest extends TestCase
                 $this->assertSame($harapan->count(), $dalamCakupan->sum('jumlah'));
 
                 $this->assertSame($jumlahCavet, $respons->viewData('cavetPerStatus')->sum('jumlah'));
+                $this->assertSame($harapan->whereNull('tanggal_kep')->count(), $respons->viewData('menungguKep'), "Menunggu KEP {$username} {$kunci}");
             }
         }
     }
@@ -175,16 +178,17 @@ class DashboardTest extends TestCase
         $this->assertSame(0, Cavet::where('nik', 'not like', '99%')->count());
     }
 
-    public function test_filter_tahun_penetapan_sama_dengan_hitungan_langsung(): void
+    // Versi 1.3: tahun dashboard adalah tahun KEP. Veteran yang menunggu KEP tidak masuk tahun mana pun.
+    public function test_filter_tahun_kep_sama_dengan_hitungan_langsung(): void
     {
         $this->seed(DemoVeteranSeeder::class);
 
         foreach (['operator.tp2', 'admin.pusat'] as $username) {
             $pengguna = $this->pengguna($username);
             $veteranCakupan = Veteran::dalamCakupan($pengguna)
-                ->with('cavet:id,provinsi_id', 'cavet.penetapan:id,cavet_id,tanggal_sidang', 'golongan.jenisVeteran:id,kode')
+                ->with('cavet:id,provinsi_id', 'golongan.jenisVeteran:id,kode')
                 ->get();
-            $tahunHarapan = $veteranCakupan->map(fn ($v) => (int) $v->cavet->penetapan->tanggal_sidang->format('Y'))
+            $tahunHarapan = $veteranCakupan->whereNotNull('tanggal_kep')->map(fn ($v) => (int) $v->tanggal_kep->format('Y'))
                 ->unique()->sortDesc()->values()->all();
 
             $awal = $this->actingAs($pengguna)->get(route('dashboard'))->assertOk();
@@ -195,14 +199,14 @@ class DashboardTest extends TestCase
                 foreach (['semua' => null, 'meninggal' => false] as $kunci => $hidup) {
                     $respons = $this->actingAs($pengguna)->get(route('dashboard', ['tahun' => $tahun, 'status' => $kunci]))->assertOk();
                     $harapan = $veteranCakupan
-                        ->filter(fn ($v) => (int) $v->cavet->penetapan->tanggal_sidang->format('Y') === $tahun)
+                        ->filter(fn ($v) => $v->tanggal_kep !== null && (int) $v->tanggal_kep->format('Y') === $tahun)
                         ->when($hidup !== null, fn ($v) => $v->where('hidup', $hidup));
 
                     $this->assertSame($tahun, $respons->viewData('tahun'));
                     $this->assertSame($harapan->count(), $respons->viewData('total'), "Total {$username} {$tahun} {$kunci}");
                     foreach (DashboardService::URUTAN_JENIS as $kode) {
                         $this->assertSame(
-                            $harapan->filter(fn ($v) => $v->golongan->jenisVeteran->kode === $kode)->count(),
+                            $harapan->filter(fn ($v) => DashboardService::kelompok($v->golongan->jenisVeteran->kode) === $kode)->count(),
                             $respons->viewData('ringkasan')[$kode],
                             "Jenis {$kode} {$username} {$tahun} {$kunci}",
                         );
@@ -229,6 +233,6 @@ class DashboardTest extends TestCase
         $tahun = $this->actingAs($pusat)->get(route('dashboard'))->viewData('pilihanTahun')[0];
         $this->actingAs($pusat)->get(route('dashboard', ['tahun' => $tahun]))
             ->assertSee(e(route('dashboard', ['status' => 'hidup', 'tahun' => $tahun])), false)
-            ->assertSee("yang ditetapkan tahun {$tahun}");
+            ->assertSee("hidup dan meninggal dengan KEP tahun {$tahun}");
     }
 }

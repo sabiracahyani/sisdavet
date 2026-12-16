@@ -68,6 +68,7 @@ class PengajuanAhliWarisService
     /**
      * BR-21: satu veteran tidak boleh memiliki dua pengajuan aktif.
      * Pengajuan yang sudah DISETUJUI juga menghalangi pengajuan baru, karena ahli warisnya sudah tercatat.
+     * Veteran yang sudah tercatat meninggal (Anumerta) juga ditolak.
      */
     // TODO validasi: Q-19 (apakah pengajuan baru boleh dibuat setelah ada yang DISETUJUI)
     public function pastikanTidakAdaPengajuanAktif(Veteran $veteran): void
@@ -78,6 +79,13 @@ class PengajuanAhliWarisService
             throw ValidationException::withMessages([
                 'veteran_id' => "Veteran ini sudah memiliki pengajuan ahli waris berstatus {$ada->status->kode->label()}. "
                     .'Pengajuan baru hanya bisa dibuat bila pengajuan sebelumnya ditolak.',
+            ]);
+        }
+
+        // Veteran Anumerta tercatat meninggal sejak penetapan dan ahli warisnya sudah tercatat (BR-21, versi 1.3).
+        if (! $veteran->hidup) {
+            throw ValidationException::withMessages([
+                'veteran_id' => 'Veteran ini sudah tercatat meninggal dan ahli warisnya sudah tercatat, sehingga tidak dapat diajukan pengajuan ahli waris lagi.',
             ]);
         }
     }

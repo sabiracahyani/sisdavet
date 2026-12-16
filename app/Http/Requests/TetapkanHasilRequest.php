@@ -24,7 +24,9 @@ class TetapkanHasilRequest extends FormRequest
             'hasil' => ['required', Rule::enum(HasilPenetapan::class)],
             'tanggal_sidang' => ['required', 'date', 'before_or_equal:today'],
             'nomor_berita_acara' => ['required', 'string', 'max:100'],
-            'golongan_id' => ['nullable', 'required_if:hasil,MS', 'integer', 'exists:golongan,id'],
+            // Koreksi masa bakti oleh Admin Pusat (FR-013). Golongan dihitung ulang di PenetapanService.
+            'masa_bakti_tahun' => ['nullable', 'integer', 'min:0', 'max:99'],
+            'masa_bakti_bulan' => ['nullable', 'integer', 'min:0', 'max:11'],
             'alasan_tms' => ['nullable', 'required_if:hasil,TMS', 'string', 'max:2000'],
         ];
     }
@@ -39,9 +41,12 @@ class TetapkanHasilRequest extends FormRequest
             'tanggal_sidang.before_or_equal' => 'Tanggal sidang tidak boleh setelah hari ini.',
             'nomor_berita_acara.required' => 'Nomor berita acara wajib diisi.',
             'nomor_berita_acara.max' => 'Nomor berita acara paling banyak 100 karakter.',
-            'golongan_id.required_if' => 'Pilih golongan untuk hasil Memenuhi syarat.',
-            'golongan_id.integer' => 'Golongan yang dipilih tidak tersedia.',
-            'golongan_id.exists' => 'Golongan yang dipilih tidak tersedia.',
+            'masa_bakti_tahun.integer' => 'Masa bakti harus berupa angka.',
+            'masa_bakti_tahun.min' => 'Masa bakti tidak boleh negatif.',
+            'masa_bakti_tahun.max' => 'Masa bakti paling banyak 99 tahun.',
+            'masa_bakti_bulan.integer' => 'Bulan masa bakti harus berupa angka.',
+            'masa_bakti_bulan.min' => 'Bulan masa bakti tidak boleh negatif.',
+            'masa_bakti_bulan.max' => 'Bulan masa bakti bernilai 0 sampai 11.',
             'alasan_tms.required_if' => 'Alasan wajib diisi untuk hasil Tidak memenuhi syarat.',
             'alasan_tms.max' => 'Alasan paling banyak 2000 karakter.',
         ];

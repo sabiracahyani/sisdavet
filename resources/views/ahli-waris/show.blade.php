@@ -33,7 +33,7 @@
 
         [$ruteAntrean, $labelAntrean] = match ($pengguna->kodePeran()) {
             KodePeran::PUSAT => ['ahli-waris.penetapan.index', 'Penetapan ahli waris'],
-            default => ['ahli-waris.verifikasi.index', 'Verifikasi ahli waris'],
+            default => ['ahli-waris.verifikasi.index', 'Litring ahli waris'],
         };
     @endphp
 

@@ -11,9 +11,8 @@
     // Untuk kalimat "belum ada", agar tidak terbaca sebagai veteran yang hidup sekaligus meninggal.
     $frasaBelumAda = ['semua' => 'veteran', 'hidup' => 'veteran yang masih hidup', 'meninggal' => 'veteran yang sudah meninggal'];
 
-    // Ditambahkan ke kalimat keterangan bila filter tahun penetapan aktif.
-    // Kata sambung "dan" bila filter status sudah memakai "yang", agar tidak terbaca "yang ... yang".
-    $frasaTahun = $tahun ? ($filter === 'semua' ? ' yang' : ' dan').' ditetapkan tahun '.$tahun : '';
+    // Ditambahkan ke kalimat keterangan bila filter tahun KEP aktif (FR-016, versi 1.3).
+    $frasaTahun = $tahun ? ' dengan KEP tahun '.$tahun : '';
 
     // Tautan dashboard dengan filter saat ini dipertahankan.
     $tautan = fn (array $ubah = []) => route('dashboard', array_filter(
@@ -35,7 +34,7 @@
     <x-page-header judul="Dashboard"
                    :keterangan="$pengguna->kodePeran()->label().', '.$pengguna->satuan->nama" />
 
-    {{-- Filter hidup atau meninggal dan tahun penetapan berlaku untuk ubin, peta, tabel, dan rincian (FR-016). --}}
+    {{-- Filter hidup atau meninggal dan tahun KEP berlaku untuk ubin, peta, tabel, dan rincian (FR-016). --}}
     <div class="mb-4 flex flex-wrap items-center gap-x-8 gap-y-3">
     <nav aria-label="Filter status hidup veteran" class="flex flex-wrap items-center gap-3">
         <span class="text-sm font-semibold">Tampilkan veteran</span>
@@ -53,14 +52,14 @@
     </nav>
 
     {{-- Tanpa JavaScript: pilih tahun lalu Terapkan. Filter status dan provinsi terpilih ikut dibawa. --}}
-    <form method="get" action="{{ route('dashboard') }}" class="flex flex-wrap items-center gap-3" aria-label="Filter tahun penetapan">
+    <form method="get" action="{{ route('dashboard') }}" class="flex flex-wrap items-center gap-3" aria-label="Filter tahun KEP">
         @if ($filter !== 'semua')
             <input type="hidden" name="status" value="{{ $filter }}">
         @endif
         @if ($terpilih)
             <input type="hidden" name="provinsi" value="{{ $terpilih->id }}">
         @endif
-        <label for="tahun" class="text-sm font-semibold">Tahun penetapan</label>
+        <label for="tahun" class="text-sm font-semibold">Tahun KEP</label>
         <select id="tahun" name="tahun"
                 class="h-11 md:h-9 px-3 rounded-md border border-input bg-card text-sm text-foreground">
             <option value="">Semua tahun</option>
@@ -75,21 +74,28 @@
     </form>
     </div>
 
-    {{-- Ubin ringkasan: total dan lima jenis veteran (BR-19). --}}
+    {{-- Ubin ringkasan: total, enam kelompok jenis veteran (BR-19), dan veteran yang menunggu KEP (FR-016). --}}
     <section aria-labelledby="judul-ubin" class="mb-4">
         <h2 id="judul-ubin" class="sr-only">Ringkasan veteran {{ $keteranganFilter[$filter] }}{{ $frasaTahun }}</h2>
         @php
             // Angka menjadi tautan ke Data veteran dengan filter jenis dan status yang sama.
-            // Daftar veteran tidak punya filter tahun penetapan, jadi tautan hanya dipasang bila filter tahun tidak aktif,
+            // Daftar veteran tidak punya filter tahun KEP, jadi tautan hanya dipasang bila filter tahun tidak aktif,
             // agar jumlah baris di daftar selalu sama dengan angka yang diklik.
             $keDaftar = fn (?string $jenis) => $tahun ? null : route('veteran.index', array_filter([
                 'jenis' => $jenis,
                 'status' => $filter === 'semua' ? null : $filter,
             ]));
-            $itemRingkasan = [['label' => 'Total veteran', 'keterangan' => 'Lima jenis veteran', 'nilai' => $total, 'href' => $keDaftar(null)]];
+            $itemRingkasan = [['label' => 'Total veteran', 'keterangan' => 'Semua jenis veteran', 'nilai' => $total, 'href' => $keDaftar(null)]];
             foreach ($jenis as $j) {
                 $itemRingkasan[] = ['label' => $labelJenis[$j->kode], 'keterangan' => $j->nama, 'nilai' => $ringkasan[$j->kode], 'href' => $keDaftar($j->kode)];
             }
+            // Tidak bergantung filter tahun, karena veteran ini belum punya tahun KEP.
+            $itemRingkasan[] = [
+                'label' => 'Menunggu KEP',
+                'keterangan' => 'Sudah ber-NPV, KEP belum dicatat',
+                'nilai' => $menungguKep,
+                'href' => route('veteran.index', array_filter(['kep' => 'menunggu', 'status' => $filter === 'semua' ? null : $filter])),
+            ];
         @endphp
         <x-ringkasan judul="Ringkasan veteran" :item="$itemRingkasan" />
         <p class="mt-2 text-xs text-muted-foreground">

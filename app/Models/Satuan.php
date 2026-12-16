@@ -20,7 +20,7 @@ class Satuan extends Model
         return 'id';
     }
 
-    protected $fillable = ['induk_id', 'provinsi_id', 'tingkat', 'nama'];
+    protected $fillable = ['induk_id', 'provinsi_id', 'tingkat', 'nama', 'kode_pendaftaran', 'nomor_urut_pendaftaran'];
 
     protected function casts(): array
     {

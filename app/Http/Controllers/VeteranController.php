@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CatatKepRequest;
 use App\Models\Cavet;
-use App\Models\JenisVeteran;
 use App\Models\Provinsi;
 use App\Models\Veteran;
 use App\Services\DashboardService;
 use App\Support\FilterVeteran;
 use App\Support\PerHalaman;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\LazyCollection;
@@ -22,7 +23,7 @@ use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-// Data veteran baca saja (UC-09, FR-015, BR-20). Tidak ada rute ubah atau hapus.
+// Data veteran baca saja (UC-09, FR-015, BR-20). Satu-satunya perubahan: pencatatan KEP oleh Admin Pusat (FR-026).
 class VeteranController extends Controller
 {
     /** Relasi yang ditampilkan di daftar dan berkas ekspor. */
@@ -47,9 +48,8 @@ class VeteranController extends Controller
         return view('veteran.index', [
             'veteran' => $veteran,
             'filter' => $filter,
-            'pilihanJenis' => JenisVeteran::whereIn('kode', DashboardService::URUTAN_JENIS)->get(['kode', 'nama'])
-                ->sortBy(fn ($j) => array_search($j->kode, DashboardService::URUTAN_JENIS, true))
-                ->values(),
+            // Enam kelompok yang sama dengan dashboard (BR-19).
+            'pilihanJenis' => collect(DashboardService::URUTAN_JENIS)->map(fn (string $kode) => (object) ['kode' => $kode]),
             // Hanya provinsi domisili yang punya veteran dalam cakupan pengguna, agar TP tidak melihat pilihan di luar wilayahnya.
             'pilihanProvinsi' => Provinsi::whereIn('id', Cavet::dalamCakupan($pengguna)->whereHas('veteran')->select('provinsi_id'))
                 ->orderBy('nama')
@@ -129,10 +129,11 @@ class VeteranController extends Controller
         $filter = FilterVeteran::dariRequest($request);
 
         $keteranganFilter = array_filter([
-            $filter->cari !== '' ? 'NPV atau NIK "'.$filter->cari.'"' : null,
+            $filter->cari !== '' ? 'Kata kunci "'.$filter->cari.'"' : null,
             $filter->jenis ? 'Jenis '.DashboardService::LABEL_JENIS[$filter->jenis] : null,
             $filter->provinsi ? 'Provinsi '.(Provinsi::whereKey($filter->provinsi)->value('nama') ?? '-') : null,
             $filter->status ? 'Status '.FilterVeteran::STATUS[$filter->status] : null,
+            $filter->kep ? FilterVeteran::KEP[$filter->kep] : null,
         ]);
 
         return view('veteran.cetak', [
@@ -169,6 +170,7 @@ class VeteranController extends Controller
                 $v->cavet->nama,
                 $v->npv_tampil,
                 $v->cavet->nik,
+                // Predikat Anumerta ditulis lengkap (misalnya Anumerta Dwikora), bukan kelompoknya.
                 DashboardService::LABEL_JENIS[$v->golongan->jenisVeteran->kode] ?? $v->golongan->jenisVeteran->nama,
                 $v->golongan->nama,
                 $v->cavet->provinsi->nama,
@@ -184,6 +186,22 @@ class VeteranController extends Controller
         return 'data-veteran-'.now()->format('Ymd-His').'.'.$ekstensi;
     }
 
+    /**
+     * Catat atau koreksi KEP Menhan (FR-026). Bukan perubahan status, jadi tidak menulis riwayat.
+     */
+    public function catatKep(CatatKepRequest $request, Veteran $veteran): RedirectResponse
+    {
+        Gate::authorize('view', $veteran);
+        Gate::authorize('catatKep', Veteran::class);
+
+        $baru = $veteran->menungguKep();
+        $veteran->update($request->safe()->only(['nomor_kep', 'tanggal_kep', 'nomor_urut_kep']));
+
+        return redirect()
+            ->route('veteran.show', $veteran)
+            ->with('berhasil', ($baru ? 'KEP tercatat' : 'KEP diperbarui')." untuk veteran {$veteran->cavet->nama}.");
+    }
+
     public function show(Veteran $veteran): View
     {
         Gate::authorize('view', $veteran);
@@ -191,6 +209,7 @@ class VeteranController extends Controller
         $veteran->load([
             'golongan.jenisVeteran',
             'cavet.satuan:id,nama', 'cavet.kategori', 'cavet.provinsi',
+            'cavet.ahliWaris.ahliWaris', 'cavet.ahliWaris.hubunganKeluarga',
             // Kolom alasan_tms tidak diperlukan di sini. Penetapan veteran selalu MS.
             'cavet.penetapan' => fn ($q) => $q->select(['id', 'cavet_id', 'pengguna_id', 'hasil', 'tanggal_sidang', 'nomor_berita_acara', 'created_at']),
             'cavet.penetapan.pengguna:id,nama',

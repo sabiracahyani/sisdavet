@@ -135,7 +135,7 @@ document.querySelectorAll('dialog[data-buka-otomatis]').forEach((dialog) => {
     dialog.showModal();
 });
 
-// Layar penetapan: isian golongan tampil untuk MS, alasan untuk TMS.
+// Layar penetapan: masa bakti dan golongan tampil untuk MS, alasan untuk TMS.
 // Server tetap memvalidasi keduanya, jadi tampilan ini hanya memudahkan.
 const formPenetapan = document.querySelector('[data-form-penetapan]');
 
@@ -160,11 +160,11 @@ if (formPenetapan) {
         const isi = (kunci, teks) => {
             document.querySelector(`[data-ringkasan="${kunci}"]`).textContent = teks || 'Belum diisi';
         };
-        const golongan = formPenetapan.querySelector('#golongan_id');
+        const golongan = formPenetapan.querySelector('[data-pratinjau-golongan]');
         const tanggal = formPenetapan.querySelector('#tanggal_sidang').valueAsDate;
 
         isi('hasil', { MS: 'Memenuhi syarat (MS)', TMS: 'Tidak memenuhi syarat (TMS)' }[hasil] ?? 'Belum dipilih');
-        isi('golongan', golongan.value ? golongan.selectedOptions[0].textContent.trim() : '');
+        isi('golongan', golongan ? golongan.textContent.trim() : '');
         isi('tanggal_sidang', tanggal ? tanggal.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
         isi('nomor_berita_acara', formPenetapan.querySelector('#nomor_berita_acara').value.trim());
         document.querySelectorAll('[data-ringkasan-baris]').forEach((el) => {
@@ -172,6 +172,53 @@ if (formPenetapan) {
         });
     });
 }
+
+// Pratinjau golongan dari predikat dan masa bakti (FR-024) pada form cavet dan form penetapan.
+// Ambang dikirim server lewat data-ambang. Server tetap menghitung ulang saat menyimpan.
+// Predikat dibaca dari select[data-predikat] (form cavet) atau data-kode-predikat pada form (penetapan).
+document.querySelectorAll('form[data-ambang]').forEach((form) => {
+    const ambang = JSON.parse(form.dataset.ambang);
+    const pilihPredikat = form.querySelector('select[data-predikat]');
+    const pratinjau = form.querySelector('[data-pratinjau-golongan]');
+    const isianMasa = [...form.querySelectorAll('[data-masa-bakti]')];
+
+    const kodePredikat = () => (pilihPredikat ? pilihPredikat.selectedOptions[0]?.dataset.kode ?? '' : form.dataset.kodePredikat ?? '');
+
+    function perbarui() {
+        const kode = kodePredikat();
+        const anumerta = kode.startsWith('ANUMERTA_');
+
+        form.querySelectorAll('[data-hanya-anumerta]').forEach((el) => { el.hidden = !anumerta; });
+        const penanda = form.querySelector('[data-penanda-masa-bakti]');
+        if (penanda) {
+            penanda.textContent = anumerta ? '(tidak wajib untuk Anumerta)' : '(wajib)';
+        }
+        if (!pratinjau) {
+            return;
+        }
+
+        const [tahun, bulan] = isianMasa.map((el) => el.value.trim());
+        const kosong = tahun === '' && bulan === '';
+        const total = (Number(tahun) || 0) * 12 + (Number(bulan) || 0);
+        let teks;
+
+        if (kode === '') {
+            teks = 'Pilih predikat lebih dulu';
+        } else if (!ambang[kode]) {
+            teks = 'Golongan A'; // Perdamaian dan semua Anumerta.
+        } else if (kosong) {
+            teks = 'Isi masa bakti';
+        } else {
+            const golongan = Object.entries(ambang[kode]).find(([, minimal]) => total >= minimal);
+            teks = golongan ? `Golongan ${golongan[0]}` : 'Belum mencapai golongan terendah';
+        }
+        pratinjau.textContent = teks;
+    }
+
+    pilihPredikat?.addEventListener('change', perbarui);
+    isianMasa.forEach((el) => el.addEventListener('input', perbarui));
+    perbarui();
+});
 
 // Tombol mata pada isian kata sandi: menampilkan atau menyembunyikan isinya.
 // Tombol baru terlihat setelah JavaScript aktif (atribut hidden dilepas di sini).

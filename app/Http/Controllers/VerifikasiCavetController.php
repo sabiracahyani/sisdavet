@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Enums\KodePeran;
 use App\Enums\KodeStatusCavet;
-use App\Enums\PeruntukanDokumen;
 use App\Http\Requests\KeputusanVerifikasiRequest;
 use App\Models\Cavet;
 use App\Models\JenisDokumen;
@@ -34,7 +33,7 @@ class VerifikasiCavetController extends Controller
     {
         Gate::authorize('verifikasi', $cavet);
 
-        $cavet->load(['satuan:id,nama', 'kategori', 'provinsi', 'usulGolongan.jenisVeteran', 'status', 'riwayatTerakhir', 'dokumen.jenisDokumen']);
+        $cavet->load(['satuan:id,nama', 'kategori', 'provinsi', 'golongan.jenisVeteran', 'ahliWaris.ahliWaris', 'ahliWaris.hubunganKeluarga', 'status', 'riwayatTerakhir', 'dokumen.jenisDokumen']);
         $pengguna = $request->user();
         $status = $cavet->status->kode;
 
@@ -44,7 +43,7 @@ class VerifikasiCavetController extends Controller
             'kekurangan' => $status === KodeStatusCavet::DRAFT
                 ? $this->layanan->kekurangan($cavet)
                 : [],
-            'jenisDokumen' => JenisDokumen::where('peruntukan', PeruntukanDokumen::CAVET)->orderBy('id')->get(),
+            'jenisDokumen' => JenisDokumen::untukCavet($cavet),
         ]);
     }
 

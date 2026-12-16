@@ -1,8 +1,10 @@
 {{--
     Form cavet untuk tambah dan ubah (FR-003, FR-004). Dibagi per bagian sesuai DESIGN.md bagian 6.
     Pilihan bertanda data-cari mendapat kotak pencarian (app.js). Tanpa JavaScript, select biasa tetap dipakai.
-    Isian mengikuti A-02 dan FV-1. FV-2 diunggah sebagai dokumen. TODO validasi: Q-13
-    Variabel: $cavet, $kategori, $provinsi, $golonganPerJenis, $aksi, $metode, $labelSimpan, $urlBatal.
+    Isian mengikuti FV-1. FV-2 diunggah sebagai dokumen.
+    Predikat adalah jenis veteran (BR-27). Golongan dihitung server dari predikat dan masa bakti (FR-024);
+    pratinjaunya di form dihitung app.js dari data-ambang, hanya untuk memudahkan.
+    Variabel: $cavet, $kategori, $provinsi, $jenisVeteran, $aksi, $metode, $labelSimpan, $urlBatal.
 --}}
 @php
     $kelasIsian = fn (string $nama) => 'block w-full px-3 rounded-md border bg-card text-sm text-foreground '
@@ -12,6 +14,9 @@
         ($adaBantuan ? "{$nama}-bantuan " : '').($errors->has($nama) ? "{$nama}-galat" : '')
     );
     $kelasBagian = 'kartu p-4';
+    $jenisDipilih = (string) old('jenis_veteran_id', $cavet->golongan?->jenis_veteran_id);
+    $kodeDipilih = $jenisVeteran->firstWhere('id', (int) $jenisDipilih)?->kode;
+    $anumertaDipilih = $kodeDipilih !== null && App\Models\JenisVeteran::kodeAnumerta($kodeDipilih);
 @endphp
 
 @if ($errors->any())
@@ -21,11 +26,28 @@
     </div>
 @endif
 
-<form method="post" action="{{ $aksi }}" data-kirim-sekali novalidate class="space-y-4">
+<form method="post" action="{{ $aksi }}" data-kirim-sekali novalidate class="space-y-4"
+      data-form-cavet data-ambang='@json(App\Support\Penggolongan::ambang())'>
     @csrf
     @if ($metode !== 'POST')
         @method($metode)
     @endif
+
+    <section aria-labelledby="bagian-pendaftaran" class="{{ $kelasBagian }}">
+        <h2 id="bagian-pendaftaran" class="text-base font-semibold">Pendaftaran</h2>
+        <div class="mt-4 -mb-4 grid gap-x-4 md:grid-cols-2 [&>*]:mb-4">
+            <x-field label="Tanggal pendaftaran" name="tanggal_pendaftaran" type="date" wajib
+                     bantuan="Tanggal berkas diterima, sesuai FV-1. Bulan dan tahunnya masuk ke nomor pendaftaran."
+                     :nilai="($cavet->tanggal_pendaftaran ?? now())->format('Y-m-d')" :max="now()->format('Y-m-d')" />
+            <div class="grid grid-rows-subgrid row-span-4 content-start">
+                <p class="row-start-1 text-sm font-medium">Nomor pendaftaran</p>
+                <p class="row-start-2 mt-1 text-xs text-muted-foreground">Dibuat sistem dari kode wilayah, kode tempat, nomor urut, bulan, dan tahun.</p>
+                <p @class(['row-start-3 mt-1 flex h-11 md:h-9 items-center', 'angka-tetap font-semibold' => $cavet->nomor_pendaftaran, 'text-sm text-muted-foreground' => ! $cavet->nomor_pendaftaran])>
+                    {{ $cavet->nomor_pendaftaran ?? 'Terbit saat data disimpan' }}
+                </p>
+            </div>
+        </div>
+    </section>
 
     <section aria-labelledby="bagian-pribadi" class="{{ $kelasBagian }}">
         <h2 id="bagian-pribadi" class="text-base font-semibold">Data pribadi</h2>
@@ -79,8 +101,6 @@
                 </select>
             </x-field>
 
-            {{-- Arti isian predikat belum pasti. TODO validasi: Q-13 --}}
-            <x-field label="Predikat" name="predikat" :nilai="$cavet->predikat" maxlength="100" />
         </div>
     </section>
 
@@ -93,7 +113,7 @@
                               @if ($deskripsi('alamat')) aria-describedby="{{ $deskripsi('alamat') }}" aria-invalid="true" @endif>{{ old('alamat', $cavet->alamat) }}</textarea>
                 </x-field>
             </div>
-            <x-field label="Provinsi domisili" name="provinsi_id" wajib bantuan="Dipakai untuk sebaran provinsi dan awalan NPV kategori Umum.">
+            <x-field label="Provinsi domisili" name="provinsi_id" wajib bantuan="Dipakai untuk sebaran provinsi, serta kode wilayah NPV dan nomor pendaftaran kategori Umum dan PNS.">
                 <select id="provinsi_id" name="provinsi_id" data-cari class="{{ $kelasIsian('provinsi_id') }} h-11 md:h-9" required
                         aria-describedby="{{ $deskripsi('provinsi_id', true) }}" @error('provinsi_id') aria-invalid="true" @enderror>
                     <option value="">Pilih provinsi</option>
@@ -115,24 +135,53 @@
         </div>
     </section>
 
-    <section aria-labelledby="bagian-golongan" class="{{ $kelasBagian }}">
-        <h2 id="bagian-golongan" class="text-base font-semibold">Usul golongan</h2>
-        <div class="mt-4 md:w-1/2">
-            {{-- Wajib sebelum Teruskan, boleh kosong saat draft. TODO validasi: Q-13 (FR-003) --}}
-            <x-field label="Usul golongan" name="usul_golongan_id"
-                     bantuan="Golongan akhir ditetapkan Admin Pusat dan boleh berbeda dari usulan. Wajib diisi sebelum berkas diteruskan.">
-                <select id="usul_golongan_id" name="usul_golongan_id" data-cari class="{{ $kelasIsian('usul_golongan_id') }} h-11 md:h-9"
-                        aria-describedby="{{ $deskripsi('usul_golongan_id', true) }}" @error('usul_golongan_id') aria-invalid="true" @enderror>
-                    <option value="">Belum dipilih</option>
-                    @foreach ($golonganPerJenis as $kodeJenis => $daftarGolongan)
-                        <optgroup label="{{ $kodeJenis }}">
-                            @foreach ($daftarGolongan as $g)
-                                <option value="{{ $g->id }}" @selected((string) old('usul_golongan_id', $cavet->usul_golongan_id) === (string) $g->id)>{{ $g->nama }} ({{ $kodeJenis }})</option>
-                            @endforeach
-                        </optgroup>
+    <section aria-labelledby="bagian-predikat" class="{{ $kelasBagian }}">
+        <h2 id="bagian-predikat" class="text-base font-semibold">Predikat dan masa bakti</h2>
+        <p class="mt-1 text-sm text-muted-foreground">Golongan dihitung otomatis dari predikat dan masa bakti (Pasal 4 Permenhan 10/2016).</p>
+        <div class="mt-4 -mb-4 grid gap-x-4 md:grid-cols-2 [&>*]:mb-4">
+            <x-field label="Predikat" name="jenis_veteran_id" wajib bantuan="Perdamaian hanya untuk kategori AD, AL, AU, Polri, atau PNS.">
+                <select id="jenis_veteran_id" name="jenis_veteran_id" data-cari data-predikat class="{{ $kelasIsian('jenis_veteran_id') }} h-11 md:h-9" required
+                        aria-describedby="{{ $deskripsi('jenis_veteran_id', true) }}" @error('jenis_veteran_id') aria-invalid="true" @enderror>
+                    <option value="">Pilih predikat</option>
+                    @foreach ($jenisVeteran as $j)
+                        <option value="{{ $j->id }}" data-kode="{{ $j->kode }}" @selected($jenisDipilih === (string) $j->id)>{{ $j->nama }}</option>
                     @endforeach
                 </select>
             </x-field>
+
+            {{-- Tahun dan bulan berdampingan. Galat keduanya tampil di bawah pasangan isian. --}}
+            <fieldset class="grid grid-rows-subgrid row-span-4 content-start"
+                      @if ($errors->hasAny(['masa_bakti_tahun', 'masa_bakti_bulan'])) aria-describedby="masa_bakti-galat" @endif>
+                <legend class="row-start-1 text-sm font-medium">Masa bakti <span class="font-normal text-muted-foreground" data-penanda-masa-bakti>{{ $anumertaDipilih ? '(tidak wajib untuk Anumerta)' : '(wajib)' }}</span></legend>
+                <p class="row-start-2 mt-1 text-xs text-muted-foreground">Sesuai FV-2 dan FV-3. Bulan bernilai 0 sampai 11.</p>
+                <div class="row-start-3 mt-1 grid grid-cols-2 gap-3">
+                    @foreach (['masa_bakti_tahun' => 'tahun', 'masa_bakti_bulan' => 'bulan'] as $nama => $satuanWaktu)
+                        <label class="flex items-center gap-2 text-sm">
+                            <input type="number" id="{{ $nama }}" name="{{ $nama }}" min="0" max="{{ $nama === 'masa_bakti_bulan' ? 11 : 99 }}" inputmode="numeric"
+                                   value="{{ old($nama, $cavet->{$nama}) }}" data-masa-bakti
+                                   class="{{ $kelasIsian($nama) }} h-11 md:h-9" @error($nama) aria-invalid="true" @enderror>
+                            {{ $satuanWaktu }}
+                        </label>
+                    @endforeach
+                </div>
+                @if ($errors->hasAny(['masa_bakti_tahun', 'masa_bakti_bulan']))
+                    <p id="masa_bakti-galat" class="row-start-4 mt-1 flex items-start gap-1.5 text-sm text-destructive">
+                        <x-ikon nama="galat" class="size-4 mt-0.5" /><span>{{ $errors->first('masa_bakti_tahun') ?: $errors->first('masa_bakti_bulan') }}</span>
+                    </p>
+                @endif
+            </fieldset>
+
+            <div class="md:col-span-2">
+                <p class="text-sm text-muted-foreground">Golongan: <span class="font-semibold text-foreground" data-pratinjau-golongan aria-live="polite">{{ $cavet->golongan?->nama ?? 'Dihitung setelah predikat dan masa bakti diisi' }}</span></p>
+            </div>
+
+            {{-- Cavet Anumerta (FR-025). Server menyembunyikannya bila predikat tersimpan bukan Anumerta, app.js menyesuaikan saat predikat diganti. --}}
+            <div data-hanya-anumerta @if (! $anumertaDipilih) hidden @endif class="md:col-span-2 grid gap-x-4 md:grid-cols-2">
+                <x-field label="Tanggal meninggal pejuang" name="tanggal_meninggal" type="date"
+                         bantuan="Khusus Anumerta. Boleh dilengkapi nanti, diperiksa saat berkas diteruskan."
+                         :nilai="$cavet->tanggal_meninggal?->format('Y-m-d')" :max="now()->format('Y-m-d')" />
+                <p class="self-center text-sm text-muted-foreground">Data ahli waris diisi pada halaman detail cavet setelah data tersimpan.</p>
+            </div>
         </div>
     </section>
 

@@ -6,14 +6,22 @@ use App\Enums\KodePeran;
 use App\Enums\KodeStatusCavet;
 use App\Enums\PeruntukanDokumen;
 use App\Enums\TingkatVerifikasi;
+use App\Models\AhliWaris;
+use App\Models\AhliWarisCavet;
 use App\Models\Cavet;
 use App\Models\DokumenCavet;
+use App\Models\Golongan;
+use App\Models\HubunganKeluarga;
 use App\Models\JenisDokumen;
+use App\Models\JenisVeteran;
 use App\Models\Pengguna;
+use App\Models\Satuan;
 use App\Models\RiwayatStatusCavet;
 use App\Models\StatusCavet;
 use App\Models\VerifikasiCavet;
 use App\Support\MatriksStatusCavet;
+use App\Support\NomorPendaftaran;
+use App\Support\Penggolongan;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -29,19 +37,36 @@ class CavetService
 {
     /**
      * Daftarkan cavet baru sebagai DRAFT bersama satu baris riwayat (FR-003, FR-021).
+     * Nomor pendaftaran diberikan di transaksi yang sama (FR-023): baris satuan dikunci,
+     * nomor urutnya dinaikkan, sehingga dua penyimpanan bersamaan tidak mendapat nomor yang sama.
+     *
+     * @param  array  $data  isian tervalidasi SimpanCavetRequest, dengan jenis_veteran_id sebagai predikat
      */
     public function daftar(Pengguna $pengguna, array $data): Cavet
     {
         $this->pastikanNikBolehDipakai($data['nik']);
+        $data = $this->siapkanIsian($data);
 
         return $this->tanganiNikGanda(fn () => DB::transaction(function () use ($pengguna, $data) {
             $draft = StatusCavet::idDari(KodeStatusCavet::DRAFT);
 
-            $cavet = Cavet::create([
+            $satuan = Satuan::whereKey($pengguna->satuan_id)->lockForUpdate()->firstOrFail();
+            if (blank($satuan->kode_pendaftaran)) {
+                throw ValidationException::withMessages([
+                    'nik' => "Satuan {$satuan->nama} belum memiliki kode tempat pendaftaran, sehingga nomor pendaftaran tidak dapat dibuat. Hubungi Admin Pusat.",
+                ]);
+            }
+            $urut = $satuan->nomor_urut_pendaftaran + 1;
+            $satuan->update(['nomor_urut_pendaftaran' => $urut]);
+
+            $cavet = new Cavet([
                 ...$data,
-                'satuan_id' => $pengguna->satuan_id,
+                'satuan_id' => $satuan->id,
                 'status_cavet_id' => $draft,
+                'nomor_urut_pendaftaran' => $urut,
             ]);
+            $cavet->nomor_pendaftaran = NomorPendaftaran::untuk($cavet, $satuan->kode_pendaftaran);
+            $cavet->save();
 
             RiwayatStatusCavet::create([
                 'cavet_id' => $cavet->id,
@@ -56,18 +81,112 @@ class CavetService
 
     /**
      * Ubah isian cavet. Status dan satuan tidak berubah, jadi tidak ada baris riwayat.
+     * Nomor urut pendaftaran tetap. Bagian lain nomor disusun ulang bila kategori, provinsi,
+     * atau tanggal pendaftaran berubah (FR-004).
      */
     public function ubah(Cavet $cavet, array $data): Cavet
     {
         if ($data['nik'] !== $cavet->nik) {
             $this->pastikanNikBolehDipakai($data['nik'], $cavet->id);
         }
+        $data = $this->siapkanIsian($data);
 
-        return $this->tanganiNikGanda(function () use ($cavet, $data) {
-            $cavet->update($data);
+        return $this->tanganiNikGanda(fn () => DB::transaction(function () use ($cavet, $data) {
+            $cavet->fill($data);
+
+            if ($cavet->nomor_urut_pendaftaran !== null && $cavet->isDirty(['kategori_id', 'provinsi_id', 'tanggal_pendaftaran'])) {
+                $cavet->unsetRelation('kategori')->unsetRelation('provinsi');
+                $cavet->nomor_pendaftaran = NomorPendaftaran::untuk($cavet, $cavet->satuan()->value('kode_pendaftaran'));
+            }
+            $cavet->save();
+
+            // Ahli waris hanya untuk Anumerta. Bila predikat diganti, ahli waris yang sudah diisi dilepas.
+            $cavet->unsetRelation('golongan');
+            if (! $cavet->anumerta()) {
+                $cavet->ahliWaris()->delete();
+            }
 
             return $cavet;
+        }));
+    }
+
+    /**
+     * Ubah predikat dan masa bakti menjadi golongan (FR-024). Predikat tidak disimpan sebagai kolom,
+     * karena jenis veteran diturunkan lewat golongan. Validasi batas masa bakti sudah dijalankan di
+     * SimpanCavetRequest, pemeriksaan di sini hanya pengaman.
+     */
+    private function siapkanIsian(array $data): array
+    {
+        $jenis = JenisVeteran::findOrFail($data['jenis_veteran_id']);
+        $kodeGolongan = Penggolongan::kodeGolongan(
+            $jenis->kode,
+            Penggolongan::totalBulan($data['masa_bakti_tahun'] ?? null, $data['masa_bakti_bulan'] ?? null),
+        );
+
+        if ($kodeGolongan === null) {
+            throw ValidationException::withMessages([
+                'masa_bakti_bulan' => 'Masa bakti belum mencapai golongan terendah ('.Penggolongan::batasTerendah($jenis->kode).').',
+            ]);
+        }
+
+        unset($data['jenis_veteran_id']);
+        $data['golongan_id'] = Golongan::where('jenis_veteran_id', $jenis->id)->where('kode', $kodeGolongan)->value('id');
+
+        // Tanggal meninggal hanya untuk Anumerta.
+        if (! $jenis->anumerta()) {
+            $data['tanggal_meninggal'] = null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Tambah satu ahli waris Cavet Anumerta (FR-025). Data orang disimpan per NIK di tabel ahli_waris,
+     * sama seperti pengajuan ahli waris.
+     *
+     * @param  array{nik: string, nama: string, tanggal_lahir: string, alamat: string, hubungan_keluarga_id: int}  $data
+     */
+    public function tambahAhliWaris(Cavet $cavet, array $data): AhliWarisCavet
+    {
+        $cavet->loadMissing('golongan.jenisVeteran');
+        $jenis = $cavet->golongan?->jenisVeteran;
+
+        if (! $jenis?->anumerta()) {
+            throw ValidationException::withMessages(['nik' => 'Ahli waris hanya diisi untuk cavet berpredikat Anumerta.']);
+        }
+        if ($data['nik'] === $cavet->nik) {
+            throw ValidationException::withMessages(['nik' => 'NIK ahli waris tidak boleh sama dengan NIK pejuang.']);
+        }
+        // Pasal 8 Permenhan 10/2016: Anumerta PKRI tidak didaftarkan oleh orang tua (BR-30).
+        $hubungan = HubunganKeluarga::findOrFail($data['hubungan_keluarga_id']);
+        if ($jenis->kode === 'ANUMERTA_PKRI' && $hubungan->nama === HubunganKeluarga::NAMA_ORANG_TUA) {
+            throw ValidationException::withMessages([
+                'hubungan_keluarga_id' => 'Ahli waris Anumerta PKRI hanya suami atau istri dan anak kandung (Pasal 8 Permenhan 10/2016).',
+            ]);
+        }
+
+        return DB::transaction(function () use ($cavet, $data) {
+            $ahliWaris = AhliWaris::updateOrCreate(
+                ['nik' => $data['nik']],
+                ['nama' => $data['nama'], 'tanggal_lahir' => $data['tanggal_lahir'], 'alamat' => $data['alamat']],
+            );
+
+            if (AhliWarisCavet::where('cavet_id', $cavet->id)->where('ahli_waris_id', $ahliWaris->id)->exists()) {
+                throw ValidationException::withMessages(['nik' => 'Ahli waris dengan NIK ini sudah ada di cavet.']);
+            }
+
+            return AhliWarisCavet::create([
+                'cavet_id' => $cavet->id,
+                'ahli_waris_id' => $ahliWaris->id,
+                'hubungan_keluarga_id' => $data['hubungan_keluarga_id'],
+            ]);
         });
+    }
+
+    // Lepas ahli waris dari cavet. Data orangnya tetap ada karena bisa dipakai pengajuan lain.
+    public function hapusAhliWaris(AhliWarisCavet $ahliWaris): void
+    {
+        $ahliWaris->delete();
     }
 
     // Soft delete. Policy sudah memastikan status DRAFT (BR-10).
@@ -193,16 +312,30 @@ class CavetService
     public function kekurangan(Cavet $cavet): array
     {
         $kurang = [];
+        $cavet->loadMissing('golongan.jenisVeteran');
+        $anumerta = $cavet->anumerta();
 
-        if ($cavet->usul_golongan_id === null) {
-            $kurang[] = 'Usul golongan belum dipilih.';
+        if ($cavet->golongan_id === null) {
+            $kurang[] = 'Predikat dan masa bakti belum lengkap, sehingga golongan belum dapat dihitung.';
         }
         if (blank($cavet->riwayat_perjuangan)) {
             $kurang[] = 'Riwayat perjuangan belum diisi.';
         }
+        // Cavet Anumerta (FR-025).
+        if ($anumerta && $cavet->tanggal_meninggal === null) {
+            $kurang[] = 'Tanggal meninggal pejuang belum diisi.';
+        }
+        if ($anumerta && ! $cavet->ahliWaris()->exists()) {
+            $kurang[] = 'Data ahli waris belum diisi.';
+        }
 
-        $dokumenBelumAda = JenisDokumen::where('peruntukan', PeruntukanDokumen::CAVET)
-            ->where('wajib', true)
+        // Bagian A (wajib), bagian C bila Anumerta, dan surat Dukcapil bila NIK tidak cocok (FR-006, FR-027).
+        $dokumenBelumAda = JenisDokumen::query()
+            ->where(fn ($q) => $q
+                ->where(fn ($q) => $q
+                    ->whereIn('peruntukan', $anumerta ? [PeruntukanDokumen::CAVET, PeruntukanDokumen::CAVET_ANUMERTA] : [PeruntukanDokumen::CAVET])
+                    ->where('wajib', true))
+                ->when(! $cavet->nikCocok(), fn ($q) => $q->orWhere('nama', JenisDokumen::NAMA_DUKCAPIL)))
             ->whereNotIn('id', DokumenCavet::where('cavet_id', $cavet->id)->select('jenis_dokumen_id'))
             ->orderBy('id')
             ->pluck('nama');

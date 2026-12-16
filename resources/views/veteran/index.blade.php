@@ -35,12 +35,13 @@
             $filter->jenis ? ['label' => 'Jenis: '.$labelJenis[$filter->jenis], 'hapus' => $tanpa('jenis')] : null,
             $filter->provinsi ? ['label' => 'Provinsi: '.($pilihanProvinsi->firstWhere('id', $filter->provinsi)?->nama ?? 'tidak dikenal'), 'hapus' => $tanpa('provinsi')] : null,
             $filter->status ? ['label' => 'Status: '.App\Support\FilterVeteran::STATUS[$filter->status], 'hapus' => $tanpa('status')] : null,
+            $filter->kep ? ['label' => 'KEP: '.App\Support\FilterVeteran::KEP[$filter->kep], 'hapus' => $tanpa('kep')] : null,
         ]));
         $kelasPilihan = 'h-11 md:h-9 rounded-md border border-input bg-card px-3 text-sm text-foreground';
     @endphp
 
-    <x-toolbar :action="route('veteran.index')" :cari="$filter->cari" label-cari="Cari NPV atau NIK" :chip="$chip"
-               petunjuk="NPV boleh diketik dengan titik (format XX.XXX.XXX) atau tanpa titik." inputmode="numeric" class="angka-tetap">
+    <x-toolbar :action="route('veteran.index')" :cari="$filter->cari" label-cari="Cari NPV, NIK, atau nomor pendaftaran" :chip="$chip"
+               petunjuk="NPV boleh diketik dengan titik (format XX.XXX.XXX) atau tanpa titik. Nomor pendaftaran ditulis dengan garis miring." class="angka-tetap placeholder:font-sans">
         <label for="jenis" class="sr-only">Jenis veteran</label>
         <select id="jenis" name="jenis" class="{{ $kelasPilihan }}">
             <option value="">Semua jenis</option>
@@ -62,12 +63,19 @@
                 <option value="{{ $kunci }}" @selected($filter->status === $kunci)>{{ $label }}</option>
             @endforeach
         </select>
+        <label for="kep" class="sr-only">Status KEP</label>
+        <select id="kep" name="kep" class="{{ $kelasPilihan }}">
+            <option value="">Semua status KEP</option>
+            @foreach (App\Support\FilterVeteran::KEP as $kunci => $label)
+                <option value="{{ $kunci }}" @selected($filter->kep === $kunci)>{{ $label }}</option>
+            @endforeach
+        </select>
     </x-toolbar>
 
     @if ($veteran->isEmpty())
         <div class="kartu p-4">
             @if ($filter->cari !== '')
-                <p class="font-semibold">Tidak ada veteran dengan NPV atau NIK "{{ $filter->cari }}"{{ $filter->jenis || $filter->provinsi || $filter->status ? ' pada filter yang dipilih' : '' }}.</p>
+                <p class="font-semibold">Tidak ada veteran dengan kata kunci "{{ $filter->cari }}"{{ $filter->jenis || $filter->provinsi || $filter->status || $filter->kep ? ' pada filter yang dipilih' : '' }}.</p>
                 <p class="mt-1 text-sm text-muted-foreground">Periksa angka yang diketik atau pilih Atur ulang untuk menampilkan semua veteran.</p>
             @elseif ($filter->aktif())
                 <p class="font-semibold">Tidak ada veteran pada filter yang dipilih.</p>
@@ -89,6 +97,7 @@
                     <th scope="col">Provinsi domisili</th>
                     <th scope="col">Satuan</th>
                     <th scope="col">Status</th>
+                    <th scope="col">KEP</th>
                     <th scope="col">Aksi</th>
                 </tr>
             </thead>
@@ -106,6 +115,14 @@
                         <td>{{ $baris->cavet->satuan->nama }}</td>
                         <td>
                             <x-status-tag :label="$baris->hidup ? 'Hidup' : 'Meninggal'" :nada="$baris->hidup ? 'ms' : 'draft'" />
+                        </td>
+                        <td class="whitespace-nowrap">
+                            @if ($baris->menungguKep())
+                                {{-- Judul kolom sudah "KEP", jadi tag cukup "Menunggu" agar kolom tetap sempit. --}}
+                                <x-status-tag label="Menunggu" nada="proses" />
+                            @else
+                                {{ $baris->tanggal_kep->translatedFormat('j M Y') }}
+                            @endif
                         </td>
                         <td class="whitespace-nowrap">
                             <x-button varian="tautan" :href="route('veteran.show', $baris)">

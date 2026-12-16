@@ -7,6 +7,7 @@ use App\Enums\TingkatVerifikasi;
 use App\Models\Cavet;
 use App\Models\DokumenCavet;
 use App\Models\JenisDokumen;
+use App\Models\JenisVeteran;
 use App\Models\RiwayatStatusCavet;
 use App\Models\StatusCavet;
 use App\Models\VerifikasiCavet;
@@ -107,10 +108,11 @@ class VerifikasiCavetTest extends TestCase
             ->assertSessionHasErrors('kelengkapan');
 
         $pesan = session('errors')->get('kelengkapan');
-        $this->assertContains('Usul golongan belum dipilih.', $pesan);
+        $this->assertContains('Predikat dan masa bakti belum lengkap, sehingga golongan belum dapat dihitung.', $pesan);
         $this->assertContains('Riwayat perjuangan belum diisi.', $pesan);
         $this->assertContains(
-            'Dokumen wajib belum diunggah: FV-2, Fotokopi surat perintah, SKCK, Fotokopi KTP, Fotokopi KK, Pas foto 4x6 (3 lembar).',
+            // NIK uji tidak cocok dengan tanggal lahir, jadi surat Dukcapil ikut wajib (FR-027).
+            'Dokumen wajib belum diunggah: FV-2, Fotokopi surat perintah, SKCK, Fotokopi KTP, Fotokopi KK, Pas foto 4x6 (3 lembar), Surat keterangan Dukcapil.',
             $pesan,
         );
         $this->assertSame(KodeStatusCavet::DRAFT, $this->kode($cavet));
@@ -233,6 +235,10 @@ class VerifikasiCavetTest extends TestCase
             'kategori_id' => $lama->kategori_id,
             'alamat' => 'Jalan Fiktif Nomor 2',
             'provinsi_id' => $lama->provinsi_id,
+            'tanggal_pendaftaran' => now()->toDateString(),
+            'jenis_veteran_id' => JenisVeteran::where('kode', 'PKRI')->value('id'),
+            'masa_bakti_tahun' => 4,
+            'masa_bakti_bulan' => 0,
         ])->assertSessionHasNoErrors();
 
         $baru = Cavet::where('nik', '3273000000002010')->whereKeyNot($lama->id)->sole();

@@ -99,8 +99,8 @@ Setiap status tampil sebagai komponen `x-status-tag` berisi label manusia dari e
 | Status | Nada (`nada`) |
 |---|---|
 | DRAFT, dan veteran Meninggal | `draft` |
-| DIAJUKAN_KE_TP1, DITERUSKAN_KE_PUSAT, MENUNGGU_PENETAPAN | `proses` |
-| Bukan status. Kotak kekurangan berkas dan peringatan pada dialog konfirmasi | `peringatan` |
+| DIAJUKAN_KE_TP1, DITERUSKAN_KE_PUSAT, MENUNGGU_PENETAPAN, dan veteran Menunggu KEP (bukan status, FR-026) | `proses` |
+| Bukan status. Kotak kekurangan berkas, peringatan NIK tidak cocok (FR-027), dan peringatan pada dialog konfirmasi | `peringatan` |
 | DITOLAK, TMS | `tolak` |
 | MS, DISETUJUI (ahli waris), juga veteran Hidup | `ms` |
 
@@ -108,7 +108,7 @@ Setiap status tampil sebagai komponen `x-status-tag` berisi label manusia dari e
 
 - Keluarga: Inter, dipasang lewat paket npm `@fontsource/inter` supaya berjalan lokal tanpa CDN. Hanya tiga bobot: 400 (isi), 500 (label, menu, tag), 600 (judul). Cadangan: `system-ui, sans-serif`.
 - Skala: judul halaman 24 px (`text-2xl`), judul seksi 16 px (`text-base`), isi dan tabel 14 px (`text-sm`, ukuran dasar `body`), info kecil 12 px (`text-xs`). Tidak ada teks di bawah 12 px. Angka di kartu ringkasan memakai 30 px (`text-3xl`).
-- NIK, NPV, nomor berita acara: font monospasi sistem dengan `font-variant-numeric: tabular-nums` (kelas `angka-tetap`).
+- NIK, NPV, nomor pendaftaran, nomor berita acara: font monospasi sistem dengan `font-variant-numeric: tabular-nums` (kelas `angka-tetap`).
 - Tinggi baris 1,5 untuk isi, 1,3 untuk judul. Panjang baris teks bebas maksimal 70 karakter.
 - Judul dan label memakai huruf kapital di awal kalimat saja. Tidak ada judul semua kapital.
 
@@ -144,14 +144,14 @@ Setiap status tampil sebagai komponen `x-status-tag` berisi label manusia dari e
 - Penanda wajib berupa kata "(wajib)" pada label, bukan hanya tanda bintang.
 - NIK: `inputmode="numeric"`, monospasi, dan dibatasi 16 karakter (`maxlength="16"`) di semua form yang memuat NIK, yaitu form cavet dan form ahli waris (buat pengajuan dan Tambah ahli waris), agar ketikan berhenti di angka ke-16. Server tetap memeriksa 16 digit angka. Kolom pencarian NPV atau NIK tidak ikut dibatasi karena NPV boleh diketik dengan titik. Tanggal memakai input tanggal bawaan peramban.
 - Pilihan golongan dikelompokkan per jenis veteran (`optgroup`), misalnya kelompok "PKRI" berisi Golongan A sampai E. Label opsi memuat jenis, contoh "Golongan A (PKRI)".
-- Pilihan pada form cavet (kategori pemohon, status pendaftar, provinsi domisili, usul golongan) memakai pilihan dengan pencarian: tandai `select` dengan `data-cari`, lalu `app.js` memasang isian teks berpola combobox ARIA di atasnya.
+- Pilihan pada form cavet (kategori pemohon, status pendaftar, provinsi domisili, predikat) memakai pilihan dengan pencarian: tandai `select` dengan `data-cari`, lalu `app.js` memasang isian teks berpola combobox ARIA di atasnya.
   - Mengetik menyaring daftar tanpa membedakan huruf besar dan kecil. Bila tidak ada yang cocok, daftar menulis "Tidak ada pilihan yang cocok."
   - Panah atas dan bawah menyorot pilihan dengan latar `--accent`, Enter memilih tanpa mengirim form, Escape menutup daftar. Pilihan terpilih bercetak tebal.
   - Judul kelompok (`optgroup`) tetap tampil di daftar. Teks petunjuk memakai `--muted-foreground`.
   - Daftar melayang dengan garis `--input` dan bayangan `--shadow-menu`, tinggi maksimum 256 px, dan terbuka ke atas bila ruang di bawah isian kurang dari 280 px agar tidak menutupi tombol simpan.
   - Select asli tetap ada dan tersembunyi, sehingga nilai yang dikirim dan validasi server tidak berubah. Tanpa JavaScript, select biasa yang tampil.
 - Isian kata sandi memakai tombol ikon mata di ujung kanan isian, berlabel "Tampilkan kata sandi" atau "Sembunyikan kata sandi" dengan `aria-pressed`. Ikon berganti menjadi mata dicoret saat kata sandi terlihat. Kata sandi disembunyikan lagi saat form dikirim. Tombol baru muncul bila JavaScript aktif.
-- Form panjang dibagi menjadi bagian berjudul: Data pribadi, Alamat dan domisili, Riwayat perjuangan, Usul golongan, Dokumen. Tombol simpan melekat di bawah.
+- Form panjang dibagi menjadi bagian berjudul: Pendaftaran, Data pribadi, Alamat dan domisili, Predikat dan masa bakti (golongan tampil sebagai pratinjau, dihitung ulang server), Riwayat perjuangan, Dokumen. Tombol simpan melekat di bawah.
 - Isian form cavet mengikuti Q-13 (FV-1 dan FV-2), bukan tampilan sistem referensi.
 
 ### Tabel dan daftar

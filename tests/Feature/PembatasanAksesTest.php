@@ -142,9 +142,9 @@ class PembatasanAksesTest extends TestCase
         // Menu tiap peran berbeda (Appendix C).
         $this->actingAs($this->pengguna('operator.tp2'))
             ->get(route('dashboard'))
-            ->assertSee('Verifikasi berkas')
+            ->assertSee('Penelitian dan penyaringan (litring)')
             ->assertSee('Ajukan ahli waris')
-            ->assertSee('Verifikasi ahli waris')
+            ->assertSee('Litring ahli waris')
             ->assertDontSee('Verifikasi akhir')
             ->assertDontSee('Penetapan ahli waris');
     }

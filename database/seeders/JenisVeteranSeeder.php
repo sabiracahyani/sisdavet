@@ -7,23 +7,22 @@ use App\Models\JenisVeteran;
 use Illuminate\Database\Seeder;
 
 /**
- * Lima jenis veteran untuk dashboard (BR-19, BR-27) dan 21 golongan (PP 67/2014).
- * Pembela lainnya dan Anumerta tidak di-seed. [Perlu Validasi Pusvet]
- * PP 67/2014 telah diubah PP 23/2016 dan PP 31/2018, versi terbaru perlu dicek. [Perlu Validasi Pusvet]
+ * Sepuluh jenis veteran sesuai pilihan predikat sistem Pusvet dan Pasal 2 sampai 4 Permenhan 10/2016 (BR-27).
+ * PKRI dan tiga Pembela bergolongan A sampai E. Perdamaian dan kelima Anumerta hanya golongan A.
+ * Ambang masa bakti tidak disimpan di tabel, tetapi di App\Support\Penggolongan (BR-29).
  */
-// TODO validasi: Q-18
 class JenisVeteranSeeder extends Seeder
 {
     public function run(): void
     {
-        $jenisBergolongan = [
+        $bergolongan = [
             'PKRI' => 'Pejuang Kemerdekaan RI',
             'TRIKORA' => 'Pembela Trikora',
             'DWIKORA' => 'Pembela Dwikora',
             'SEROJA' => 'Pembela Seroja',
         ];
 
-        foreach ($jenisBergolongan as $kode => $nama) {
+        foreach ($bergolongan as $kode => $nama) {
             $jenis = JenisVeteran::updateOrCreate(['kode' => $kode], ['nama' => $nama]);
 
             foreach (['A', 'B', 'C', 'D', 'E'] as $huruf) {
@@ -34,11 +33,18 @@ class JenisVeteranSeeder extends Seeder
             }
         }
 
-        // Perdamaian hanya satu golongan. Kode dan nama resmi belum ada. [Perlu Validasi Pusvet]
-        $perdamaian = JenisVeteran::updateOrCreate(['kode' => 'PERDAMAIAN'], ['nama' => 'Perdamaian RI']);
-        Golongan::updateOrCreate(
-            ['jenis_veteran_id' => $perdamaian->id, 'kode' => 'TUNGGAL'],
-            ['nama' => 'Golongan tunggal'],
-        );
+        $golonganA = [
+            'PERDAMAIAN' => 'Perdamaian RI',
+            'ANUMERTA_PKRI' => 'Anumerta PKRI',
+            'ANUMERTA_TRIKORA' => 'Anumerta Trikora',
+            'ANUMERTA_DWIKORA' => 'Anumerta Dwikora',
+            'ANUMERTA_SEROJA' => 'Anumerta Seroja',
+            'ANUMERTA_PERDAMAIAN' => 'Anumerta Perdamaian',
+        ];
+
+        foreach ($golonganA as $kode => $nama) {
+            $jenis = JenisVeteran::updateOrCreate(['kode' => $kode], ['nama' => $nama]);
+            Golongan::updateOrCreate(['jenis_veteran_id' => $jenis->id, 'kode' => 'A'], ['nama' => 'Golongan A']);
+        }
     }
 }

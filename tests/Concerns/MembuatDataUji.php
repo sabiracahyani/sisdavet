@@ -54,12 +54,19 @@ trait MembuatDataUji
      */
     protected function lengkapiCavetUji(Cavet $cavet): Cavet
     {
+        // Predikat PKRI dengan masa bakti 4 tahun, golongan A (Pasal 4 Permenhan 10/2016).
         $cavet->update([
-            'usul_golongan_id' => Golongan::value('id'),
+            'golongan_id' => $this->golonganUji('PKRI', 'A'),
+            'masa_bakti_tahun' => 4,
+            'masa_bakti_bulan' => 0,
             'riwayat_perjuangan' => 'Riwayat perjuangan fiktif untuk pengujian.',
         ]);
 
-        JenisDokumen::where('peruntukan', PeruntukanDokumen::CAVET)->where('wajib', true)->pluck('id')
+        // Surat Dukcapil ikut wajib bila NIK tidak cocok dengan tanggal lahir (FR-027).
+        JenisDokumen::where(fn ($q) => $q
+            ->where(fn ($q) => $q->where('peruntukan', PeruntukanDokumen::CAVET)->where('wajib', true))
+            ->when(! $cavet->nikCocok(), fn ($q) => $q->orWhere('nama', JenisDokumen::NAMA_DUKCAPIL)))
+            ->pluck('id')
             ->each(fn ($idJenis) => DokumenCavet::create([
                 'cavet_id' => $cavet->id,
                 'jenis_dokumen_id' => $idJenis,
@@ -70,6 +77,13 @@ trait MembuatDataUji
             ]));
 
         return $cavet;
+    }
+
+    protected function golonganUji(string $kodeJenis, string $kodeGolongan): int
+    {
+        return Golongan::where('kode', $kodeGolongan)
+            ->whereHas('jenisVeteran', fn ($q) => $q->where('kode', $kodeJenis))
+            ->value('id');
     }
 
     /**
@@ -91,7 +105,7 @@ trait MembuatDataUji
 
         return Veteran::create([
             'cavet_id' => $cavet->id,
-            'golongan_id' => Golongan::value('id'),
+            'golongan_id' => $this->golonganUji('PKRI', 'A'),
             'npv' => $npv,
             'hidup' => true,
         ]);

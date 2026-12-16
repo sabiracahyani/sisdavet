@@ -21,7 +21,7 @@
 
     <x-page-header :judul="$cavet->nama" :keterangan="'NIK '.$cavet->nik.', '.$cavet->satuan->nama">
         <x-slot:remah>
-            <a href="{{ route('verifikasi.index') }}" class="text-primary hover:underline">Verifikasi berkas</a>
+            <a href="{{ route('verifikasi.index') }}" class="text-primary hover:underline">Penelitian dan penyaringan (litring)</a>
             <span aria-hidden="true">/</span> {{ $cavet->nama }}
         </x-slot:remah>
         <x-slot:lencana><x-status-tag :status="$status" /></x-slot:lencana>

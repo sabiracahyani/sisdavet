@@ -5,8 +5,11 @@ namespace Database\Seeders;
 use App\Enums\HasilPenetapan;
 use App\Enums\JenisKelamin;
 use App\Enums\KodeStatusCavet;
+use App\Models\AhliWaris;
+use App\Models\AhliWarisCavet;
 use App\Models\Cavet;
 use App\Models\Golongan;
+use App\Models\HubunganKeluarga;
 use App\Models\JenisVeteran;
 use App\Models\Kategori;
 use App\Models\PenetapanCavet;
@@ -17,13 +20,18 @@ use App\Models\Satuan;
 use App\Models\StatusCavet;
 use App\Models\Veteran;
 use App\Services\PenetapanService;
+use App\Support\NomorPendaftaran;
+use App\Support\Penggolongan;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * Data veteran demo FIKTIF untuk dashboard (Sprint 5): lintas provinsi domisili, hidup dan meninggal, lima jenis.
+ * Data veteran demo FIKTIF untuk dashboard (Sprint 5): lintas provinsi domisili, hidup dan meninggal, enam kelompok jenis.
+ * Versi 1.3: nomor pendaftaran dari penghitung satuan, masa bakti sesuai golongan, sebagian veteran masih menunggu KEP,
+ * dan beberapa Cavet Anumerta yang langsung tercatat meninggal.
  * NIK diawali 99 (bukan kode provinsi mana pun) dan nama berpola "Veteran Contoh NN" agar jelas fiktif.
  * Domisili sengaja tidak selalu sama dengan provinsi satuan pendaftar, untuk memperlihatkan keputusan D-6.
  * Riwayat hanya memuat langkah terakhir (penetapan MS) dengan catatan bahwa barisnya data demo.
@@ -39,8 +47,8 @@ class DemoVeteranSeeder extends Seeder
         'TP-II Malang (contoh)' => ['JAWA TIMUR' => 5, 'D.I. YOGYAKARTA' => 2, 'SULAWESI SELATAN' => 1],
     ];
 
-    /** Pola jenis veteran berulang, supaya kelima jenis muncul dengan jumlah berbeda. */
-    private const POLA_JENIS = ['PKRI', 'PKRI', 'TRIKORA', 'DWIKORA', 'SEROJA', 'PKRI', 'PERDAMAIAN', 'TRIKORA'];
+    /** Pola jenis veteran berulang, supaya keenam kelompok muncul dengan jumlah berbeda. */
+    private const POLA_JENIS = ['PKRI', 'PKRI', 'TRIKORA', 'DWIKORA', 'SEROJA', 'PKRI', 'PERDAMAIAN', 'TRIKORA', 'ANUMERTA_DWIKORA', 'PKRI', 'ANUMERTA_PKRI'];
 
     public function run(PenetapanService $penetapan): void
     {
@@ -55,12 +63,13 @@ class DemoVeteranSeeder extends Seeder
         $kategoriAd = Kategori::where('kode', 'AD')->firstOrFail();
         $golongan = Golongan::with('jenisVeteran:id,kode')->get()->groupBy('jenisVeteran.kode');
         $jenisAda = JenisVeteran::pluck('kode')->all();
+        $hubunganIstri = HubunganKeluarga::where('nama', '!=', HubunganKeluarga::NAMA_ORANG_TUA)->orderBy('id')->value('id');
 
         // Aman dijalankan ulang: NIK demo yang sudah ada dilewati.
         $nikAda = array_flip(Cavet::withTrashed()->where('nik', 'like', '9900000000%')->pluck('nik')->all());
 
         // Satu transaksi untuk seluruh data demo agar jumlah perjalanan ke basis data (Neon) sedikit.
-        DB::transaction(function () use ($penetapan, $admin, $statusMs, $statusMenunggu, $kategoriUmum, $kategoriAd, $golongan, $jenisAda, $nikAda) {
+        DB::transaction(function () use ($penetapan, $admin, $statusMs, $statusMenunggu, $kategoriUmum, $kategoriAd, $golongan, $jenisAda, $nikAda, $hubunganIstri) {
             $nomor = 0;
 
             foreach (self::SEBARAN as $namaSatuan => $perProvinsi) {
@@ -82,17 +91,37 @@ class DemoVeteranSeeder extends Seeder
                             throw new RuntimeException("Jenis veteran {$kodeJenis} belum di-seed.");
                         }
                         $pilihanGolongan = $golongan[$kodeJenis];
-                        $golonganId = $pilihanGolongan[$nomor % $pilihanGolongan->count()]->id;
+                        $golonganTerpilih = $pilihanGolongan[$nomor % $pilihanGolongan->count()];
+                        $golonganId = $golonganTerpilih->id;
+                        $anumerta = str_starts_with($kodeJenis, JenisVeteran::AWALAN_ANUMERTA);
+                        // Masa bakti tepat di ambang golongan terpilih. Predikat tanpa ambang (Perdamaian) diberi 2 tahun,
+                        // Anumerta tanpa masa bakti.
+                        $masaBakti = match (true) {
+                            ! Penggolongan::butuhMasaBakti($kodeJenis) => null,
+                            Penggolongan::selaluA($kodeJenis) => 24,
+                            default => Penggolongan::ambang()[$kodeJenis][$golonganTerpilih->kode],
+                        };
 
                         $kategori = $nomor % 10 === 5 ? $kategoriAd : $kategoriUmum;
+                        $tahunSidang = 2024 + $nomor % 3;
+                        $tanggalDaftar = Carbon::create($tahunSidang, 1 + $nomor % 9, 10);
+
+                        // Nomor urut berjalan per tempat pendaftaran (FR-023).
+                        $satuan->increment('nomor_urut_pendaftaran');
 
                         $cavet = Cavet::create([
                             'satuan_id' => $satuan->id,
                             // Sebagian kecil kategori AD agar NPV berawalan kategori ikut terlihat.
                             'kategori_id' => $kategori->id,
                             'provinsi_id' => $provinsi->id,
-                            'usul_golongan_id' => $golonganId,
+                            'golongan_id' => $golonganId,
                             'status_cavet_id' => $statusMs,
+                            'nomor_urut_pendaftaran' => $satuan->nomor_urut_pendaftaran,
+                            'nomor_pendaftaran' => NomorPendaftaran::susun($kategori->awalan_npv ?? $provinsi->kode_npv, $satuan->kode_pendaftaran, $satuan->nomor_urut_pendaftaran, $tanggalDaftar),
+                            'tanggal_pendaftaran' => $tanggalDaftar->toDateString(),
+                            'masa_bakti_tahun' => $masaBakti === null ? null : intdiv($masaBakti, 12),
+                            'masa_bakti_bulan' => $masaBakti === null ? null : $masaBakti % 12,
+                            'tanggal_meninggal' => $anumerta ? '1995-08-17' : null,
                             'nik' => $nik,
                             'nama' => 'Veteran Contoh '.str_pad((string) $nomor, 2, '0', STR_PAD_LEFT),
                             'tempat_lahir' => 'Kota Contoh',
@@ -110,8 +139,7 @@ class DemoVeteranSeeder extends Seeder
                             'catatan' => 'Data demo fiktif dari seeder.',
                         ]);
 
-                        // Tahun sidang dibuat bervariasi (2024 sampai 2026) agar filter tahun di dashboard terlihat.
-                        $tahunSidang = 2024 + $nomor % 3;
+                        // Tahun sidang dibuat bervariasi (2024 sampai 2026); KEP terbit sebulan sesudahnya.
                         PenetapanCavet::create([
                             'cavet_id' => $cavet->id,
                             'pengguna_id' => $admin->id,
@@ -123,13 +151,30 @@ class DemoVeteranSeeder extends Seeder
                         // Relasi dipasang langsung agar terbitkanNpv tidak memuatnya ulang.
                         $cavet->setRelation('kategori', $kategori)->setRelation('provinsi', $provinsi);
 
-                        // Tanggal meninggal dibiarkan kosong sampai D-5 diputuskan.
-                        Veteran::create([
+                        // Sebagian penetapan 2026 belum punya KEP, agar kartu "Menunggu KEP" terisi.
+                        $punyaKep = ! ($tahunSidang === 2026 && $nomor % 2 === 0);
+                        $veteran = Veteran::create([
                             'cavet_id' => $cavet->id,
                             'golongan_id' => $golonganId,
                             'npv' => $penetapan->terbitkanNpv($cavet),
-                            'hidup' => $nomor % 4 !== 3,
+                            'hidup' => ! $anumerta && $nomor % 4 !== 3,
+                            'tanggal_meninggal' => $anumerta ? '1995-08-17' : null,
+                            'nomor_kep' => $punyaKep ? "KEP/CONTOH/{$tahunSidang}" : null,
+                            'tanggal_kep' => $punyaKep ? "{$tahunSidang}-12-20" : null,
+                            'nomor_urut_kep' => $punyaKep ? $nomor : null,
                         ]);
+
+                        if ($anumerta) {
+                            $ahliWaris = AhliWaris::firstOrCreate(
+                                ['nik' => '9800000000'.str_pad((string) $nomor, 6, '0', STR_PAD_LEFT)],
+                                ['nama' => 'Ahli Waris Contoh '.str_pad((string) $nomor, 2, '0', STR_PAD_LEFT), 'tanggal_lahir' => '1960-01-01', 'alamat' => 'Alamat fiktif ahli waris'],
+                            );
+                            AhliWarisCavet::create([
+                                'cavet_id' => $cavet->id,
+                                'ahli_waris_id' => $ahliWaris->id,
+                                'hubungan_keluarga_id' => $hubunganIstri,
+                            ]);
+                        }
                     }
                 }
             }

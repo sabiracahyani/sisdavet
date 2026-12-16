@@ -21,7 +21,8 @@
             // Fokus papan ketik ditandai pada seluruh kartu, bukan hanya pada teks label.
             'transition-colors duration-150 hover:border-input has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring' => $bertaut,
         ])>
-            <dt class="text-sm font-medium text-foreground">
+            {{-- Di satu baris (xl) kartu sempit dan sebagian label terlipat; tinggi dua baris membuat angka sejajar. --}}
+            <dt class="text-sm font-medium text-foreground xl:min-h-[2lh]">
                 @if ($bertaut)
                     <a href="{{ $i['href'] }}" class="after:absolute after:inset-0 focus-visible:outline-none">{{ $i['label'] }}</a>
                 @else

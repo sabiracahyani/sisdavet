@@ -8,6 +8,7 @@ use App\Models\Pengguna;
 use App\Models\Provinsi;
 use App\Models\Satuan;
 use App\Models\StatusCavet;
+use App\Models\Veteran;
 use App\Support\PetaProvinsi;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -21,23 +22,46 @@ use Illuminate\Support\Facades\DB;
  */
 class DashboardService
 {
-    /** Urutan jenis veteran di ubin dan tabel (BR-19). */
-    public const URUTAN_JENIS = ['PKRI', 'TRIKORA', 'DWIKORA', 'SEROJA', 'PERDAMAIAN'];
+    /**
+     * Urutan kelompok jenis veteran di ubin dan tabel (BR-19). Kelima predikat Anumerta dijumlahkan
+     * dalam kelompok ANUMERTA karena Pasal 3 Permenhan 10/2016 menjadikan Anumerta jenis tersendiri.
+     */
+    public const URUTAN_JENIS = ['PKRI', 'TRIKORA', 'DWIKORA', 'SEROJA', 'PERDAMAIAN', 'ANUMERTA'];
 
-    /** Label pendek jenis veteran sesuai penyebutan di DESIGN.md bagian Dashboard. */
+    /** Label pendek kelompok sesuai penyebutan di DESIGN.md bagian Dashboard. */
     public const LABEL_JENIS = [
         'PKRI' => 'PKRI',
         'TRIKORA' => 'Trikora',
         'DWIKORA' => 'Dwikora',
         'SEROJA' => 'Seroja',
         'PERDAMAIAN' => 'Perdamaian',
+        'ANUMERTA' => 'Anumerta',
     ];
+
+    /** Keterangan di bawah angka ubin ringkasan. */
+    public const NAMA_JENIS = [
+        'PKRI' => 'Pejuang Kemerdekaan RI',
+        'TRIKORA' => 'Pembela Trikora',
+        'DWIKORA' => 'Pembela Dwikora',
+        'SEROJA' => 'Pembela Seroja',
+        'PERDAMAIAN' => 'Perdamaian RI',
+        'ANUMERTA' => 'Lima predikat Anumerta',
+    ];
+
+    /** Ekspresi SQL kode kelompok dari jenis_veteran.kode. */
+    public const SQL_KELOMPOK = "case when jenis_veteran.kode like 'ANUMERTA\\_%' then 'ANUMERTA' else jenis_veteran.kode end";
+
+    /** Kelompok dashboard untuk satu kode jenis veteran. */
+    public static function kelompok(string $kodeJenis): string
+    {
+        return JenisVeteran::kodeAnumerta($kodeJenis) ? 'ANUMERTA' : $kodeJenis;
+    }
 
     /**
      * Jumlah veteran per provinsi domisili dan per jenis, dalam satu query.
      *
      * @param  bool|null  $hidup  true hanya hidup, false hanya meninggal, null semua
-     * @param  int|null  $tahun  tahun penetapan MS (tanggal sidang), null semua tahun
+     * @param  int|null  $tahun  tahun KEP Menhan (tanggal_kep), null semua tahun termasuk yang menunggu KEP
      * @return Collection<int, object{provinsi_id: int, kode_jenis: string, jumlah: int}>
      */
     public function hitungVeteran(Pengguna $pengguna, ?bool $hidup, ?int $tahun = null): Collection
@@ -51,13 +75,11 @@ class DashboardService
             ->whereNull('cavet.deleted_at')
             ->when($idSatuan !== null, fn ($q) => $q->whereIn('cavet.satuan_id', $idSatuan))
             ->when($hidup !== null, fn ($q) => $q->where('veteran.hidup', $hidup))
-            // Tahun diambil dari tanggal sidang penetapan MS yang melahirkan data veteran.
-            // TODO validasi: dasar tahun (tanggal sidang atau tanggal KEP) belum dikonfirmasi Pusvet.
-            ->when($tahun !== null, fn ($q) => $q
-                ->join('penetapan_cavet', 'penetapan_cavet.cavet_id', '=', 'cavet.id')
-                ->whereYear('penetapan_cavet.tanggal_sidang', $tahun))
-            ->groupBy('cavet.provinsi_id', 'jenis_veteran.kode')
-            ->get(['cavet.provinsi_id', 'jenis_veteran.kode as kode_jenis', DB::raw('count(*) as jumlah')])
+            // Tahun diambil dari tanggal KEP Menhan (keputusan Pusvet, 16 Desember 2026). Veteran yang belum
+            // punya KEP hanya terhitung pada "Semua tahun" (FR-016).
+            ->when($tahun !== null, fn ($q) => $q->whereYear('veteran.tanggal_kep', $tahun))
+            ->groupByRaw('cavet.provinsi_id, '.self::SQL_KELOMPOK)
+            ->get(['cavet.provinsi_id', DB::raw(self::SQL_KELOMPOK.' as kode_jenis'), DB::raw('count(*) as jumlah')])
             ->map(function ($baris) {
                 $baris->jumlah = (int) $baris->jumlah;
 
@@ -80,9 +102,7 @@ class DashboardService
     public function untuk(Pengguna $pengguna, ?bool $hidup, ?int $tahun = null): array
     {
         $hitungan = $this->hitungVeteran($pengguna, $hidup, $tahun);
-        $jenis = JenisVeteran::whereIn('kode', self::URUTAN_JENIS)->get(['id', 'kode', 'nama'])
-            ->sortBy(fn ($j) => array_search($j->kode, self::URUTAN_JENIS, true))
-            ->values();
+        $jenis = collect(self::URUTAN_JENIS)->map(fn (string $kode) => (object) ['kode' => $kode, 'nama' => self::NAMA_JENIS[$kode]]);
 
         $ringkasan = array_fill_keys(self::URUTAN_JENIS, 0);
         foreach ($hitungan as $baris) {
@@ -99,11 +119,22 @@ class DashboardService
             'provinsi' => $provinsi,
             'ambang' => PetaProvinsi::ambang($maksimum),
             'cavetPerStatus' => $this->cavetPerStatus($pengguna),
+            'menungguKep' => $this->jumlahMenungguKep($pengguna, $hidup),
         ];
     }
 
+    /** Veteran ber-NPV dalam cakupan yang KEP-nya belum dicatat (FR-016, FR-026). Tidak bergantung filter tahun. */
+    public function jumlahMenungguKep(Pengguna $pengguna, ?bool $hidup): int
+    {
+        return Veteran::dalamCakupan($pengguna)
+            ->whereNull('tanggal_kep')
+            ->whereHas('cavet')
+            ->when($hidup !== null, fn ($q) => $q->where('hidup', $hidup))
+            ->count();
+    }
+
     /**
-     * Tahun penetapan yang punya veteran dalam cakupan pengguna, terbaru dulu. Dipakai sebagai pilihan filter.
+     * Tahun KEP yang punya veteran dalam cakupan pengguna, terbaru dulu. Dipakai sebagai pilihan filter.
      *
      * @return int[]
      */
@@ -113,10 +144,10 @@ class DashboardService
 
         return DB::table('veteran')
             ->join('cavet', 'cavet.id', '=', 'veteran.cavet_id')
-            ->join('penetapan_cavet', 'penetapan_cavet.cavet_id', '=', 'cavet.id')
             ->whereNull('cavet.deleted_at')
+            ->whereNotNull('veteran.tanggal_kep')
             ->when($idSatuan !== null, fn ($q) => $q->whereIn('cavet.satuan_id', $idSatuan))
-            ->selectRaw('distinct extract(year from penetapan_cavet.tanggal_sidang)::int as tahun')
+            ->selectRaw('distinct extract(year from veteran.tanggal_kep)::int as tahun')
             ->orderByDesc('tahun')
             ->pluck('tahun')
             ->map(fn ($t) => (int) $t)

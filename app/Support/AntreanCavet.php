@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 /**
  * Daftar antrean cavet untuk satu atau beberapa status: dalam cakupan pengguna,
- * pencarian nama atau NIK, urut dari yang paling lama menunggu, jumlah baris per halaman lewat PerHalaman.
+ * pencarian nama, NIK, atau nomor pendaftaran, urut dari yang paling lama menunggu, jumlah baris per halaman lewat PerHalaman.
  * Dipakai antrean verifikasi TP, verifikasi akhir, dan penetapan.
  */
 class AntreanCavet
@@ -26,7 +26,9 @@ class AntreanCavet
             ->with(['satuan:id,nama', 'status'])
             ->when($cari !== '', function ($q) use ($cari) {
                 $pola = addcslashes($cari, '%_\\');
-                $q->where(fn ($q) => $q->where('nama', 'ilike', "%{$pola}%")->orWhere('nik', 'like', "{$pola}%"));
+                $q->where(fn ($q) => $q->where('nama', 'ilike', "%{$pola}%")
+                    ->orWhere('nik', 'like', "{$pola}%")
+                    ->orWhere('nomor_pendaftaran', 'ilike', "%{$pola}%"));
             })
             ->oldest('updated_at')
             ->oldest('id')

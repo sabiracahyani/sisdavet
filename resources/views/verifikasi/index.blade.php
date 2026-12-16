@@ -1,12 +1,12 @@
 {{--
     Antrean verifikasi berkas (FR-009). TP-II: DRAFT di satuannya. TP-I: DIAJUKAN_KE_TP1 dari TP-II di bawahnya.
 --}}
-<x-layouts.app judul="Verifikasi berkas">
+<x-layouts.app judul="Penelitian dan penyaringan (litring)">
     @php
         $tp1 = auth()->user()->punyaPeran(App\Enums\KodePeran::TP1);
     @endphp
 
-    <x-page-header judul="Verifikasi berkas"
+    <x-page-header judul="Penelitian dan penyaringan (litring)"
                    :keterangan="$tp1
                        ? 'Cavet yang diajukan TP-II di bawah satuan Anda.'
                        : 'Cavet draft yang siap diperiksa.'" />

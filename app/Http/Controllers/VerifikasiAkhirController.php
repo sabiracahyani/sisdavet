@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\KodeStatusCavet;
-use App\Enums\PeruntukanDokumen;
 use App\Models\Cavet;
 use App\Models\JenisDokumen;
 use App\Support\AntreanCavet;
@@ -28,11 +27,11 @@ class VerifikasiAkhirController extends Controller
     {
         Gate::authorize('verifikasiAkhir', $cavet);
 
-        $cavet->load(['satuan:id,nama', 'kategori', 'provinsi', 'usulGolongan.jenisVeteran', 'status', 'dokumen.jenisDokumen']);
+        $cavet->load(['satuan:id,nama', 'kategori', 'provinsi', 'golongan.jenisVeteran', 'ahliWaris.ahliWaris', 'ahliWaris.hubunganKeluarga', 'status', 'dokumen.jenisDokumen']);
 
         return view('verifikasi-akhir.show', [
             'cavet' => $cavet,
-            'jenisDokumen' => JenisDokumen::where('peruntukan', PeruntukanDokumen::CAVET)->orderBy('id')->get(),
+            'jenisDokumen' => JenisDokumen::untukCavet($cavet),
         ]);
     }
 

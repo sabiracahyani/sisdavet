@@ -3,10 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Enums\KodeStatusCavet;
-use App\Enums\PeruntukanDokumen;
 use App\Http\Requests\TetapkanHasilRequest;
 use App\Models\Cavet;
-use App\Models\Golongan;
 use App\Models\JenisDokumen;
 use App\Support\AntreanCavet;
 use App\Services\PenetapanService;
@@ -30,13 +28,11 @@ class PenetapanController extends Controller
     {
         Gate::authorize('tetapkan', $cavet);
 
-        $cavet->load(['satuan:id,nama', 'kategori', 'provinsi', 'usulGolongan.jenisVeteran', 'status', 'dokumen.jenisDokumen']);
+        $cavet->load(['satuan:id,nama', 'kategori', 'provinsi', 'golongan.jenisVeteran', 'ahliWaris.ahliWaris', 'ahliWaris.hubunganKeluarga', 'status', 'dokumen.jenisDokumen']);
 
         return view('penetapan.show', [
             'cavet' => $cavet,
-            'jenisDokumen' => JenisDokumen::where('peruntukan', PeruntukanDokumen::CAVET)->orderBy('id')->get(),
-            'golonganPerJenis' => Golongan::with('jenisVeteran')->orderBy('jenis_veteran_id')->orderBy('kode')->get()
-                ->groupBy(fn (Golongan $g) => $g->jenisVeteran->kode),
+            'jenisDokumen' => JenisDokumen::untukCavet($cavet),
         ]);
     }
 

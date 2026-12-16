@@ -22,9 +22,9 @@ class Golongan extends Model
         return $this->hasMany(Veteran::class, 'golongan_id');
     }
 
-    // Cavet yang mengusulkan golongan ini.
-    public function cavetPengusul(): HasMany
+    // Cavet dengan golongan hasil hitungan ini (FR-024).
+    public function cavet(): HasMany
     {
-        return $this->hasMany(Cavet::class, 'usul_golongan_id');
+        return $this->hasMany(Cavet::class, 'golongan_id');
     }
 }

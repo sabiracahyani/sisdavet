@@ -24,13 +24,14 @@ class Veteran extends Model
         return $query->whereHas('cavet', fn (Builder $cavet) => $cavet->whereIn('satuan_id', $idSatuan));
     }
 
-    protected $fillable = ['cavet_id', 'golongan_id', 'npv', 'hidup', 'tanggal_meninggal'];
+    protected $fillable = ['cavet_id', 'golongan_id', 'npv', 'hidup', 'tanggal_meninggal', 'nomor_kep', 'tanggal_kep', 'nomor_urut_kep'];
 
     protected function casts(): array
     {
         return [
             'hidup' => 'boolean',
             'tanggal_meninggal' => 'date',
+            'tanggal_kep' => 'date',
         ];
     }
 
@@ -50,6 +51,12 @@ class Veteran extends Model
 
             return substr($npv, 0, 2).'.'.substr($npv, 2, 3).'.'.substr($npv, 5, 3);
         });
+    }
+
+    /** KEP Menhan belum dicatat (FR-026). */
+    public function menungguKep(): bool
+    {
+        return $this->tanggal_kep === null;
     }
 
     public function cavet(): BelongsTo

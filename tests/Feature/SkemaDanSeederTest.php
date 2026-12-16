@@ -31,9 +31,10 @@ class SkemaDanSeederTest extends TestCase
         'pengguna', 'cavet', 'dokumen_cavet', 'riwayat_status_cavet', 'verifikasi_cavet',
         'penetapan_cavet', 'veteran', 'urutan_npv', 'pengajuan_ahli_waris', 'ahli_waris',
         'detail_pengajuan_ahli_waris', 'dokumen_pengajuan', 'riwayat_status_pengajuan', 'verifikasi_pengajuan',
+        'ahli_waris_cavet',
     ];
 
-    public function test_basis_data_berisi_tepat_24_tabel_sesuai_erd(): void
+    public function test_basis_data_berisi_tepat_25_tabel_sesuai_erd(): void
     {
         // Tabel "migrations" milik Laravel tidak dihitung.
         $tabel = collect(DB::select(
@@ -43,7 +44,7 @@ class SkemaDanSeederTest extends TestCase
 
         $harapan = collect(self::TABEL_ERD)->sort()->values()->all();
 
-        $this->assertCount(24, $tabel);
+        $this->assertCount(25, $tabel);
         $this->assertSame($harapan, $tabel);
     }
 
@@ -51,10 +52,11 @@ class SkemaDanSeederTest extends TestCase
     {
         $this->assertSame(3, DB::table('peran')->count());
         $this->assertSame(38, DB::table('provinsi')->count());
-        $this->assertSame(5, DB::table('kategori')->count());
-        $this->assertSame(5, DB::table('jenis_veteran')->count());
-        $this->assertSame(21, DB::table('golongan')->count());
-        $this->assertSame(18, DB::table('jenis_dokumen')->count());
+        // Versi 1.3: kategori PNS, sepuluh predikat (BR-27), golongan A sampai E hanya untuk empat predikat berambang.
+        $this->assertSame(6, DB::table('kategori')->count());
+        $this->assertSame(10, DB::table('jenis_veteran')->count());
+        $this->assertSame(26, DB::table('golongan')->count());
+        $this->assertSame(28, DB::table('jenis_dokumen')->count());
         $this->assertSame(3, DB::table('hubungan_keluarga')->count());
         // Tanpa DIKEMBALIKAN sejak PRD 1.2.
         $this->assertSame(7, DB::table('status_cavet')->count());

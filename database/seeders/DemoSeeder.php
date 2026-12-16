@@ -34,8 +34,9 @@ class DemoSeeder extends Seeder
 
         // Provinsi dipilih dari data seeder, bukan dikarang.
         $susunan = [
-            'JAWA BARAT' => ['TP-I Jawa Barat (contoh)', ['TP-II Bandung (contoh)', 'TP-II Bogor (contoh)']],
-            'JAWA TIMUR' => ['TP-I Jawa Timur (contoh)', ['TP-II Surabaya (contoh)', 'TP-II Malang (contoh)']],
+            // Nama TP-II => kode tempat pendaftaran fiktif (FR-023).
+            'JAWA BARAT' => ['TP-I Jawa Barat (contoh)', ['TP-II Bandung (contoh)' => 'BANDUNG', 'TP-II Bogor (contoh)' => 'BOGOR']],
+            'JAWA TIMUR' => ['TP-I Jawa Timur (contoh)', ['TP-II Surabaya (contoh)' => 'SURABAYA', 'TP-II Malang (contoh)' => 'MALANG']],
         ];
 
         $tpSatu = [];
@@ -50,10 +51,10 @@ class DemoSeeder extends Seeder
             );
             $tpSatu[] = $induk;
 
-            foreach ($daftarTpDua as $namaTpDua) {
+            foreach ($daftarTpDua as $namaTpDua => $kodeTempat) {
                 $tpDua[] = Satuan::updateOrCreate(
                     ['nama' => $namaTpDua],
-                    ['tingkat' => TingkatSatuan::TP2, 'induk_id' => $induk->id, 'provinsi_id' => $provinsi->id],
+                    ['tingkat' => TingkatSatuan::TP2, 'induk_id' => $induk->id, 'provinsi_id' => $provinsi->id, 'kode_pendaftaran' => $kodeTempat],
                 );
             }
         }

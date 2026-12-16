@@ -6,7 +6,7 @@
 @php
     $chip = $cari !== '' ? [['label' => 'Kata kunci: '.$cari, 'hapus' => request()->fullUrlWithoutQuery(['cari', 'page'])]] : [];
 @endphp
-<x-toolbar :action="route($ruteIndex)" :cari="$cari" label-cari="Cari nama atau NIK" :chip="$chip" />
+<x-toolbar :action="route($ruteIndex)" :cari="$cari" label-cari="Cari nama, NIK, atau nomor pendaftaran" :chip="$chip" />
 
 @if ($cavet->isEmpty())
     <div class="kartu p-4">
@@ -23,6 +23,7 @@
         <thead>
             <tr>
                 <th scope="col">Nama</th>
+                <th scope="col">Nomor pendaftaran</th>
                 <th scope="col">NIK</th>
                 <th scope="col">Satuan</th>
                 <th scope="col">Status</th>
@@ -34,6 +35,7 @@
             @foreach ($cavet as $baris)
                 <tr>
                     <td class="font-medium">{{ $baris->nama }}</td>
+                    <td class="angka-tetap whitespace-nowrap">{{ $baris->nomor_pendaftaran ?? '-' }}</td>
                     <td class="angka-tetap whitespace-nowrap">{{ $baris->nik }}</td>
                     <td>{{ $baris->satuan->nama }}</td>
                     <td><x-status-tag :status="$baris->status->kode" /></td>

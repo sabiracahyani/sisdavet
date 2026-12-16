@@ -17,7 +17,7 @@
         ]));
     @endphp
 
-    <x-toolbar :action="route('cavet.index')" :cari="$cari" label-cari="Cari nama atau NIK" :chip="$chip">
+    <x-toolbar :action="route('cavet.index')" :cari="$cari" label-cari="Cari nama, NIK, atau nomor pendaftaran" :chip="$chip">
         <label for="status" class="sr-only">Status</label>
         <select id="status" name="status" class="h-11 md:h-9 rounded-md border border-input bg-card px-3 text-sm text-foreground">
             <option value="">Semua status</option>
@@ -47,6 +47,7 @@
             <thead>
                 <tr>
                     <th scope="col">Nama</th>
+                    <th scope="col">Nomor pendaftaran</th>
                     <th scope="col">NIK</th>
                     <th scope="col">Satuan</th>
                     <th scope="col">Status</th>
@@ -57,6 +58,7 @@
                 @foreach ($cavet as $baris)
                     <tr>
                         <td class="font-medium">{{ $baris->nama }}</td>
+                        <td class="angka-tetap whitespace-nowrap">{{ $baris->nomor_pendaftaran ?? '-' }}</td>
                         <td class="angka-tetap whitespace-nowrap">{{ $baris->nik }}</td>
                         <td>{{ $baris->satuan->nama }}</td>
                         <td>

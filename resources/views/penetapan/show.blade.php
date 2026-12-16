@@ -1,6 +1,7 @@
 {{--
     Pencatatan hasil sidang (DESIGN.md, layar penetapan; FR-013, FR-014).
-    MS: golongan terisi awal dengan usulan TP-II. TMS: alasan, hanya terlihat Admin Pusat.
+    MS: masa bakti terisi awal dari isian TP-II dan boleh dikoreksi; golongan dihitung ulang (FR-013, FR-024).
+    TMS: alasan, hanya terlihat Admin Pusat.
     Dialog konfirmasi merangkum hasil dan menyebut bahwa hasil tidak dapat diubah.
 --}}
 <x-layouts.app :judul="'Penetapan '.$cavet->nama">
@@ -8,9 +9,7 @@
         $hasilLama = old('hasil');
         $kelasIsian = fn (string $nama) => 'block w-full rounded-md border bg-card px-3 text-sm text-foreground '
             .($errors->has($nama) ? 'border-destructive' : 'border-input');
-        $usulan = $cavet->usulGolongan
-            ? $cavet->usulGolongan->nama.' ('.$cavet->usulGolongan->jenisVeteran->kode.')'
-            : null;
+        $jenis = $cavet->golongan?->jenisVeteran;
     @endphp
 
     <x-page-header :judul="$cavet->nama" :keterangan="'NIK '.$cavet->nik.', '.$cavet->satuan->nama">
@@ -40,7 +39,8 @@
 
             {{-- Data sidang disimpan di penetapan_cavet, tanpa tabel sidang. TODO validasi: Q-05 --}}
             <form id="form-penetapan" method="post" action="{{ route('penetapan.store', $cavet) }}" data-kirim-sekali novalidate
-                  class="mt-4 space-y-4" data-form-penetapan>
+                  class="mt-4 space-y-4" data-form-penetapan
+                  data-ambang='@json(App\Support\Penggolongan::ambang())' data-kode-predikat="{{ $jenis?->kode }}">
                 @csrf
                 <x-field label="Tanggal sidang" name="tanggal_sidang" type="date" wajib
                          :max="now()->format('Y-m-d')" />
@@ -65,22 +65,33 @@
                 </fieldset>
 
                 {{-- Ditampilkan sesuai pilihan hasil oleh resources/js/app.js. Tanpa JavaScript keduanya terlihat. --}}
-                <div data-untuk-hasil="MS">
-                    <x-field label="Golongan" name="golongan_id" wajib
-                             :bantuan="'Usulan TP-II: '.($usulan ?? 'tidak ada').'. Golongan boleh berbeda dari usulan.'">
-                        <select id="golongan_id" name="golongan_id" class="{{ $kelasIsian('golongan_id') }} h-11 md:h-9"
-                                aria-describedby="golongan_id-bantuan @error('golongan_id') golongan_id-galat @enderror"
-                                @error('golongan_id') aria-invalid="true" @enderror>
-                            <option value="">Pilih golongan</option>
-                            @foreach ($golonganPerJenis as $kodeJenis => $daftarGolongan)
-                                <optgroup label="{{ $kodeJenis }}">
-                                    @foreach ($daftarGolongan as $g)
-                                        <option value="{{ $g->id }}" @selected((string) old('golongan_id', $cavet->usul_golongan_id) === (string) $g->id)>{{ $g->nama }} ({{ $kodeJenis }})</option>
-                                    @endforeach
-                                </optgroup>
+                <div data-untuk-hasil="MS" class="space-y-2">
+                    <fieldset @if ($errors->hasAny(['masa_bakti_tahun', 'masa_bakti_bulan'])) aria-describedby="masa_bakti-galat" @endif>
+                        <legend class="text-sm font-medium">
+                            Masa bakti
+                            <span class="font-normal text-muted-foreground">{{ $jenis?->anumerta() ? '(tidak wajib untuk Anumerta)' : '(wajib)' }}</span>
+                        </legend>
+                        <p class="mt-1 text-xs text-muted-foreground">Isian TP-II. Koreksi bila hasil sidang menetapkan masa bakti berbeda.</p>
+                        <div class="mt-1 grid grid-cols-2 gap-3">
+                            @foreach (['masa_bakti_tahun' => 'tahun', 'masa_bakti_bulan' => 'bulan'] as $nama => $satuanWaktu)
+                                <label class="flex items-center gap-2 text-sm">
+                                    <input type="number" id="{{ $nama }}" name="{{ $nama }}" min="0" max="{{ $nama === 'masa_bakti_bulan' ? 11 : 99 }}" inputmode="numeric"
+                                           value="{{ old($nama, $cavet->{$nama}) }}" data-masa-bakti
+                                           class="{{ $kelasIsian($nama) }} h-11 md:h-9" @error($nama) aria-invalid="true" @enderror>
+                                    {{ $satuanWaktu }}
+                                </label>
                             @endforeach
-                        </select>
-                    </x-field>
+                        </div>
+                        @if ($errors->hasAny(['masa_bakti_tahun', 'masa_bakti_bulan']))
+                            <p id="masa_bakti-galat" class="mt-1 flex items-start gap-1.5 text-sm text-destructive">
+                                <x-ikon nama="galat" class="size-4 mt-0.5" /><span>{{ $errors->first('masa_bakti_tahun') ?: $errors->first('masa_bakti_bulan') }}</span>
+                            </p>
+                        @endif
+                    </fieldset>
+                    <p class="text-sm text-muted-foreground">
+                        Predikat {{ $jenis?->nama ?? 'belum tercatat' }}, golongan:
+                        <span class="font-semibold text-foreground" data-pratinjau-golongan aria-live="polite">{{ $cavet->golongan?->nama ?? 'Belum dapat dihitung' }}</span>
+                    </p>
                 </div>
 
                 <div data-untuk-hasil="TMS">
@@ -108,7 +119,7 @@
             <dt class="text-muted-foreground">Berita acara</dt><dd data-ringkasan="nomor_berita_acara"></dd>
         </dl>
         <p class="mt-4 rounded-md bg-status-peringatan p-3 text-sm text-status-peringatan-foreground">
-            Hasil penetapan tidak dapat diubah setelah disimpan. Untuk MS, data veteran dan NPV langsung terbit.
+            Hasil penetapan tidak dapat diubah setelah disimpan. Untuk MS, data veteran dan NPV langsung terbit.{{ $jenis?->anumerta() ? ' Karena predikatnya Anumerta, veteran langsung tercatat meninggal beserta ahli warisnya.' : '' }}
         </p>
         <x-slot:kaki>
             <x-button varian="sekunder" data-tutup-dialog>Periksa lagi</x-button>

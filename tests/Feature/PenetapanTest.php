@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Enums\HasilPenetapan;
 use App\Enums\KodeStatusCavet;
 use App\Models\Cavet;
-use App\Models\Golongan;
+use App\Models\JenisVeteran;
 use App\Models\Kategori;
 use App\Models\PenetapanCavet;
 use App\Models\Provinsi;
@@ -43,7 +43,13 @@ class PenetapanTest extends TestCase
     private function cavetMenunggu(string $nik, string $kodeKategori = 'UMUM'): Cavet
     {
         $cavet = $this->buatCavetUji($this->satuan('TP-II Bandung (contoh)'), $nik, KodeStatusCavet::MENUNGGU_PENETAPAN);
-        $cavet->update(['kategori_id' => Kategori::where('kode', $kodeKategori)->value('id')]);
+        // Isian TP-II: predikat PKRI, masa bakti 4 tahun, golongan A.
+        $cavet->update([
+            'kategori_id' => Kategori::where('kode', $kodeKategori)->value('id'),
+            'golongan_id' => $this->golonganUji('PKRI', 'A'),
+            'masa_bakti_tahun' => 4,
+            'masa_bakti_bulan' => 0,
+        ]);
 
         return $cavet->fresh();
     }
@@ -54,7 +60,9 @@ class PenetapanTest extends TestCase
             'hasil' => 'MS',
             'tanggal_sidang' => '2026-12-05',
             'nomor_berita_acara' => 'BA/001/XII/2026',
-            'golongan_id' => Golongan::where('kode', 'B')->value('id'),
+            // Koreksi Pusat: 3 tahun, sehingga PKRI golongan B (Pasal 4 Permenhan 10/2016).
+            'masa_bakti_tahun' => 3,
+            'masa_bakti_bulan' => 0,
             ...$ubah,
         ];
     }
@@ -93,14 +101,16 @@ class PenetapanTest extends TestCase
         $this->actingAs($this->pengguna('operator.tp2'))->get(route('penetapan.index'))->assertForbidden();
     }
 
-    public function test_ms_membuat_satu_veteran_dengan_npv_dan_golongan_pilihan_pusat(): void
+    public function test_ms_membuat_satu_veteran_dengan_npv_dan_golongan_dari_masa_bakti_koreksi_pusat(): void
     {
         $pusat = $this->pengguna('admin.pusat');
         $cavet = $this->cavetMenunggu('3273000000003002', 'AD');
-        $cavet->update(['usul_golongan_id' => Golongan::where('kode', 'A')->value('id')]);
 
+        // Form terisi masa bakti TP-II dan golongan hasil hitungannya.
         $this->actingAs($pusat)->get(route('penetapan.show', $cavet))->assertOk()
-            ->assertSee('Usulan TP-II: Golongan A');
+            ->assertSee('name="masa_bakti_tahun" min="0" max="99" inputmode="numeric"', false)
+            ->assertSee('value="4"', false)
+            ->assertSee('Golongan A');
 
         $this->actingAs($pusat)->post(route('penetapan.store', $cavet), $this->isianMs())
             ->assertRedirect(route('penetapan.index'))
@@ -112,8 +122,12 @@ class PenetapanTest extends TestCase
         $this->assertSame('21000001', $veteran->npv);
         $this->assertSame('21.000.001', $veteran->npv_tampil);
         $this->assertTrue($veteran->hidup);
-        // Golongan B dipilih Pusat walau usulan TP-II Golongan A (BR-16).
-        $this->assertSame(Golongan::where('kode', 'B')->value('id'), $veteran->golongan_id);
+        // Masa bakti dikoreksi Pusat menjadi 3 tahun, golongan dihitung ulang menjadi B (BR-16, FR-024).
+        $golonganB = $this->golonganUji('PKRI', 'B');
+        $this->assertSame($golonganB, $veteran->golongan_id);
+        $this->assertSame($golonganB, $cavet->fresh()->golongan_id);
+        $this->assertSame(3, $cavet->fresh()->masa_bakti_tahun);
+        $this->assertNull($veteran->tanggal_kep);
 
         $penetapan = PenetapanCavet::where('cavet_id', $cavet->id)->sole();
         $this->assertSame(HasilPenetapan::MS, $penetapan->hasil);
@@ -201,8 +215,10 @@ class PenetapanTest extends TestCase
             'tanggal_sidang' => 'Tanggal sidang wajib diisi.',
             'nomor_berita_acara' => 'Nomor berita acara wajib diisi.',
         ]);
-        $this->actingAs($pusat)->post($url, $this->isianMs(['golongan_id' => '']))
-            ->assertSessionHasErrors(['golongan_id' => 'Pilih golongan untuk hasil Memenuhi syarat.']);
+        $this->actingAs($pusat)->post($url, $this->isianMs(['masa_bakti_tahun' => '', 'masa_bakti_bulan' => '']))
+            ->assertSessionHasErrors(['masa_bakti_tahun' => 'Masa bakti wajib diisi untuk hasil Memenuhi syarat.']);
+        $this->actingAs($pusat)->post($url, $this->isianMs(['masa_bakti_tahun' => 0, 'masa_bakti_bulan' => 5]))
+            ->assertSessionHasErrors(['masa_bakti_tahun' => 'Masa bakti belum mencapai golongan terendah predikat Pejuang Kemerdekaan RI (minimal 6 bulan).']);
         $this->actingAs($pusat)->post($url, $this->isianTms(['alasan_tms' => '']))
             ->assertSessionHasErrors(['alasan_tms' => 'Alasan wajib diisi untuk hasil Tidak memenuhi syarat.']);
         $this->actingAs($pusat)->post($url, $this->isianMs(['tanggal_sidang' => '2026-12-06']))
@@ -229,8 +245,14 @@ class PenetapanTest extends TestCase
             'kategori_id' => Kategori::where('kode', 'AD')->value('id'),
             'alamat' => 'Jalan Fiktif Nomor 9',
             'provinsi_id' => Provinsi::where('nama', 'JAWA BARAT')->value('id'),
+            'tanggal_pendaftaran' => '2026-12-01',
+            'jenis_veteran_id' => JenisVeteran::where('kode', 'PKRI')->value('id'),
+            'masa_bakti_tahun' => 4,
+            'masa_bakti_bulan' => 0,
         ])->assertSessionHasNoErrors();
         $cavet = Cavet::where('nik', '3273000000003099')->sole();
+        // Kategori AD memakai awalan 21, dengan nomor urut pertama TP-II Bandung (FR-023).
+        $this->assertSame('XXI/BANDUNG/001/XII/2026', $cavet->nomor_pendaftaran);
         $this->lengkapiCavetUji($cavet);
 
         $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet), ['ttd_atasan' => '1'])->assertSessionHasNoErrors();

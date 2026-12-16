@@ -38,6 +38,10 @@ Route::middleware('auth')->group(function () {
         Route::put('/cavet/{cavet}', [CavetController::class, 'update'])->name('cavet.update');
         Route::delete('/cavet/{cavet}', [CavetController::class, 'destroy'])->name('cavet.destroy');
         Route::post('/cavet/{cavet}/dokumen', [DokumenCavetController::class, 'store'])->name('cavet.dokumen.store');
+        // Ahli waris Cavet Anumerta (FR-025).
+        Route::post('/cavet/{cavet}/ahli-waris', [CavetController::class, 'tambahAhliWaris'])->name('cavet.ahli-waris.store');
+        Route::delete('/cavet/{cavet}/ahli-waris/{ahliWaris}', [CavetController::class, 'hapusAhliWaris'])
+            ->whereNumber(['cavet', 'ahliWaris'])->name('cavet.ahli-waris.destroy');
     });
 
     // Verifikasi berkas berjenjang TP-II dan TP-I. Transisi yang sah diperiksa di CavetService.
@@ -60,13 +64,16 @@ Route::middleware('auth')->group(function () {
         Route::post('/penetapan/{cavet}', [PenetapanController::class, 'store'])->name('penetapan.store');
     });
 
-    // Data veteran baca saja untuk semua peran dalam cakupannya (BR-20). Tidak ada rute ubah atau hapus.
+    // Data veteran baca saja untuk semua peran dalam cakupannya (BR-20). Tidak ada rute hapus.
     Route::get('/veteran', [VeteranController::class, 'index'])->name('veteran.index');
     // Ekspor CSV, Excel, dan halaman cetak (PDF lewat browser) mengikuti filter daftar dan cakupan satuan pengguna.
     Route::get('/veteran/ekspor', [VeteranController::class, 'ekspor'])->name('veteran.ekspor');
     Route::get('/veteran/ekspor-excel', [VeteranController::class, 'eksporExcel'])->name('veteran.ekspor-excel');
     Route::get('/veteran/cetak', [VeteranController::class, 'cetak'])->name('veteran.cetak');
     Route::get('/veteran/{veteran}', [VeteranController::class, 'show'])->whereNumber('veteran')->name('veteran.show');
+    // Satu-satunya isian veteran yang dapat diubah: KEP Menhan oleh Admin Pusat (FR-026, BR-20).
+    Route::put('/veteran/{veteran}/kep', [VeteranController::class, 'catatKep'])->whereNumber('veteran')
+        ->middleware('peran:PUSAT')->name('veteran.kep');
 
     // Pengajuan ahli waris (UC-13 sampai UC-15). Pola sama dengan cavet. Transisi diperiksa di PengajuanAhliWarisService.
     Route::prefix('ahli-waris')->name('ahli-waris.')->where(['pengajuan' => '[0-9]+', 'detail' => '[0-9]+', 'dokumen' => '[0-9]+'])

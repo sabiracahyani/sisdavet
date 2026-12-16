@@ -4,10 +4,10 @@
 |---|---|
 | Judul skripsi | Rancang Bangun Sistem Informasi Terpusat untuk Meningkatkan Konsistensi Data Veteran pada Kementerian Pertahanan RI |
 | Penulis | Sabira Putri Cahyani (NIM 2310512048), Fakultas Ilmu Komputer, UPN "Veteran" Jakarta |
-| Versi | 1.1 (draf untuk bimbingan) |
-| Tanggal | 1 Desember 2026, diperbarui 5 Desember 2026 (lihat Catatan perubahan) |
+| Versi | 1.3 (draf untuk bimbingan) |
+| Tanggal | 1 Desember 2026, diperbarui 17 Desember 2026 (lihat Catatan perubahan) |
 | Status | Draf. Butir bertanda [Perlu Validasi Dosen] atau [Perlu Validasi Pusvet] belum diputuskan |
-| Sumber kebenaran | Dokumen skenario use case (UC-01 sampai UC-15), diagram use case, ERD v3.3, hasil wawancara, proposal skripsi, catatan bimbingan, dan keterangan Pusvet serta dosen pembimbing |
+| Sumber kebenaran | Dokumen skenario use case (UC-01 sampai UC-15), diagram use case, ERD v3.4, hasil wawancara, proposal skripsi, catatan bimbingan, dan keterangan Pusvet serta dosen pembimbing |
 
 Aturan dokumen ini:
 
@@ -27,6 +27,8 @@ Catatan perubahan:
 | 1.1 | 12 Desember 2026 | Tindak lanjut temuan uji black box T-02 dan T-03. FR-022: perbaikan setelah lewat batas ditutup, menegaskan aturan yang sudah tertulis di bagian 3.2 dan FR-019 (perbaikan dalam batas 14 hari kerja). FR-018: hasil pencarian veteran menandai veteran yang sudah memiliki pengajuan aktif atau disetujui (BR-21). Tidak ada tabel, kolom, status, atau transisi baru. |
 | 1.1 | 12 Desember 2026 | Alat pengembang Theme Guide (`/theme-guide`) untuk mengubah token tampilan (warna, tipografi, jarak, sudut, bayangan) dengan pratinjau langsung, yang menulis ke `resources/css/app.css` dan `docs/DESIGN.md`. Alat ini di luar lingkup produk: bukan FR, tidak tercantum di menu, hanya terdaftar saat `APP_ENV=local` sehingga tidak ada di produksi, dan hanya untuk Admin Pusat. Tidak termasuk uji black box. Tidak ada tabel, kolom, peran, status, atau alur baru. |
 | 1.1 | 14 Desember 2026 | Redesain tampilan atas permintaan penulis (rincian di DESIGN.md): font Inter, token warna bergaya shadcn, tanpa header bar (akun dan tombol Keluar pindah ke sidebar), tag status lima warna, toolbar daftar dengan jumlah baris dan chip filter di semua daftar, ringkasan dashboard satu baris yang bertaut ke data veteran tersaring. Halaman masuk mendapat kotak "Ingat saya" (FR-001) yang memakai kolom `pengguna.remember_token` yang sudah ada di Appendix B; cookie ingat tidak berlaku untuk akun nonaktif. Tidak ada tabel, kolom, peran, status, atau alur baru. |
+| 1.2 | 16 Desember 2026 | **Revisi alur hasil wawancara Pusvet.** Berkas yang masih salah tidak lagi dikembalikan untuk diperbaiki, karena pengembalian membuka celah cavet mengakali berkas agar lolos. Berkas yang salah ditolak TP-II atau TP-I dengan catatan, lalu diajukan kembali sebagai cavet baru (NIK yang sama) atau pengajuan ahli waris baru. Dihapus: UC-06, FR-010, FR-022, status DIKEMBALIKAN (cavet dan pengajuan ahli waris), batas perbaikan 14 hari kerja, kolom `batas_perbaikan` pada kedua tabel riwayat, A-11, Q-04, dan Q-16. Q-02 terjawab: NIK yang pernah DITOLAK boleh didaftarkan sebagai cavet baru. Berlaku untuk cavet dan ahli waris. Nomor UC, FR, dan BR lama tidak dipakai ulang. |
+| 1.3 | 17 Desember 2026 | **Revisi hasil wawancara Pusvet kedua (16 Desember 2026) dan Permenhan 10/2016.** (1) Predikat adalah jenis veteran: sepuluh pilihan tetap (PKRI, Trikora, Dwikora, Seroja, Perdamaian, dan Anumerta untuk kelimanya). Tabel `jenis_veteran` disamakan dengan daftar ini, dan kolom teks `cavet.predikat` dihapus. (2) Usul golongan TP-II dihapus. Golongan dihitung otomatis dari predikat dan masa bakti (Pasal 4 Permenhan 10/2016), lalu boleh dikoreksi Admin Pusat saat penetapan MS. Kolom `cavet.usul_golongan_id` menjadi `cavet.golongan_id`. (3) Nomor dan tanggal pendaftaran pada cavet. Nomor dibuat sistem dengan format `kode wilayah Romawi/kode tempat/nomor urut/bulan Romawi/tahun`, nomor urut berjalan terus per tempat pendaftaran. (4) Kategori PNS, memakai kode provinsi domisili untuk NPV. (5) Cavet Anumerta: pejuang yang sudah gugur atau meninggal didaftarkan oleh ahli warisnya, dengan dokumen tambahan bagian C blanko litring. Saat MS, NPV terbit dan veteran langsung tercatat meninggal beserta ahli warisnya. (6) Admin Pusat mencatat nomor, tanggal, dan nomor urut KEP Menhan pada data veteran. Filter tahun dashboard memakai tahun KEP, dan dashboard menampilkan jumlah veteran yang menunggu KEP. (7) Pemeriksaan NIK terhadap tanggal lahir. Bila tidak cocok, sistem memberi peringatan dan surat keterangan Dukcapil menjadi wajib. (8) Dokumen ahli waris: KEP atau piagam, surat kematian, KK, surat nikah, dan pas foto ahli waris. (9) Verifikasi TP-II dan TP-I diberi label "Penelitian dan penyaringan (litring)". Tambahan skema: kolom `satuan.kode_pendaftaran`, `satuan.nomor_urut_pendaftaran`, kolom nomor pendaftaran, masa bakti, dan tanggal meninggal pada `cavet`, kolom KEP pada `veteran`, tabel `ahli_waris_cavet`, dan peruntukan dokumen `CAVET_ANUMERTA`. Cavet Perdamaian tetap didaftarkan lewat TP-II mengikuti praktik Pusvet, walaupun Pasal 12 menyebut TP-I (BR-33). Status dan transisi tidak berubah. |
 ---
 
 # Product Overview
@@ -39,10 +41,10 @@ Ringkasan batas sistem:
 
 | Di dalam sistem | Di luar sistem |
 |---|---|
-| Pendaftaran dan data cavet, unggah dokumen scan | Pemeriksaan awal (litring) oleh TP-II sebelum data diinput |
-| Verifikasi berjenjang TP-II, TP-I, dan verifikasi akhir Pusat | Tanda tangan basah atasan pada berkas fisik |
+| Pendaftaran dan data cavet (termasuk Cavet Anumerta), unggah dokumen scan | Pemeriksaan fisik berkas di loket sebelum data diinput |
+| Penelitian dan penyaringan (litring) berjenjang TP-II, TP-I, dan verifikasi akhir Pusat | Tanda tangan basah atasan pada berkas fisik |
 | Pencatatan hasil sidang penetapan (MS atau TMS) | Pelaksanaan sidang penetapan |
-| Pembuatan data veteran dan NPV otomatis | Penerbitan KEP Menhan dan distribusi |
+| Pembuatan data veteran dan NPV otomatis, pencatatan nomor dan tanggal KEP Menhan | Penerbitan KEP Menhan dan distribusi |
 | Pengajuan, verifikasi, dan penetapan ahli waris | Penerbitan keputusan Tundayatu dan pembayaran oleh Taspen |
 | Dashboard statistik dan sebaran provinsi | Integrasi dengan sistem informasi lain |
 
@@ -110,12 +112,12 @@ Target kuantitatif kinerja (waktu respons, jumlah pengguna serentak) belum ditet
 Seluruh fitur berikut berasal dari 15 use case yang telah disepakati sebagai model use case.
 
 1. Autentikasi pengguna (UC-01).
-2. Pengelolaan data cavet oleh TP-II: daftar, tambah, ubah, hapus (status DRAFT), dan ajukan (UC-02).
+2. Pengelolaan data cavet oleh TP-II: daftar, tambah, ubah, hapus (status DRAFT), dan ajukan (UC-02). Termasuk nomor pendaftaran otomatis, golongan otomatis dari masa bakti, pemeriksaan NIK terhadap tanggal lahir, dan Cavet Anumerta yang didaftarkan ahli waris (versi 1.3).
 3. Unggah dokumen scan cavet (UC-03).
 4. Melihat data cavet menurut hierarki satuan (UC-04).
-5. Verifikasi berkas cavet berjenjang oleh TP-II dan TP-I, dengan pengembalian (UC-06) dan penolakan (UC-12) sebagai perluasan (UC-05).
+5. Verifikasi berkas cavet berjenjang oleh TP-II dan TP-I, dengan penolakan (UC-12) sebagai perluasan (UC-05). Berkas yang ditolak diajukan kembali sebagai cavet baru.
 6. Verifikasi akhir berkas cavet oleh Admin Pusat (UC-07).
-7. Pencatatan hasil penetapan MS atau TMS, pembuatan data veteran, dan penerbitan NPV otomatis (UC-08).
+7. Pencatatan hasil penetapan MS atau TMS, pembuatan data veteran, penerbitan NPV otomatis, dan pencatatan KEP Menhan yang terbit kemudian (UC-08).
 8. Melihat data veteran hasil penetapan (UC-09).
 9. Dashboard statistik dan sebaran provinsi (UC-10).
 10. Pengelolaan akun operator oleh Admin Pusat (UC-11). Use case ini opsional **[Perlu Validasi Dosen]**.
@@ -125,13 +127,15 @@ Seluruh fitur berikut berasal dari 15 use case yang telah disepakati sebagai mod
 
 ## Out of Scope
 
-1. Pemeriksaan awal (litring) oleh TP-II. Dilakukan di luar sistem sebelum data diinput.
+1. Pemeriksaan fisik berkas di loket sebelum data diinput. Hasil penelitian dan penyaringan (litring) TP-II dan TP-I dicatat di sistem sebagai verifikasi (FR-009, versi 1.3).
 2. Pelaksanaan sidang penetapan cavet dan sidang Pusat untuk ahli waris. Sistem hanya mencatat hasilnya.
-3. Penerbitan KEP Menhan, distribusi, penerbitan keputusan Tundayatu, dan pembayaran tunjangan oleh Taspen.
+3. Penerbitan KEP Menhan, distribusi, penerbitan keputusan Tundayatu, dan pembayaran tunjangan oleh Taspen. Sistem hanya mencatat nomor, tanggal, dan nomor urut KEP setelah terbit (FR-026).
 4. Penyaluran tunjangan secara langsung (batasan masalah proposal).
 5. Integrasi dengan sistem informasi lain di luar lingkungan Kementerian Pertahanan (batasan masalah proposal), termasuk penelusuran status kependudukan ke Dukcapil **[Perlu Validasi Dosen]**.
 6. Pelaporan veteran pindah domisili **[Perlu Validasi Dosen]**.
-7. Pendaftaran cavet oleh ahli waris untuk cavet yang meninggal sebelum terdaftar **[Perlu Validasi Dosen]**.
+7. Dipindah ke In Scope pada versi 1.3: pendaftaran oleh ahli waris untuk pejuang yang gugur atau meninggal sebelum terdaftar menjadi Cavet Anumerta (FR-025).
+11. Pendaftaran Cavet Perdamaian langsung di TP-I (Pasal 12 Permenhan 10/2016). Semua cavet didaftarkan lewat TP-II mengikuti praktik Pusvet (BR-33).
+12. Kecamatan, kelurahan, dan kabupaten domisili. Domisili tetap sampai provinsi (A-03).
 8. Pencabutan status veteran dan perubahan identitas veteran setelah penetapan (data veteran bersifat baca saja pada sistem ini).
 9. Tanda tangan elektronik. Tanda tangan atasan tetap dilakukan basah pada berkas fisik. Sistem hanya mencatat checklist **[Perlu Validasi Pusvet]**.
 10. Notifikasi (email, pesan) tidak ada dalam model use case. **[Perlu Validasi Dosen]**
@@ -156,32 +160,33 @@ Sistem memiliki tiga peran. Tidak ada peran Kepala Pusat dan tidak ada sub-peran
 ## Operator TP-II
 
 **Responsibilities**
-- Menginput, mengubah, menghapus (hanya DRAFT), dan mengajukan data cavet beserta dokumen scan.
-- Memverifikasi berkas cavet pada tingkatnya, lalu mengajukan ke TP-I, mengembalikan, atau menolak.
-- Memperbaiki cavet yang dikembalikan dalam batas 14 hari kerja.
-- Mengajukan pendaftaran ahli waris untuk veteran yang meninggal, mengunggah dokumennya, lalu memverifikasi pengajuan itu pada tingkatnya (teruskan ke TP-I, kembalikan, atau tolak).
+- Menginput, mengubah, menghapus (hanya DRAFT), dan mengajukan data cavet beserta dokumen scan, termasuk masa bakti dan predikat. Nomor pendaftaran dan golongan dibuat sistem.
+- Mendaftarkan Cavet Anumerta atas permohonan ahli waris, beserta data ahli warisnya.
+- Memverifikasi berkas cavet pada tingkatnya, lalu mengajukan ke TP-I atau menolak.
+- Mengajukan kembali berkas yang ditolak sebagai cavet baru dengan NIK yang sama.
+- Mengajukan pendaftaran ahli waris untuk veteran yang meninggal, mengunggah dokumennya, lalu memverifikasi pengajuan itu pada tingkatnya (teruskan ke TP-I atau tolak).
 - Melihat data cavet, data veteran, dan dashboard dalam cakupan satuannya.
 
 **Permissions**
-- UC-01, UC-02, UC-03, UC-04, UC-05 (beserta perluasan UC-06 dan UC-12), UC-09, UC-10, UC-13, UC-14.
+- UC-01, UC-02, UC-03, UC-04, UC-05 (beserta perluasan UC-12), UC-09, UC-10, UC-13, UC-14.
 
 **Limitations**
 - Hanya melihat data satuannya sendiri.
-- Hanya dapat mengubah cavet berstatus DRAFT atau DIKEMBALIKAN dan hanya dapat menghapus cavet berstatus DRAFT.
-- Tidak dapat mengubah atau mengajukan ulang cavet berstatus DITOLAK. Pendaftaran baru dilakukan sebagai cavet baru **[Perlu Validasi Dosen]**.
+- Hanya dapat mengubah dan menghapus cavet berstatus DRAFT.
+- Tidak dapat mengubah atau mengajukan ulang cavet berstatus DITOLAK. Pendaftaran berikutnya dilakukan sebagai cavet baru (keputusan Pusvet, versi 1.2).
 - Melihat status TMS tetapi tidak melihat alasan TMS.
 - Tidak dapat meneruskan ke Pusat, memverifikasi akhir, atau menetapkan hasil.
 
 ## Operator TP-I
 
 **Responsibilities**
-- Memverifikasi berkas cavet yang diajukan TP-II: meneruskan ke Pusat, mengembalikan ke TP-II dengan catatan tertulis dan batas 14 hari kerja, atau menolak.
+- Memverifikasi berkas cavet yang diajukan TP-II: meneruskan ke Pusat atau menolak dengan catatan tertulis.
 - Mengunggah berita acara litring TP-I (FV-7) saat meneruskan berkas **[Perlu Validasi Pusvet]**.
-- Memverifikasi pengajuan ahli waris dari TP-II: meneruskan ke Pusat, mengembalikan ke TP-II dengan catatan tertulis dan batas 14 hari kerja, atau menolak.
+- Memverifikasi pengajuan ahli waris dari TP-II: meneruskan ke Pusat atau menolak dengan catatan tertulis.
 - Melihat data cavet, data veteran, dan dashboard dalam cakupan satuan binaannya.
 
 **Permissions**
-- UC-01, UC-04, UC-05 (beserta UC-06 dan UC-12), UC-09, UC-10, UC-14.
+- UC-01, UC-04, UC-05 (beserta UC-12), UC-09, UC-10, UC-14.
 
 **Limitations**
 - Hanya melihat data TP-II yang berada di bawahnya.
@@ -193,7 +198,8 @@ Sistem memiliki tiga peran. Tidak ada peran Kepala Pusat dan tidak ada sub-peran
 
 **Responsibilities**
 - Verifikasi akhir berkas cavet yang diteruskan TP-I.
-- Mencatat hasil sidang penetapan (MS atau TMS) dan memilih golongan untuk cavet MS. Sistem membuat data veteran dan NPV.
+- Mencatat hasil sidang penetapan (MS atau TMS). Untuk MS, golongan sudah dihitung dari masa bakti dan Admin Pusat boleh mengoreksi masa bakti. Sistem membuat data veteran dan NPV.
+- Mencatat nomor, tanggal, dan nomor urut KEP Menhan pada data veteran setelah KEP terbit.
 - Memeriksa pengajuan ahli waris yang diteruskan TP-I dan mencatat hasil sidang Pusat (disetujui atau ditolak).
 - Melihat seluruh data cavet, data veteran, dan dashboard seluruh Indonesia.
 - Mengelola akun operator TP-II dan TP-I bila UC-11 dipertahankan **[Perlu Validasi Dosen]**.
@@ -215,7 +221,6 @@ Matriks peran terhadap use case:
 | UC-03 Upload Dokumen Cavet | Ya | - | - |
 | UC-04 Lihat Data Cavet | Ya | Ya | Ya |
 | UC-05 Verifikasi Berkas Cavet | Ya | Ya | - |
-| UC-06 Kembalikan Berkas (extend UC-05) | Ya | Ya | - |
 | UC-12 Tolak Berkas Cavet (extend UC-05) | Ya | Ya | - |
 | UC-07 Verifikasi Akhir Berkas Cavet | - | - | Ya |
 | UC-08 Kelola Hasil Penetapan | - | - | Ya |
@@ -252,25 +257,25 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
 
 ### FR-003 Pendaftaran data cavet
 - **Sumber:** UC-02
-- **Deskripsi:** TP-II mendaftarkan cavet melalui form berisi data pribadi, NIK, kategori pemohon (AD, AL, AU, Polri, atau Umum), alamat dan provinsi domisili, riwayat perjuangan, dan usul golongan. Usul golongan dipilih dari daftar golongan menurut jenis veteran (BR-27) dan wajib terisi sebelum Teruskan **[Perlu Validasi Pusvet]**. Isian mengikuti formulir FV-1 (termasuk NRP/NIP, pekerjaan, status pendaftar, dan predikat, semuanya boleh kosong). FV-2 diunggah sebagai dokumen dan tidak dimodelkan sebagai tabel. Arti isian predikat **[Perlu Validasi Pusvet]**.
+- **Deskripsi:** TP-II mendaftarkan cavet melalui form berisi tanggal pendaftaran, data pribadi, NIK, kategori pemohon (AD, AL, AU, Polri, PNS, atau Umum), alamat dan provinsi domisili, predikat, masa bakti (tahun dan bulan), dan riwayat perjuangan. Predikat adalah jenis veteran dan dipilih dari sepuluh pilihan tetap (BR-27). Golongan tidak dipilih, tetapi dihitung sistem dari predikat dan masa bakti (FR-024). Nomor pendaftaran dibuat sistem saat cavet pertama kali disimpan (FR-023). Isian lain mengikuti FV-1 (NRP/NIP, pekerjaan, dan status pendaftar, boleh kosong). FV-2 diunggah sebagai dokumen dan tidak dimodelkan sebagai tabel. Usul golongan dihapus pada versi 1.3.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Penyimpanan ditolak dengan pesan isian belum lengkap bila isian wajib kosong atau format NIK salah.
   - NIK yang masih diproses atau sudah berstatus MS ditolak dengan menampilkan status pendaftaran yang sudah ada.
-  - NIK yang pernah berstatus TMS dapat didaftarkan sebagai cavet baru dan riwayat TMS sebelumnya tetap tersimpan. NIK yang pernah berstatus DITOLAK juga diizinkan **[Perlu Validasi Dosen]**.
+  - NIK yang pernah berstatus TMS atau DITOLAK dapat didaftarkan sebagai cavet baru dan riwayat sebelumnya tetap tersimpan (DITOLAK diputuskan Pusvet, versi 1.2).
   - Data yang valid tersimpan dengan status DRAFT dan satu baris riwayat status tercatat.
   - Daftar cavet hanya menampilkan cavet milik unit aktor beserta statusnya.
-  - Pilihan kategori pemohon, status pendaftar, provinsi domisili, dan usul golongan dapat dicari dengan mengetik sebagian teksnya. Nilai yang dikirim tetap id pilihan yang sama (versi 1.1).
+  - Pilihan kategori pemohon, status pendaftar, provinsi domisili, dan predikat dapat dicari dengan mengetik sebagian teksnya. Nilai yang dikirim tetap id pilihan yang sama (versi 1.1).
+  - Predikat wajib dipilih. Predikat Perdamaian dan Anumerta Perdamaian hanya untuk kategori AD, AL, AU, Polri, atau PNS (BR-32).
+  - Masa bakti wajib untuk predikat selain Anumerta. Bulan bernilai 0 sampai 11.
 
 ### FR-004 Ubah data cavet
 - **Sumber:** UC-02 (alternatif 5, 6, 8, 9)
-- **Deskripsi:** TP-II mengubah cavet berstatus DRAFT atau DIKEMBALIKAN. Untuk cavet DIKEMBALIKAN, form menampilkan catatan pengembali dan batas waktu perbaikan 14 hari kerja.
+- **Deskripsi:** TP-II mengubah cavet berstatus DRAFT. Berkas yang sudah diteruskan atau ditolak tidak dapat diubah (versi 1.2). Nomor urut pendaftaran tidak berubah saat data diubah. Bila kategori, provinsi domisili, atau tanggal pendaftaran diubah, bagian lain nomor pendaftaran disusun ulang dengan nomor urut yang sama (FR-023).
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Form menampilkan data yang sudah ada.
-  - Untuk status DIKEMBALIKAN tampil catatan dan sisa hari kerja sampai batas perbaikan.
-  - Perbaikan yang diajukan mengubah status menjadi DIAJUKAN_KE_TP1 dan mencatat riwayat.
-  - Cavet berstatus DITOLAK hanya tampil baca saja dengan catatan penolakan dan tidak dapat diubah atau diajukan ulang **[Perlu Validasi Dosen]**.
+  - Cavet berstatus DITOLAK hanya tampil baca saja dengan catatan penolakan dan tidak dapat diubah atau diajukan ulang. Berkas diajukan kembali sebagai cavet baru (FR-003).
 
 ### FR-005 Hapus data cavet
 - **Sumber:** UC-02 (alternatif 7)
@@ -285,7 +290,8 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
 - **Deskripsi:** Pengajuan ke TP-I terjadi lewat tombol Teruskan pada verifikasi TP-II (FR-009), bukan lewat tombol terpisah di form cavet. Sistem memeriksa kelengkapan isian dan dokumen wajib sebelum status berubah.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
-  - Pengajuan ditolak dengan daftar dokumen yang belum ada bila dokumen wajib belum lengkap (daftar dokumen wajib **[Perlu Validasi Pusvet]**).
+  - Pengajuan ditolak dengan daftar dokumen yang belum ada bila dokumen wajib belum lengkap. Dokumen wajib mengikuti blanko litring: bagian A untuk semua cavet, ditambah bagian C untuk Cavet Anumerta (FR-025), ditambah surat keterangan Dukcapil bila NIK tidak cocok dengan tanggal lahir (FR-027).
+  - Cavet Anumerta ditolak diajukan bila tanggal meninggal pejuang atau data ahli waris belum diisi.
   - Pengajuan yang lengkap mengubah status menjadi DIAJUKAN_KE_TP1, mencatat riwayat, dan menampilkan pesan berhasil.
 
 ### FR-007 Unggah dokumen scan
@@ -293,7 +299,7 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
 - **Deskripsi:** TP-II mengunggah hasil scan dokumen persyaratan cavet sebagai arsip digital dan bahan verifikasi. Dokumen scan tidak menggantikan dokumen fisik yang tetap dikirim. Berita acara litring TP-I (FV-7) juga diunggah sebagai dokumen **[Perlu Validasi Pusvet]**.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
-  - Unggah hanya dapat dilakukan pada cavet berstatus DRAFT atau DIKEMBALIKAN.
+  - Unggah hanya dapat dilakukan pada cavet berstatus DRAFT.
   - Dokumen tersimpan dan tertaut pada cavet beserta jenis dokumennya.
   - Berkas hanya dapat dibuka oleh pengguna yang berhak melihat cavet tersebut.
 
@@ -308,33 +314,28 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
 
 ### FR-009 Verifikasi berkas cavet berjenjang
 - **Sumber:** UC-05
-- **Deskripsi:** TP-II dan TP-I memeriksa kelengkapan dan kesesuaian administrasi berkas pada tingkatnya. Berkas fisik ditandatangani atasan pada setiap tingkat. Sistem mencatat checklist tanda tangan atasan **[Perlu Validasi Pusvet]** (bentuk bawaan berupa centang sesuai A-10, centang atau unggah scan belum diputuskan, lihat Q-15). TP-II meneruskan dengan status DIAJUKAN_KE_TP1. TP-I meneruskan dengan status DITERUSKAN_KE_PUSAT dan mengunggah FV-7 **[Perlu Validasi Pusvet]**.
+- **Deskripsi:** TP-II dan TP-I melakukan penelitian dan penyaringan administrasi (litring) berkas pada tingkatnya, sesuai Pasal 11 Permenhan 10/2016. Di antarmuka menu dan halaman ini berlabel "Penelitian dan penyaringan (litring)" (versi 1.3). Teruskan berarti hasil litring di tingkat itu memenuhi syarat, Tolak berarti tidak. Nomor surat pengantar (FV-8) tidak dicatat. Berkas fisik ditandatangani atasan pada setiap tingkat. Sistem mencatat checklist tanda tangan atasan **[Perlu Validasi Pusvet]** (bentuk bawaan berupa centang sesuai A-10, centang atau unggah scan belum diputuskan, lihat Q-15). TP-II meneruskan dengan status DIAJUKAN_KE_TP1. TP-I meneruskan dengan status DITERUSKAN_KE_PUSAT dan mengunggah FV-7 **[Perlu Validasi Pusvet]**.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Daftar verifikasi TP-II menampilkan cavet berstatus DRAFT di bawah unitnya. Daftar TP-I menampilkan cavet berstatus DIAJUKAN_KE_TP1 di bawah unitnya.
   - Detail menampilkan data cavet dan dokumen scan.
-  - Tombol Teruskan, Kembalikan, dan Tolak tersedia setelah checklist tanda tangan atasan terisi.
+  - Tombol Teruskan dan Tolak tersedia setelah checklist tanda tangan atasan terisi. Tidak ada tombol Kembalikan (versi 1.2).
   - Verifikasi dicatat pada riwayat status beserta verifikator dan waktu.
   - Pesan berhasil diteruskan ditampilkan.
 
-### FR-010 Pengembalian berkas untuk perbaikan administrasi
-- **Sumber:** UC-06 (extend UC-05)
-- **Deskripsi:** TP-II atau TP-I mengembalikan berkas yang kurang administrasinya. Pengembalian selalu disertai catatan tertulis dan batas perbaikan 14 hari kerja. TP-I mengembalikan ke TP-II, sedangkan TP-II mengembalikan ke pemohon **[Perlu Validasi Pusvet]**.
-- **Prioritas:** Must
-- **Kriteria penerimaan:**
-  - Form menampilkan isian catatan dan batas waktu 14 hari kerja. Kirim ditolak bila catatan kosong.
-  - Status menjadi DIKEMBALIKAN, catatan, pelaku, dan waktu tersimpan pada riwayat.
-  - Cavet tampil pada daftar TP-II dengan status DIKEMBALIKAN beserta catatannya.
+### FR-010 Pengembalian berkas untuk perbaikan administrasi (dihapus pada versi 1.2)
+- **Sumber:** UC-06 (dihapus)
+- **Deskripsi:** Dihapus atas keputusan Pusvet (wawancara Desember 2026). Berkas yang kurang administrasinya tidak dikembalikan, tetapi ditolak (FR-011) lalu diajukan kembali sebagai cavet baru (FR-003). Nomor ini tidak dipakai ulang.
 
 ### FR-011 Penolakan berkas cavet
 - **Sumber:** UC-12 (extend UC-05)
-- **Deskripsi:** TP-II atau TP-I menolak berkas yang tetap tidak memenuhi syarat atau yang lewat batas perbaikan 14 hari kerja. Penolakan selalu disertai catatan tertulis. Apakah penolakan karena lewat batas dilakukan manual atau otomatis oleh sistem belum diputuskan **[Perlu Validasi Dosen]**.
+- **Deskripsi:** TP-II atau TP-I menolak berkas yang tidak memenuhi syarat atau kurang administrasinya. Penolakan selalu disertai catatan tertulis dan checklist tanda tangan atasan. Berkas yang ditolak tidak dapat diperbaiki. Setelah dibenahi, TP-II mengajukannya kembali sebagai cavet baru dengan NIK yang sama (BR-03, versi 1.2).
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
-  - Form catatan penolakan wajib terisi.
+  - Form catatan penolakan wajib terisi dan checklist tanda tangan atasan wajib dicentang.
   - Status menjadi DITOLAK, catatan, penolak, dan waktu tersimpan pada riwayat.
-  - Cavet berstatus DITOLAK tampil pada daftar TP-II dengan catatannya dan tidak dapat diajukan ulang.
-  - Cavet DIKEMBALIKAN yang lewat batas menampilkan penanda lewat batas waktu.
+  - Cavet berstatus DITOLAK tampil pada daftar TP-II dengan catatannya dan tidak dapat diubah, ditambah dokumennya, atau diajukan ulang.
+  - Detail cavet DITOLAK menampilkan tautan pendaftaran cavet baru bagi TP-II.
 
 ### FR-012 Verifikasi akhir berkas cavet
 - **Sumber:** UC-07
@@ -347,41 +348,43 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
 
 ### FR-013 Pencatatan hasil penetapan
 - **Sumber:** UC-08
-- **Deskripsi:** Admin Pusat mencatat hasil sidang penetapan (MS atau TMS) untuk cavet berstatus MENUNGGU_PENETAPAN. Untuk MS, Admin memilih golongan sesuai jenis veteran (mengacu PP 67/2014). Untuk TMS, alasan dicatat dan hanya terlihat oleh Admin Pusat. Data sidang (tanggal, nomor berita acara), input batch, dan koreksi hasil belum diputuskan **[Perlu Validasi Dosen]**.
+- **Deskripsi:** Admin Pusat mencatat hasil sidang penetapan (MS atau TMS) untuk cavet berstatus MENUNGGU_PENETAPAN. Untuk MS, form menampilkan predikat, masa bakti, dan golongan hasil hitungan (FR-024). Admin Pusat boleh mengoreksi masa bakti sebagai penentu akhir (Pasal 13 huruf c Permenhan 10/2016), lalu golongan dihitung ulang. Predikat tidak dapat diubah pada tahap ini (versi 1.3). Untuk TMS, alasan dicatat dan hanya terlihat oleh Admin Pusat. Data sidang (tanggal, nomor berita acara), input batch, dan koreksi hasil belum diputuskan **[Perlu Validasi Dosen]**.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Daftar menampilkan cavet berstatus MENUNGGU_PENETAPAN.
-  - Pilihan hasil dan golongan divalidasi sebelum disimpan.
+  - Pilihan hasil dan masa bakti divalidasi sebelum disimpan. Masa bakti yang tidak mencapai golongan terendah ditolak.
+  - Masa bakti dan golongan hasil koreksi tersimpan pada cavet dan golongan tersimpan pada veteran.
   - Hasil penetapan tersimpan beserta penetap dan tanggalnya.
   - Hasil MS mengubah status menjadi MS. Hasil TMS mengubah status menjadi TMS dan alasan tersimpan.
   - Setiap perubahan status tercatat pada riwayat.
 
 ### FR-014 Pembuatan data veteran dan NPV otomatis
 - **Sumber:** UC-08 (langkah 4.4)
-- **Deskripsi:** Saat cavet ditetapkan MS, sistem membuat data veteran dari cavet tersebut dan menerbitkan NPV otomatis. Dua digit awal NPV adalah kode kategori (AD 21, AL 22, AU 23, Polri 24) atau, untuk kategori Umum, kode wilayah dari provinsi domisili. Digit berikutnya adalah nomor urut. Golongan tidak memengaruhi NPV. Tabel kode wilayah dan aturan nomor urut menunggu validasi **[Perlu Validasi Pusvet]**.
+- **Deskripsi:** Saat cavet ditetapkan MS, sistem membuat data veteran dari cavet tersebut dan menerbitkan NPV otomatis. Dua digit awal NPV adalah kode kategori (AD 21, AL 22, AU 23, Polri 24) atau, untuk kategori Umum dan PNS, kode wilayah dari provinsi domisili. Digit berikutnya adalah nomor urut. Golongan tidak memengaruhi NPV. Tabel kode wilayah dan aturan nomor urut menunggu validasi **[Perlu Validasi Pusvet]**.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Setiap cavet MS memiliki tepat satu data veteran dan satu NPV.
   - NPV unik. Dua penetapan yang berjalan bersamaan tidak menghasilkan NPV ganda.
-  - Awalan NPV sesuai kategori atau provinsi domisili untuk Umum.
+  - Awalan NPV sesuai kategori atau provinsi domisili untuk Umum dan PNS.
+  - Cavet Anumerta yang MS menjadi veteran berstatus meninggal dengan tanggal meninggal dari cavet, dan ahli warisnya tampil pada detail veteran (FR-025).
   - NPV tidak berubah setelah terbit.
 
 ### FR-015 Melihat data veteran
 - **Sumber:** UC-09
-- **Deskripsi:** Pengguna melihat data veteran hasil penetapan MS dalam cakupan hierarkinya. Antarmuka bersifat baca saja. Pencarian dapat memakai NPV atau NIK (UC-13 langkah 1). Daftar dapat disaring menurut jenis veteran, provinsi domisili, dan status hidup atau meninggal, lalu diunduh sebagai berkas Excel atau CSV, atau dicetak dan disimpan sebagai PDF untuk rekap. Filter dan ekspor ditambahkan pada versi 1.1 mengikuti menu Cari Data Veteran pada sistem Pusvet yang berjalan **[Perlu Validasi Dosen]**.
+- **Deskripsi:** Pengguna melihat data veteran hasil penetapan MS dalam cakupan hierarkinya. Antarmuka bersifat baca saja. Pencarian dapat memakai NPV, NIK, atau nomor pendaftaran (UC-13 langkah 1). Daftar dapat disaring menurut jenis veteran, provinsi domisili, status hidup atau meninggal, dan status KEP (sudah ada atau menunggu KEP, versi 1.3), lalu diunduh sebagai berkas Excel atau CSV, atau dicetak dan disimpan sebagai PDF untuk rekap. Filter dan ekspor ditambahkan pada versi 1.1 mengikuti menu Cari Data Veteran pada sistem Pusvet yang berjalan **[Perlu Validasi Dosen]**.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Daftar hanya memuat veteran dalam cakupan hierarki aktor.
   - Pencarian berdasarkan NPV atau NIK mengembalikan veteran yang sesuai.
-  - Tidak ada fitur ubah atau hapus data veteran.
-  - Detail veteran menampilkan status hidup atau meninggal sebagai rincian di bawah NPV, bersama golongan, jenis veteran, dan tanggal meninggal (versi 1.1).
+  - Tidak ada fitur ubah atau hapus data veteran, kecuali pencatatan KEP oleh Admin Pusat (FR-026).
+  - Detail veteran menampilkan status hidup atau meninggal sebagai rincian di bawah NPV, bersama golongan, jenis veteran, dan tanggal meninggal (versi 1.1), serta nomor dan tanggal pendaftaran, masa bakti, KEP, dan ahli waris (versi 1.3).
   - Filter jenis veteran (diturunkan lewat golongan), provinsi domisili, dan status hidup atau meninggal dapat dipakai sendiri atau digabung dengan pencarian. Pilihan provinsi hanya memuat provinsi domisili veteran dalam cakupan aktor.
   - Unduh Excel (.xlsx), Unduh CSV, dan Cetak / PDF berisi baris yang sama dengan daftar pada filter yang aktif, tanpa batas halaman, dan tidak memuat veteran di luar cakupan aktor. NIK dan NPV tetap utuh saat dibuka di Excel.
   - PDF dibuat lewat dialog cetak browser (pilihan Simpan sebagai PDF) dari halaman cetak yang memuat cakupan, filter, waktu cetak, dan pencetak. Server tidak membuat berkas PDF sendiri.
 
 ### FR-016 Dashboard statistik dan sebaran provinsi
 - **Sumber:** UC-10
-- **Deskripsi:** Dashboard menampilkan ringkasan statistik cavet dan veteran. Pengelompokan menurut jenis veteran (PKRI, Trikora, Dwikora, Seroja, Perdamaian) dan sebaran provinsi dihitung dari domisili veteran saat ini, bukan lokasi pendaftaran. Veteran yang sudah meninggal tetap dihitung dan dapat difilter hidup atau meninggal. Cakupan mengikuti hierarki: Pusat melihat seluruh Indonesia, TP hanya wilayahnya. Masukan penguji menekankan dashboard dipetakan per provinsi dan tidak sekadar pajangan. Dosen pembimbing meminta peta wilayah: dashboard Pusat menampilkan peta seluruh Indonesia dengan rincian tiap provinsi, sedangkan dashboard TP-II dan TP-I menampilkan peta dan data veteran dalam cakupan satuannya saja. Peta per provinsi, tidak per kabupaten (A-03).
+- **Deskripsi:** Dashboard menampilkan ringkasan statistik cavet dan veteran. Pengelompokan menurut jenis veteran (PKRI, Trikora, Dwikora, Seroja, Perdamaian, Anumerta; BR-19) dan sebaran provinsi dihitung dari domisili veteran saat ini, bukan lokasi pendaftaran. Veteran yang sudah meninggal tetap dihitung dan dapat difilter hidup atau meninggal. Cakupan mengikuti hierarki: Pusat melihat seluruh Indonesia, TP hanya wilayahnya. Masukan penguji menekankan dashboard dipetakan per provinsi dan tidak sekadar pajangan. Dosen pembimbing meminta peta wilayah: dashboard Pusat menampilkan peta seluruh Indonesia dengan rincian tiap provinsi, sedangkan dashboard TP-II dan TP-I menampilkan peta dan data veteran dalam cakupan satuannya saja. Peta per provinsi, tidak per kabupaten (A-03).
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Statistik dan sebaran provinsi sesuai cakupan peran.
@@ -391,7 +394,8 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
   - Pusat melihat seluruh provinsi. TP-II dan TP-I hanya melihat angka pada provinsi dalam cakupan satuannya.
   - Filter hidup atau meninggal tersedia dan veteran meninggal tetap tercatat dalam hitungan.
   - Angka dashboard sama dengan hasil hitung data pada basis data uji.
-  - Filter tahun penetapan (versi 1.1) menyaring ubin, peta, tabel, dan rincian provinsi menurut tahun tanggal sidang penetapan MS. Pilihan tahun hanya tahun yang punya veteran dalam cakupan aktor, dan dapat digabung dengan filter hidup atau meninggal **[Perlu Validasi Dosen]**. Dasar tahun (tanggal sidang atau tanggal KEP) **[Perlu Validasi Pusvet]**.
+  - Filter tahun (versi 1.1, dasar tahun diubah pada versi 1.3) menyaring ubin, peta, tabel, dan rincian provinsi menurut tahun tanggal KEP Menhan (keputusan Pusvet, 16 Desember 2026). Pilihan tahun hanya tahun yang punya veteran ber-KEP dalam cakupan aktor, dan dapat digabung dengan filter hidup atau meninggal. Veteran yang belum memiliki KEP hanya terhitung pada pilihan "Semua tahun".
+  - Ringkasan dashboard menampilkan kartu "Menunggu KEP" berisi jumlah veteran ber-NPV dalam cakupan aktor yang KEP-nya belum dicatat. Kartu dapat diklik dan membuka data veteran dengan filter menunggu KEP (versi 1.3).
 
 ### FR-017 Pengelolaan akun operator
 - **Sumber:** UC-11
@@ -404,25 +408,25 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
 
 ### FR-018 Pengajuan pendaftaran ahli waris
 - **Sumber:** UC-13
-- **Deskripsi:** TP-II mengajukan hak ahli waris dari veteran yang berstatus MS dan memiliki NPV. Data veteran diambil dari NPV. Form memuat data ahli waris (nama, NIK, hubungan dengan veteran) dan tanggal meninggal veteran, dengan daftar isian final **[Perlu Validasi Pusvet]**. Tanggal meninggal disimpan pada pengajuan (`pengajuan_ahli_waris.tanggal_meninggal`) dan ikut diverifikasi berjenjang. Data veteran belum berubah selama pengajuan diproses (keputusan D-5, 4 Desember 2026). Dokumen pengajuan diunggah (surat kematian, KK, KEP veteran, dokumen Tundayatu) **[Perlu Validasi Pusvet]**. Pengajuan diteruskan berjenjang dari TP-II ke TP-I lalu ke Pusat.
+- **Deskripsi:** TP-II mengajukan hak ahli waris dari veteran yang berstatus MS dan memiliki NPV. Data veteran diambil dari NPV. Form memuat data ahli waris (nama, NIK, hubungan dengan veteran) dan tanggal meninggal veteran, dengan daftar isian final **[Perlu Validasi Pusvet]**. Tanggal meninggal disimpan pada pengajuan (`pengajuan_ahli_waris.tanggal_meninggal`) dan ikut diverifikasi berjenjang. Data veteran belum berubah selama pengajuan diproses (keputusan D-5, 4 Desember 2026). Dokumen pengajuan yang wajib diunggah: KEP atau piagam veteran, surat kematian, KK, surat nikah, dan pas foto ahli waris (versi 1.3, mengikuti Pusvet dan Pasal 14 ayat (2) Permenhan 10/2016). Pengajuan diteruskan berjenjang dari TP-II ke TP-I lalu ke Pusat.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Veteran dicari berdasarkan NPV atau NIK dalam cakupan satuan aktor.
   - Pada hasil pencarian, veteran yang sudah memiliki pengajuan aktif atau DISETUJUI ditandai dengan status pengajuannya dan tautan ke pengajuan itu, bukan tombol pilih. Veteran yang pengajuannya DITOLAK tetap dapat dipilih.
-  - Pengajuan ditolak bila veteran sudah memiliki pengajuan ahli waris yang masih aktif.
+  - Pengajuan ditolak bila veteran sudah memiliki pengajuan ahli waris yang masih aktif, atau bila veteran sudah tercatat meninggal (misalnya veteran Anumerta, yang ahli warisnya sudah tercatat saat penetapan, BR-21).
   - Validasi isian wajib dan format NIK berjalan. Pengajuan tersimpan berstatus DRAFT dengan riwayat.
   - NIK ahli waris tidak boleh sama dengan NIK veteran, dan satu NIK hanya muncul sekali dalam satu pengajuan. Aturan ini berlaku saat pengajuan dibuat dan saat ahli waris ditambahkan pada pengajuan yang sudah ada.
   - Teruskan pada verifikasi TP-II (FR-019) memeriksa kelengkapan isian dan dokumen wajib, lalu mengubah status menjadi DIAJUKAN_KE_TP1.
 
 ### FR-019 Verifikasi pengajuan ahli waris
 - **Sumber:** UC-14
-- **Deskripsi:** Alur verifikasi pengajuan ahli waris sama dengan alur cavet (FR-009), hanya dokumen persyaratannya yang berbeda. TP-II dan TP-I masing-masing memeriksa pengajuan pada tingkatnya. Berkas fisik ditandatangani atasan di setiap tingkat dan sistem mencatat checklist tanda tangan atasan (bentuk bawaan centang, A-10). TP-II meneruskan ke TP-I. TP-I meneruskan ke Pusat. Keduanya dapat mengembalikan dengan catatan tertulis dan batas 14 hari kerja, atau menolak dengan catatan tertulis. Pengembalian dan penolakan berada di dalam UC-14 dan tidak dibuat sebagai use case terpisah **[Perlu Validasi Dosen]**.
+- **Deskripsi:** Alur verifikasi pengajuan ahli waris sama dengan alur cavet (FR-009), hanya dokumen persyaratannya yang berbeda. TP-II dan TP-I masing-masing memeriksa pengajuan pada tingkatnya. Berkas fisik ditandatangani atasan di setiap tingkat dan sistem mencatat checklist tanda tangan atasan (bentuk bawaan centang, A-10). TP-II meneruskan ke TP-I. TP-I meneruskan ke Pusat. Keduanya dapat menolak dengan catatan tertulis. Pengajuan yang ditolak diajukan kembali sebagai pengajuan baru untuk veteran yang sama (versi 1.2). Penolakan berada di dalam UC-14 dan tidak dibuat sebagai use case terpisah **[Perlu Validasi Dosen]**.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
   - Daftar TP-II menampilkan pengajuan berstatus DRAFT di bawah unitnya. Daftar TP-I menampilkan pengajuan berstatus DIAJUKAN_KE_TP1 di bawah unitnya.
-  - Tombol Teruskan, Kembalikan, dan Tolak tersedia setelah checklist tanda tangan atasan terisi.
-  - Hasil TP-II berupa status DIAJUKAN_KE_TP1, DIKEMBALIKAN, atau DITOLAK. Hasil TP-I berupa DITERUSKAN_KE_PUSAT, DIKEMBALIKAN, atau DITOLAK. Pengembalian dan penolakan wajib memakai catatan.
-  - Pengajuan DIKEMBALIKAN dapat diperbaiki TP-II dalam batas 14 hari kerja (FR-022) lalu diajukan kembali.
+  - Tombol Teruskan dan Tolak tersedia setelah checklist tanda tangan atasan terisi. Tidak ada tombol Kembalikan (versi 1.2).
+  - Hasil TP-II berupa status DIAJUKAN_KE_TP1 atau DITOLAK. Hasil TP-I berupa DITERUSKAN_KE_PUSAT atau DITOLAK. Penolakan wajib memakai catatan.
+  - Pengajuan DITOLAK tidak dapat diubah. Detailnya menampilkan tautan pengajuan baru untuk veteran yang sama, dan pengajuan baru diterima karena DITOLAK bukan pengajuan aktif (BR-21).
   - Setiap perubahan status dan hasil checklist tercatat pada riwayat dan data verifikasi.
   - Halaman verifikasi menampilkan ringkasan jumlah seluruh pengajuan dalam cakupan aktor: total, dalam proses, disetujui, dan ditolak (versi 1.1) **[Perlu Validasi Dosen]**.
 
@@ -439,7 +443,7 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
   - Halaman penetapan menampilkan ringkasan jumlah seluruh pengajuan: total, dalam proses, disetujui, dan ditolak (versi 1.1) **[Perlu Validasi Dosen]**.
 
 ### FR-021 Riwayat status
-- **Sumber:** UC-02, UC-05, UC-06, UC-12, UC-07, UC-08, UC-13, UC-14, UC-15
+- **Sumber:** UC-02, UC-05, UC-12, UC-07, UC-08, UC-13, UC-14, UC-15
 - **Deskripsi:** Setiap perubahan status cavet dan pengajuan ahli waris tercatat dengan status asal, status tujuan, pelaku, waktu, dan catatan bila ada.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
@@ -447,50 +451,89 @@ Prioritas memakai skala MoSCoW: Must (wajib untuk skripsi), Should (penting, dik
   - Perubahan status dan penulisan riwayat terjadi bersamaan. Kegagalan salah satunya membatalkan keduanya.
   - Riwayat tidak dapat diubah atau dihapus melalui antarmuka.
 
-### FR-022 Batas waktu perbaikan 14 hari kerja
-- **Sumber:** UC-02 (alternatif 9), UC-05 (alternatif 3), UC-06, UC-12, UC-14
-- **Deskripsi:** Setiap pengembalian cavet atau pengajuan ahli waris menetapkan batas perbaikan 14 hari kerja. Sistem menampilkan sisa hari kerja dan penanda lewat batas. Penolakan setelah lewat batas dilakukan manual oleh TP-II atau TP-I, atau otomatis oleh sistem **[Perlu Validasi Dosen]**.
+### FR-022 Batas waktu perbaikan 14 hari kerja (dihapus pada versi 1.2)
+- **Deskripsi:** Dihapus bersama FR-010 karena tidak ada lagi berkas yang dikembalikan untuk diperbaiki. Nomor ini tidak dipakai ulang.
+
+### FR-023 Nomor pendaftaran otomatis
+- **Sumber:** UC-02, Pasal 11 ayat (1) huruf c Permenhan 10/2016, contoh piagam dari Pusvet (versi 1.3)
+- **Deskripsi:** Saat cavet pertama kali disimpan, sistem memberi nomor pendaftaran dengan format `kode wilayah/kode tempat/nomor urut/bulan/tahun` (BR-28). Contoh: `XXI/PMPP/8561/IV/2026`.
 - **Prioritas:** Must
 - **Kriteria penerimaan:**
-  - Tanggal batas tersimpan saat pengembalian.
-  - Sisa hari kerja tampil pada cavet DIKEMBALIKAN.
-  - Penanda lewat batas tampil setelah batas terlampaui.
-  - Setelah batas terlampaui, cavet atau pengajuan DIKEMBALIKAN tidak dapat diubah, ditambah dokumennya, atau diajukan ulang oleh TP-II. Pada hari batas, perbaikan masih boleh.
+  - Kode wilayah adalah awalan NPV dalam angka Romawi: dari kategori (AD XXI, AL XXII, AU XXIII, Polri XXIV) atau dari kode provinsi domisili untuk Umum dan PNS.
+  - Kode tempat diambil dari `satuan.kode_pendaftaran` milik satuan pendaftar.
+  - Nomor urut berjalan terus per satuan pendaftar, tidak diulang setiap tahun, ditulis minimal tiga digit (contoh 010). Pengambilan nomor memakai kunci baris pada satuan dalam transaksi yang sama dengan penyimpanan cavet, sehingga dua penyimpanan bersamaan tidak mendapat nomor yang sama.
+  - Bulan (angka Romawi) dan tahun diambil dari tanggal pendaftaran. Tanggal pendaftaran wajib dan tidak boleh melewati hari ini.
+  - Nomor pendaftaran unik di basis data. Nomor milik cavet yang dihapus tidak dipakai ulang.
+  - Satuan pendaftar tanpa kode tempat tidak dapat mendaftarkan cavet dan mendapat pesan yang jelas.
+  - Nomor pendaftaran tampil pada daftar dan detail cavet, data veteran, dan dapat dipakai untuk pencarian.
+
+### FR-024 Golongan otomatis dari masa bakti
+- **Sumber:** UC-02, UC-08, Pasal 4 Permenhan 10/2016 (versi 1.3)
+- **Deskripsi:** Golongan dihitung sistem dari predikat dan masa bakti dengan tabel pada BR-29. Hasilnya tampil di form sebelum disimpan dan tersimpan pada `cavet.golongan_id`. Ketentuan ini memenuhi tugas TP-II dan TP-I mengusulkan golongan berdasarkan masa bakti (Pasal 11), tanpa isian usul golongan terpisah.
+- **Prioritas:** Must
+- **Kriteria penerimaan:**
+  - Golongan sesuai tabel BR-29 untuk setiap predikat, termasuk nilai batas (contoh: Dwikora 27 bulan masuk golongan A, 26 bulan masuk golongan B).
+  - Perdamaian dan semua predikat Anumerta selalu golongan A.
+  - Masa bakti di bawah golongan terendah (PKRI kurang dari 6 bulan, Dwikora dan Seroja kurang dari 3 bulan) ditolak dengan pesan yang menyebut batas minimalnya. Trikora kurang dari 3 bulan masuk golongan E.
+  - Koreksi masa bakti oleh Admin Pusat saat penetapan MS menghitung ulang golongan (FR-013).
+
+### FR-025 Cavet Anumerta
+- **Sumber:** UC-02, UC-08, Pasal 6 ayat (3) dan Pasal 8 Permenhan 10/2016, blanko litring bagian C (versi 1.3)
+- **Deskripsi:** Pejuang yang gugur atau meninggal sebelum terdaftar didaftarkan ahli warisnya sebagai Cavet Anumerta melalui TP-II. Cavet Anumerta adalah cavet biasa dengan predikat Anumerta, sehingga alur, status, dan verifikasinya sama. Form menambah tanggal meninggal pejuang dan data ahli waris (satu atau lebih), dan dokumen bagian C menjadi wajib.
+- **Prioritas:** Must
+- **Kriteria penerimaan:**
+  - Isian tanggal meninggal dan data ahli waris hanya tampil bila predikat Anumerta. Tanggal meninggal tidak boleh sebelum tanggal lahir atau sesudah hari ini.
+  - Data ahli waris memuat NIK, nama, tanggal lahir, alamat, dan hubungan keluarga. NIK ahli waris tidak boleh sama dengan NIK pejuang dan tidak boleh ganda dalam satu cavet.
+  - Hubungan keluarga mengikuti Pasal 8: Anumerta PKRI hanya suami atau istri dan anak kandung. Anumerta Pembela (Trikora, Dwikora, Seroja) dan Anumerta Perdamaian ditambah orang tua kandung.
+  - Dokumen wajib bagian C: KTP ahli waris, surat nikah pejuang, KK ahli waris, surat keterangan ahli waris dari kelurahan atau desa, dan pas foto ahli waris. Dokumen bersyarat (tidak wajib di sistem, dicek TP-II pada checklist): surat keterangan gugur dari komandan satuan (Pembela dan Perdamaian), surat keterangan kematian dari kelurahan atau desa (PKRI), dan SK pensiun warakawuri atau tunjangan yatim piatu (dari TNI, Polri, atau PNS).
+  - Saat ditetapkan MS, NPV terbit seperti biasa, veteran dibuat dengan status meninggal dan tanggal meninggal dari cavet, dalam satu transaksi.
+  - Detail veteran Anumerta menampilkan ahli warisnya. Veteran ini tidak dapat diajukan pengajuan ahli waris lagi (BR-21).
+
+### FR-026 Pencatatan KEP Menhan
+- **Sumber:** UC-08, keterangan Pusvet 16 Desember 2026, contoh piagam (versi 1.3)
+- **Deskripsi:** KEP Menhan terbit sekitar satu bulan setelah sidang, di luar sistem. Setelah terbit, Admin Pusat membuka detail veteran dan mencatat nomor KEP, tanggal KEP, dan nomor urut veteran di dalam KEP. Satu KEP memuat banyak veteran. Pencatatan ini bukan perubahan status dan tidak menambah status baru.
+- **Prioritas:** Must
+- **Kriteria penerimaan:**
+  - Hanya Admin Pusat yang dapat mencatat atau mengoreksi KEP. TP-II dan TP-I hanya melihat.
+  - Nomor KEP, tanggal KEP, dan nomor urut diisi bersamaan. Tanggal KEP tidak boleh sebelum tanggal sidang penetapan atau sesudah hari ini.
+  - Nomor KEP yang sama boleh dipakai banyak veteran, tetapi nomor urut dalam satu KEP tidak boleh ganda.
+  - Veteran tanpa KEP tampil dengan keterangan "Menunggu KEP" pada daftar dan detail, dan terhitung pada kartu "Menunggu KEP" di dashboard (FR-016).
+
+### FR-027 Pemeriksaan NIK terhadap tanggal lahir
+- **Sumber:** UC-02, keterangan Pusvet 16 Desember 2026 (versi 1.3)
+- **Deskripsi:** Digit ke-7 sampai ke-12 NIK berisi tanggal lahir dengan pola DDMMYY. Untuk perempuan, DD ditambah 40. Sistem membandingkan pola itu dengan tanggal lahir dan jenis kelamin yang diisi (BR-31).
+- **Prioritas:** Should
+- **Kriteria penerimaan:**
+  - Bila tidak cocok, penyimpanan tetap diterima, form dan detail cavet menampilkan peringatan yang menyebut tanggal menurut NIK.
+  - Cavet dengan NIK yang tidak cocok tidak dapat diteruskan TP-II sebelum dokumen "Surat keterangan Dukcapil" diunggah.
+  - Cavet dengan NIK yang cocok tidak diwajibkan dokumen tersebut.
 
 ### Matriks alur status
 
-Status cavet: DRAFT, DIAJUKAN_KE_TP1, DIKEMBALIKAN, DITOLAK, DITERUSKAN_KE_PUSAT, MENUNGGU_PENETAPAN, MS, TMS.
+Status cavet: DRAFT, DIAJUKAN_KE_TP1, DITOLAK, DITERUSKAN_KE_PUSAT, MENUNGGU_PENETAPAN, MS, TMS.
 
 | Dari | Ke | Oleh | Syarat | Use case |
 |---|---|---|---|---|
 | (baru) | DRAFT | Operator TP-II | Isian valid, NIK lolos pemeriksaan | UC-02 |
 | DRAFT | DIAJUKAN_KE_TP1 | Operator TP-II | Isian dan dokumen wajib lengkap, checklist tanda tangan atasan TP-II terisi | UC-02, UC-05 |
-| DRAFT | DIKEMBALIKAN | Operator TP-II | Catatan tertulis, batas 14 hari kerja **[Perlu Validasi Pusvet]** | UC-06 |
-| DRAFT | DITOLAK | Operator TP-II | Catatan tertulis | UC-12 |
+| DRAFT | DITOLAK | Operator TP-II | Catatan tertulis, checklist tanda tangan atasan TP-II terisi | UC-12 |
 | DIAJUKAN_KE_TP1 | DITERUSKAN_KE_PUSAT | Operator TP-I | Checklist tanda tangan atasan TP-I terisi, FV-7 diunggah | UC-05 |
-| DIAJUKAN_KE_TP1 | DIKEMBALIKAN | Operator TP-I | Catatan tertulis, batas 14 hari kerja | UC-06 |
-| DIAJUKAN_KE_TP1 | DITOLAK | Operator TP-I | Catatan tertulis | UC-12 |
-| DIKEMBALIKAN | DIAJUKAN_KE_TP1 | Operator TP-II | Perbaikan disimpan dalam batas waktu | UC-02 |
-| DIKEMBALIKAN | DITOLAK | Operator TP-II atau TP-I | Lewat batas 14 hari kerja **[Perlu Validasi Dosen]** | UC-12 |
+| DIAJUKAN_KE_TP1 | DITOLAK | Operator TP-I | Catatan tertulis, checklist tanda tangan atasan TP-I terisi | UC-12 |
 | DITERUSKAN_KE_PUSAT | MENUNGGU_PENETAPAN | Admin Pusat | Verifikasi akhir selesai | UC-07 |
-| MENUNGGU_PENETAPAN | MS | Admin Pusat | Hasil sidang MS, golongan dipilih. Data veteran dan NPV dibuat | UC-08 |
+| MENUNGGU_PENETAPAN | MS | Admin Pusat | Hasil sidang MS, masa bakti diperiksa dan golongan dihitung (FR-024). Data veteran dan NPV dibuat. Untuk Anumerta, veteran langsung berstatus meninggal (FR-025) | UC-08 |
 | MENUNGGU_PENETAPAN | TMS | Admin Pusat | Hasil sidang TMS, alasan dicatat | UC-08 |
 
-Status akhir yang tidak berubah lagi: DITOLAK, MS, TMS. Status veteran: hidup atau meninggal.
+Status akhir yang tidak berubah lagi: DITOLAK, MS, TMS. Berkas DITOLAK diajukan kembali sebagai cavet baru (baris (baru) ke DRAFT). Status veteran: hidup atau meninggal.
 
-Status pengajuan ahli waris (daftar status final **[Perlu Validasi Dosen]**, alur verifikasi sama dengan cavet): DRAFT, DIAJUKAN_KE_TP1, DIKEMBALIKAN, DITERUSKAN_KE_PUSAT, DISETUJUI, DITOLAK.
+Status pengajuan ahli waris (daftar status final **[Perlu Validasi Dosen]**, alur verifikasi sama dengan cavet): DRAFT, DIAJUKAN_KE_TP1, DITERUSKAN_KE_PUSAT, DISETUJUI, DITOLAK. Pengajuan DITOLAK diajukan kembali sebagai pengajuan baru.
 
 | Dari | Ke | Oleh | Use case |
 |---|---|---|---|
 | (baru) | DRAFT | Operator TP-II | UC-13 |
 | DRAFT | DIAJUKAN_KE_TP1 | Operator TP-II (checklist tanda tangan atasan TP-II terisi) | UC-14 |
-| DRAFT | DIKEMBALIKAN | Operator TP-II | UC-14 |
 | DRAFT | DITOLAK | Operator TP-II | UC-14 |
 | DIAJUKAN_KE_TP1 | DITERUSKAN_KE_PUSAT | Operator TP-I (checklist tanda tangan atasan TP-I terisi) | UC-14 |
-| DIAJUKAN_KE_TP1 | DIKEMBALIKAN | Operator TP-I | UC-14 |
 | DIAJUKAN_KE_TP1 | DITOLAK | Operator TP-I | UC-14 |
-| DIKEMBALIKAN | DIAJUKAN_KE_TP1 | Operator TP-II (perbaikan dalam batas 14 hari kerja) | UC-13 |
-| DIKEMBALIKAN | DITOLAK | Operator TP-II atau TP-I (lewat batas 14 hari kerja **[Perlu Validasi Dosen]**) | UC-14 |
 | DITERUSKAN_KE_PUSAT | DISETUJUI | Admin Pusat | UC-15 |
 | DITERUSKAN_KE_PUSAT | DITOLAK | Admin Pusat | UC-15 |
 
@@ -557,7 +600,7 @@ Target angka belum ditetapkan oleh Pusvet atau dosen. Kolom "Target" memakai pen
 | ID | Requirement |
 |---|---|
 | NFR-AU1 | Setiap perubahan status cavet dan pengajuan ahli waris mencatat pelaku, waktu, status asal, status tujuan, dan catatan. |
-| NFR-AU2 | Riwayat penolakan, pengembalian, dan TMS tetap tersimpan, termasuk bila NIK mendaftar ulang sebagai cavet baru. |
+| NFR-AU2 | Riwayat penolakan dan TMS tetap tersimpan, termasuk bila NIK mendaftar ulang sebagai cavet baru. |
 | NFR-AU3 | Pencatatan perubahan data biasa di luar status (log audit umum) belum diwajibkan. **[Perlu Validasi Dosen]** |
 
 # Business Rules
@@ -566,33 +609,39 @@ Seluruh aturan diambil dari dokumen skenario use case dan keterangan Pusvet atau
 
 | ID | Aturan | Sumber |
 |---|---|---|
-| BR-01 | Pemeriksaan awal (litring) TP-II dilakukan di luar sistem sebelum data diinput. | Pengantar, UC-02, UC-13 |
+| BR-01 | Pemeriksaan fisik berkas di loket dilakukan di luar sistem sebelum data diinput. Hasil penelitian dan penyaringan (litring) TP-II dan TP-I dicatat di sistem sebagai verifikasi berjenjang (versi 1.3, Pasal 11 Permenhan 10/2016). | Pengantar, UC-02, UC-05, UC-13 |
 | BR-02 | TP-II dan TP-I masing-masing memverifikasi berkas cavet dan pengajuan ahli waris di sistem. Berkas fisik ditandatangani atasan di setiap tingkat. Sistem hanya mencatat checklist tanda tangan tersebut **[Perlu Validasi Pusvet]**. | Keterangan Pusvet, UC-05 |
-| BR-03 | Berkas yang kurang administrasinya dikembalikan dengan catatan tertulis dan batas perbaikan 14 hari kerja. Berlaku di TP-II dan TP-I, untuk cavet maupun pengajuan ahli waris. | UC-06, UC-14 |
-| BR-04 | Berkas yang tetap tidak sesuai atau melewati batas perbaikan menjadi DITOLAK. TP-II dan TP-I boleh menolak. Manual atau otomatis setelah lewat batas belum diputuskan **[Perlu Validasi Dosen]**. | UC-12 |
+| BR-03 | Berkas yang kurang administrasinya atau tidak sesuai tidak dikembalikan untuk diperbaiki, tetapi ditolak dengan catatan tertulis. Setelah dibenahi, berkas diajukan kembali sebagai cavet baru atau pengajuan ahli waris baru. Berlaku di TP-II dan TP-I, untuk cavet maupun pengajuan ahli waris (keputusan Pusvet, versi 1.2). | UC-12, UC-14 |
+| BR-04 | Berkas yang ditolak berstatus DITOLAK dan tidak dapat diubah lagi. TP-II dan TP-I boleh menolak. | UC-12 |
 | BR-05 | Pusat tidak mengembalikan berkas. Berkas yang gugur di Pusat berstatus TMS. | UC-07, UC-08 |
 | BR-06 | Alasan TMS hanya terlihat oleh Admin Pusat. TP-II dan TP-I melihat status TMS. | Pengantar, UC-08 |
-| BR-07 | Alur cavet berakhir pada MS dan pemberian NPV otomatis. KEP Menhan, distribusi, dan pembayaran Taspen berada di luar sistem. | UC-08 |
+| BR-07 | Alur cavet berakhir pada MS dan pemberian NPV otomatis. Penerbitan KEP Menhan, distribusi, dan pembayaran Taspen berada di luar sistem. Nomor, tanggal, dan nomor urut KEP dicatat Admin Pusat setelah terbit (versi 1.3). | UC-08 |
 | BR-08 | Akses data dibatasi menurut hierarki satuan: TP-II melihat unitnya, TP-I melihat TP-II di bawahnya, Pusat melihat semua. | UC-04, UC-09, UC-10 |
-| BR-09 | Pendaftaran dengan NIK yang masih diproses atau sudah MS ditolak. NIK yang pernah TMS boleh mendaftar sebagai cavet baru dan riwayat TMS tetap tersimpan. NIK yang pernah DITOLAK juga diizinkan **[Perlu Validasi Dosen]**. | UC-02 |
+| BR-09 | Pendaftaran dengan NIK yang masih diproses atau sudah MS ditolak. NIK yang pernah TMS atau DITOLAK boleh mendaftar sebagai cavet baru dan riwayat sebelumnya tetap tersimpan (DITOLAK diputuskan Pusvet, versi 1.2). | UC-02 |
 | BR-10 | Penghapusan cavet hanya untuk status DRAFT **[Perlu Validasi Dosen]**. | UC-02 |
-| BR-11 | Cavet berstatus DITOLAK tidak dapat diubah atau diajukan ulang. Pendaftaran baru dilakukan sebagai cavet baru **[Perlu Validasi Dosen]**. | UC-02 |
+| BR-11 | Cavet berstatus DITOLAK tidak dapat diubah atau diajukan ulang. Pengajuan kembali dilakukan sebagai cavet baru (versi 1.2). | UC-02 |
 | BR-12 | Dokumen scan adalah arsip digital dan bahan verifikasi, tidak menggantikan dokumen fisik yang tetap dikirim. | UC-03 |
 | BR-13 | Formulir pendaftaran mengikuti FV-1 dan FV-2. Berita acara litring TP-I adalah FV-7 **[Perlu Validasi Pusvet]**. | UC-02, UC-05 |
-| BR-14 | Kategori pemohon: AD, AL, AU, Polri, atau Umum. | UC-02, UC-08 |
-| BR-15 | NPV diterbitkan otomatis saat MS. Dua digit awal: AD 21, AL 22, AU 23, Polri 24, dan untuk Umum kode wilayah dari provinsi domisili. Lalu nomor urut. Golongan tidak memengaruhi NPV. | UC-08, keterangan Pusvet |
-| BR-16 | TP-II mengusulkan golongan saat input cavet. Golongan veteran ditetapkan Admin Pusat saat penetapan MS dan boleh berbeda dari usulan. Golongan mengacu PP 67/2014. | UC-02, UC-08 |
+| BR-14 | Kategori pemohon (jenis pendaftaran): AD, AL, AU, Polri, PNS, atau Umum. PNS ditambahkan pada versi 1.3 mengikuti sistem Pusvet. | UC-02, UC-08 |
+| BR-15 | NPV diterbitkan otomatis saat MS. Dua digit awal: AD 21, AL 22, AU 23, Polri 24, dan untuk Umum dan PNS kode wilayah dari provinsi domisili. Lalu nomor urut. Golongan tidak memengaruhi NPV. | UC-08, keterangan Pusvet |
+| BR-16 | Golongan dihitung sistem dari predikat dan masa bakti (BR-29), tidak dipilih manual. Admin Pusat boleh mengoreksi masa bakti saat penetapan MS sebagai penentu akhir (versi 1.3, menggantikan usul golongan). | UC-02, UC-08, Pasal 4 dan 13 Permenhan 10/2016 |
 | BR-17 | NPV adalah hasil akhir syarat lengkap yang diajukan lalu diinput sesuai ketentuan. KEP adalah pengantar pengesahan NPV yang telah ditentukan dalam aplikasi. Sidang adalah langkah memastikan syarat sesuai regulasi dan disepakati peserta sidang. | Keterangan Pusvet |
 | BR-18 | Sebaran provinsi dihitung dari domisili veteran saat ini, bukan lokasi pendaftaran. Veteran meninggal tetap dihitung dengan filter hidup atau meninggal. | UC-10, keterangan Pusvet |
-| BR-19 | Pengelompokan dashboard menurut jenis veteran: PKRI, Trikora, Dwikora, Seroja, Perdamaian. Jenis veteran dihitung dari golongan veteran (BR-27). | UC-10 |
-| BR-27 | Jenis veteran dan golongan adalah dua hal berbeda. Menurut UU 15/2012 dan PP 67/2014, jenis veteran terdiri atas Pejuang Kemerdekaan RI (PKRI), Pembela Kemerdekaan RI (Trikora, Dwikora, Seroja, dan pembela lainnya), Perdamaian RI, dan Anumerta RI. Golongan A sampai E ditentukan menurut masa perjuangan atau masa bakti pada tiap jenis, sehingga satu golongan hanya berlaku pada satu jenis. Perdamaian dan Anumerta berada dalam satu golongan. Rincian masa per golongan tidak disimpan di sistem. | UC-02, UC-08, UC-10, UU 15/2012, PP 67/2014 |
-| BR-20 | Data veteran bersifat baca saja pada sistem ini. Pencabutan status dan perubahan identitas setelah penetapan di luar scope. Satu pengecualian (D-5): status hidup dan tanggal meninggal diubah oleh sistem saat pengajuan ahli waris DISETUJUI, bukan disunting langsung oleh pengguna. | UC-09, UC-15 |
-| BR-21 | Pengajuan ahli waris hanya untuk veteran berstatus MS dengan NPV. Satu veteran tidak boleh memiliki dua pengajuan aktif. | UC-13 |
-| BR-22 | Pengajuan ahli waris diverifikasi berjenjang TP-II, TP-I, lalu Pusat dengan alur yang sama seperti cavet. Dokumen persyaratan yang berbeda. TP-II dan TP-I boleh mengembalikan dan menolak. Pusat tidak mengembalikan berkas. Hasil sidang Pusat dicatat sebagai DISETUJUI atau DITOLAK. | UC-13, UC-14, UC-15 |
+| BR-19 | Pengelompokan dashboard menurut jenis veteran: PKRI, Trikora, Dwikora, Seroja, Perdamaian, dan Anumerta. Kelima predikat Anumerta dijumlahkan dalam satu kelompok Anumerta karena Pasal 3 Permenhan 10/2016 menjadikan Anumerta jenis tersendiri (versi 1.3). Jenis veteran dihitung dari golongan veteran (BR-27). | UC-10 |
+| BR-27 | Jenis veteran dan golongan adalah dua hal berbeda. Predikat pada formulir dan sistem Pusvet adalah jenis veteran, dengan sepuluh pilihan: PKRI, Trikora, Dwikora, Seroja, Perdamaian, Anumerta PKRI, Anumerta Trikora, Anumerta Dwikora, Anumerta Seroja, dan Anumerta Perdamaian (Pasal 2 dan 3 Permenhan 10/2016). Golongan A sampai E ditentukan menurut masa bakti pada tiap jenis, sehingga satu golongan hanya berlaku pada satu jenis. Perdamaian dan semua Anumerta hanya memiliki golongan A. Ambang masa bakti tidak disimpan di tabel, tetapi di kode aplikasi sesuai BR-29 (versi 1.3). | UC-02, UC-08, UC-10, UU 15/2012, Permenhan 10/2016 |
+| BR-20 | Data veteran bersifat baca saja pada sistem ini. Pencabutan status dan perubahan identitas setelah penetapan di luar scope. Pengecualian: (1) status hidup dan tanggal meninggal diubah oleh sistem saat pengajuan ahli waris DISETUJUI (D-5) atau saat Cavet Anumerta ditetapkan MS, bukan disunting langsung oleh pengguna; (2) Admin Pusat mencatat dan mengoreksi data KEP (FR-026, versi 1.3). | UC-08, UC-09, UC-15 |
+| BR-21 | Pengajuan ahli waris hanya untuk veteran berstatus MS dengan NPV yang masih tercatat hidup. Satu veteran tidak boleh memiliki dua pengajuan aktif. Veteran Anumerta dan veteran yang pengajuannya sudah DISETUJUI tercatat meninggal sehingga tidak dapat diajukan lagi (versi 1.3). | UC-13 |
+| BR-22 | Pengajuan ahli waris diverifikasi berjenjang TP-II, TP-I, lalu Pusat dengan alur yang sama seperti cavet. Dokumen persyaratan yang berbeda. TP-II dan TP-I boleh menolak. Pengajuan yang ditolak diajukan kembali sebagai pengajuan baru. Pusat tidak mengembalikan berkas. Hasil sidang Pusat dicatat sebagai DISETUJUI atau DITOLAK. | UC-13, UC-14, UC-15 |
 | BR-23 | Penerbitan keputusan Tundayatu dan pembayaran oleh Taspen berada di luar sistem. Tundayatu adalah tunjangan janda, duda, atau yatim piatu, bukan dokumen. | UC-15, keterangan Pusvet |
 | BR-24 | Peran hanya tiga: Operator TP-II, Operator TP-I, dan Admin Pusat. Tidak ada Kepala Pusat dan sub-peran. | Keputusan proyek |
 | BR-25 | Cakupan data (scope A): data veteran yang sudah ditetapkan disimpan di sistem. | UC-09, keputusan proyek |
 | BR-26 | Setiap perubahan status dicatat pada riwayat dengan pelaku dan waktu. | UC-02 dan seterusnya |
+| BR-28 | Format nomor pendaftaran satu untuk semua kategori: `kode wilayah/kode tempat/nomor urut/bulan/tahun`. Kode wilayah dan bulan dalam angka Romawi. Nomor urut berjalan terus per satuan pendaftar mulai dari 1 saat sistem dipakai (keputusan penulis atas keterangan Pusvet, 17 Desember 2026). | UC-02, Pasal 11 Permenhan 10/2016 |
+| BR-29 | Ambang golongan (Pasal 4 Permenhan 10/2016). PKRI: A minimal 4 tahun, B 3 tahun, C 2 tahun, D 1 tahun, E 6 bulan. Trikora: A minimal 18 bulan, B 12 bulan, C 6 bulan, D 3 bulan, E kurang dari 3 bulan. Dwikora: A minimal 27 bulan, B 18 bulan, C 12 bulan, D 6 bulan, E 3 bulan. Seroja: A minimal 14 bulan, B 12 bulan, C 9 bulan, D 6 bulan, E 3 bulan. Perdamaian dan semua Anumerta: golongan A. Masa bakti dihitung dalam bulan (tahun x 12 + bulan). | UC-02, UC-08 |
+| BR-30 | Cavet Anumerta didaftarkan ahli waris. Anumerta PKRI oleh suami atau istri atau anak kandung yang sah. Anumerta Pembela dan Perdamaian juga oleh orang tua kandung (Pasal 8 Permenhan 10/2016). | UC-02 |
+| BR-31 | Digit ke-7 sampai ke-12 NIK adalah tanggal lahir (DDMMYY), dengan DD ditambah 40 untuk perempuan. NIK yang tidak cocok dengan tanggal lahir tidak ditolak, tetapi mewajibkan surat keterangan Dukcapil sebelum diteruskan. | UC-02, keterangan Pusvet |
+| BR-32 | Predikat Perdamaian dan Anumerta Perdamaian hanya untuk kategori AD, AL, AU, Polri, atau PNS, karena berasal dari pasukan misi PBB. | UC-02, Pasal 2 Permenhan 10/2016 |
+| BR-33 | Semua cavet, termasuk Perdamaian, didaftarkan lewat TP-II. Pasal 12 Permenhan 10/2016 menyebut Cavet Perdamaian mendaftar di TP-I, tetapi wawancara Pusvet tidak menyebut perlakuan khusus, sehingga alur disamakan (keputusan penulis, 17 Desember 2026). | UC-02 |
 
 # Workflow
 
@@ -606,17 +655,17 @@ Seluruh aturan diambil dari dokumen skenario use case dan keterangan Pusvet atau
 [Di luar sistem] Litring TP-II
         |
         v
-TP-II input cavet + unggah dokumen --> status DRAFT
+TP-II input cavet (nomor pendaftaran dan golongan dibuat sistem) + unggah dokumen --> status DRAFT
         |
         v
-TP-II verifikasi berkas (checklist tanda tangan atasan TP-II)
-   |-- Kembalikan/Tolak (lihat W-03, W-04)
+TP-II litring (checklist tanda tangan atasan TP-II)
+   |-- Tolak (lihat W-04), lalu diajukan kembali sebagai cavet baru (W-05)
    v
 Ajukan --> status DIAJUKAN_KE_TP1
         |
         v
-TP-I verifikasi (checklist tanda tangan atasan TP-I, unggah FV-7)
-   |-- Kembalikan/Tolak (lihat W-03, W-04)
+TP-I litring (checklist tanda tangan atasan TP-I, unggah FV-7)
+   |-- Tolak (lihat W-04), lalu diajukan kembali sebagai cavet baru (W-05)
    v
 Teruskan --> status DITERUSKAN_KE_PUSAT
         |
@@ -628,29 +677,33 @@ Admin Pusat verifikasi akhir --> status MENUNGGU_PENETAPAN
         |
         v
 Admin Pusat catat hasil sidang
-   |-- MS: pilih golongan --> data veteran dibuat, NPV terbit --> status MS
+   |-- MS: periksa masa bakti (golongan dihitung ulang) --> data veteran dibuat, NPV terbit --> status MS
+   |       (Anumerta: veteran langsung berstatus meninggal, ahli waris tercatat)
    |-- TMS: alasan dicatat (hanya terlihat Admin Pusat) --> status TMS
+        |
+        v
+[Di luar sistem] KEP Menhan terbit, sekitar satu bulan kemudian
+        |
+        v
+Admin Pusat catat nomor, tanggal, dan nomor urut KEP pada veteran (W-08)
 ```
 
-Alur cavet berakhir pada MS dan NPV, atau pada TMS. KEP Menhan, distribusi, dan Taspen berada di luar sistem.
+Alur status cavet berakhir pada MS dan NPV, atau pada TMS. Penerbitan KEP Menhan, distribusi, dan Taspen berada di luar sistem.
 
-## W-03 Pengembalian dan perbaikan
-1. TP-II atau TP-I menemukan kekurangan administrasi dan menekan Kembalikan.
-2. Sistem menampilkan form catatan dan batas 14 hari kerja. Verifikator mengisi catatan lalu menekan Kirim.
-3. Sistem memvalidasi catatan, mengubah status menjadi DIKEMBALIKAN, dan mencatat riwayat.
-4. TP-II melihat cavet DIKEMBALIKAN beserta catatan dan sisa hari kerja, memperbaiki data atau dokumen, lalu mengajukan ulang (DIAJUKAN_KE_TP1).
-5. Bila batas 14 hari kerja terlampaui, sistem menampilkan penanda lewat batas dan cavet dapat ditolak (W-04).
+## W-03 Pengembalian dan perbaikan (dihapus pada versi 1.2)
+Tidak ada lagi pengembalian berkas. Berkas yang kurang administrasinya ditolak (W-04) lalu diajukan kembali (W-05). Nomor ini tidak dipakai ulang.
 
 ## W-04 Penolakan
-1. TP-II atau TP-I menekan Tolak karena berkas tetap tidak sesuai, atau karena lewat batas perbaikan.
-2. Verifikator mengisi catatan penolakan lalu Kirim.
+1. TP-II atau TP-I menemukan berkas yang kurang administrasinya atau tidak sesuai, mencentang tanda tangan atasan, lalu menekan Tolak.
+2. Verifikator mengisi catatan penolakan (alasan dan bagian yang perlu dibenahi) lalu Kirim.
 3. Status menjadi DITOLAK dengan catatan dan riwayat tersimpan.
-4. Cavet DITOLAK tidak dapat diubah atau diajukan ulang. Pendaftaran baru dilakukan sebagai cavet baru dengan NIK yang sama **[Perlu Validasi Dosen]**.
+4. Cavet DITOLAK tidak dapat diubah atau diajukan ulang. TP-II melihat catatan penolakan dan tautan pendaftaran cavet baru.
 
-## W-05 Pendaftaran ulang
+## W-05 Pengajuan kembali dan pendaftaran ulang
 1. NIK masih diproses atau sudah MS: pendaftaran ditolak, status yang ada ditampilkan.
 2. NIK pernah TMS: boleh didaftarkan sebagai cavet baru, riwayat TMS tetap tersimpan.
-3. NIK pernah DITOLAK: diizinkan sebagai cavet baru **[Perlu Validasi Dosen]**.
+3. NIK pernah DITOLAK: berkas yang sudah dibenahi diajukan kembali sebagai cavet baru, mulai lagi dari DRAFT dan diverifikasi ulang dari TP-II. Riwayat penolakan tetap tersimpan (keputusan Pusvet, versi 1.2).
+4. Pengajuan ahli waris DITOLAK: diajukan kembali sebagai pengajuan baru untuk veteran yang sama.
 
 ## W-06 Pengajuan ahli waris
 
@@ -666,15 +719,13 @@ TP-II isi data ahli waris + tanggal meninggal, unggah dokumen --> DRAFT
         |
         v
 TP-II verifikasi (checklist tanda tangan atasan TP-II)
-   |-- Kembalikan (catatan tertulis, 14 hari kerja) --> DIKEMBALIKAN
-   |-- Tolak (catatan tertulis) --> DITOLAK
+   |-- Tolak (catatan tertulis) --> DITOLAK, diajukan kembali sebagai pengajuan baru
    v
 Teruskan --> DIAJUKAN_KE_TP1
         |
         v
 TP-I verifikasi (checklist tanda tangan atasan TP-I)
-   |-- Kembalikan (catatan tertulis, 14 hari kerja) --> DIKEMBALIKAN
-   |-- Tolak (catatan tertulis) --> DITOLAK
+   |-- Tolak (catatan tertulis) --> DITOLAK, diajukan kembali sebagai pengajuan baru
    v
 Teruskan --> DITERUSKAN_KE_PUSAT
         |
@@ -693,24 +744,37 @@ Penerbitan keputusan Tundayatu dan pembayaran oleh Taspen berada di luar sistem.
 ## W-07 Dashboard
 1. Pengguna membuka dashboard.
 2. Sistem menampilkan statistik sesuai cakupan hierarki: Pusat seluruh Indonesia, TP wilayahnya.
-3. Sebaran provinsi memakai domisili veteran, dengan filter hidup atau meninggal.
+3. Sebaran provinsi memakai domisili veteran, dengan filter hidup atau meninggal dan filter tahun KEP.
+4. Kartu "Menunggu KEP" menampilkan jumlah veteran yang KEP-nya belum dicatat.
+
+## W-08 Pencatatan KEP Menhan (versi 1.3)
+1. KEP Menhan terbit di luar sistem dan memuat daftar veteran beserta nomor urutnya.
+2. Admin Pusat membuka Data Veteran dengan filter "Menunggu KEP", lalu membuka detail veteran.
+3. Admin Pusat mengisi nomor KEP, tanggal KEP, dan nomor urut, lalu Simpan.
+4. Veteran keluar dari hitungan "Menunggu KEP" dan masuk ke tahun KEP pada filter dashboard.
+
+## W-09 Cavet Anumerta (versi 1.3)
+1. Ahli waris datang ke TP-II membawa berkas pejuang yang sudah gugur atau meninggal.
+2. TP-II mendaftarkan cavet dengan predikat Anumerta, mengisi tanggal meninggal pejuang dan data ahli waris, lalu mengunggah dokumen bagian A dan C.
+3. Alur selanjutnya sama dengan W-02.
+4. Saat MS, NPV terbit, veteran tercatat meninggal, dan ahli waris tampil pada detail veteran.
 
 # Data Requirements
 
-Detail skema ada pada Appendix B (ERD v3.3). Kebutuhan informasi per kelompok data:
+Detail skema ada pada Appendix B (ERD v3.4). Kebutuhan informasi per kelompok data:
 
 | Kelompok | Informasi yang harus disimpan |
 |---|---|
 | Autentikasi dan otorisasi | Identitas pengguna, nama pengguna, kata sandi (hash), status aktif, satu peran, satu satuan |
-| Organisasi | Satuan berhierarki (Pusat, TP-I, TP-II) dan provinsi yang dicakup |
-| Cavet | Data pribadi, NIK, kategori pemohon, alamat, provinsi domisili, riwayat perjuangan, usul golongan (jenis veteran mengikuti golongan), satuan pendaftar, status saat ini |
+| Organisasi | Satuan berhierarki (Pusat, TP-I, TP-II), provinsi yang dicakup, kode tempat pendaftaran, dan nomor urut pendaftaran terakhir |
+| Cavet | Nomor dan tanggal pendaftaran, data pribadi, NIK, kategori pemohon, alamat, provinsi domisili, masa bakti, golongan hasil hitungan (predikat atau jenis veteran mengikuti golongan), riwayat perjuangan, satuan pendaftar, status saat ini. Untuk Anumerta: tanggal meninggal dan ahli waris |
 | Dokumen | Jenis dokumen, nama dan lokasi berkas, tipe, ukuran, tautan ke cavet atau pengajuan |
-| Riwayat status | Status asal dan tujuan, pelaku, waktu, catatan, batas perbaikan (untuk pengembalian) |
+| Riwayat status | Status asal dan tujuan, pelaku, waktu, catatan |
 | Verifikasi | Tingkat verifikasi, verifikator, status checklist tanda tangan atasan, waktu. Untuk cavet dan pengajuan ahli waris |
 | Penetapan | Hasil (MS atau TMS), penetap, tanggal sidang, nomor berita acara, alasan TMS |
-| Veteran | Tautan ke cavet asal, NPV unik, golongan (jenis veteran mengikuti golongan), status hidup atau meninggal, tanggal meninggal |
+| Veteran | Tautan ke cavet asal, NPV unik, golongan (jenis veteran mengikuti golongan), status hidup atau meninggal, tanggal meninggal, nomor, tanggal, dan nomor urut KEP |
 | Penomoran NPV | Awalan dan nomor urut terakhir |
-| Ahli waris | Data pengajuan, status, catatan, data ahli waris (NIK, nama, tanggal lahir, alamat), hubungan dengan veteran, dokumen, dan riwayat status |
+| Ahli waris | Data pengajuan, status, catatan, data ahli waris (NIK, nama, tanggal lahir, alamat), hubungan dengan veteran, dokumen, dan riwayat status. Ahli waris Cavet Anumerta tertaut ke cavet |
 | Data master | Peran, satuan, provinsi (kode NPV), kategori (awalan NPV), jenis veteran, golongan, jenis dokumen, hubungan keluarga, status cavet, status pengajuan |
 
 Prinsip data:
@@ -726,7 +790,7 @@ Asumsi berikut dipakai untuk membangun ERD v3.2 karena jawaban resminya belum ad
 | ID | Asumsi | Status |
 |---|---|---|
 | A-01 | Satu orang dapat memiliki beberapa baris cavet. NIK tidak unik. | [Perlu Validasi Dosen] |
-| A-02 | Isian cavet hanya data diri dasar (nama, NIK, tempat dan tanggal lahir, jenis kelamin, alamat). Daftar resmi dari FV-1 dan FV-2 dapat menambah kolom. | [Perlu Validasi Pusvet] |
+| A-02 | Isian cavet mengikuti FV-1: data diri, kategori, predikat, masa bakti, dan isian pendukung. FV-2 dan FV-3 tetap diunggah sebagai dokumen. | Terjawab sebagian pada versi 1.3 |
 | A-03 | Domisili hanya sampai tingkat provinsi untuk dashboard dan kode NPV. Alamat lengkap disimpan sebagai teks. | [Perlu Validasi Pusvet] |
 | A-04 | Nomor urut NPV berjalan per awalan dua digit, bukan global. | [Perlu Validasi Pusvet] |
 | A-05 | Satu sidang hanya mencatat tanggal dan nomor berita acara di data penetapan, tanpa tabel sidang terpisah. | [Perlu Validasi Dosen] |
@@ -735,7 +799,7 @@ Asumsi berikut dipakai untuk membangun ERD v3.2 karena jawaban resminya belum ad
 | A-08 | Tidak ada notifikasi. | [Perlu Validasi Dosen] |
 | A-09 | FV-7 hanya berupa berkas unggahan, tidak dibuat oleh sistem. | [Perlu Validasi Pusvet] |
 | A-10 | Checklist tanda tangan atasan berupa centang. | [Perlu Validasi Pusvet] |
-| A-11 | Pengembalian oleh TP-II berarti dikembalikan ke pemohon dengan status DIKEMBALIKAN dan batas 14 hari kerja. | [Perlu Validasi Pusvet] |
+| A-11 | Dihapus pada versi 1.2. Tidak ada pengembalian berkas, baik oleh TP-II maupun TP-I. | Diputuskan Pusvet |
 | A-12 | TP-I membawahi TP-II. Satu TP-II berinduk ke satu TP-I. Satuan Pusat tidak terikat satu provinsi. | [Perlu Validasi Pusvet] |
 | A-13 | Akun operator dibuat Admin Pusat lewat UC-11 atau lewat seeder. Reset kata sandi mandiri tidak tersedia. | [Perlu Validasi Dosen] |
 | A-14 | Berkas disimpan pada penyimpanan lokal privat. Batas ukuran dan tipe file ditetapkan pengembang: PDF, JPG, atau PNG, paling besar 4 MB per berkas (menyesuaikan batas kiriman Vercel sekitar 4,5 MB). | [Perlu Validasi Dosen] |
@@ -758,7 +822,7 @@ Asumsi berikut dipakai untuk membangun ERD v3.2 karena jawaban resminya belum ad
 |---|---|---|---|
 | R-01 | Jadwal sangat ketat. Implementasi belum dimulai sementara batas pendaftaran 14 Desember 2026 | Sistem atau naskah tidak selesai | Bangun berurutan per sprint, potong fitur non-esensial (UC-11, FR-005), tetapkan tenggat internal untuk Turnitin |
 | R-02 | Banyak butir [Perlu Validasi] belum diputuskan | Rancangan berubah di tengah pengerjaan | Kerjakan lebih dulu bagian yang pasti, beri nilai bawaan dan tandai, kumpulkan pertanyaan ke dosen dan Pusvet dalam satu sesi |
-| R-03 | Usul golongan dan jenis veteran. Sudah diputuskan dan dimasukkan ke ERD v3.2 (Q-22, Q-23) | Rincian golongan Pembela lainnya dan Anumerta belum divalidasi | Seeder memuat lima jenis pada dashboard. Validasi ke Pusvet |
+| R-03 | Jenis veteran dan golongan. Diputuskan pada versi 1.3 mengikuti Permenhan 10/2016 (BR-27, BR-29) | Permenhan 10/2016 dapat diganti peraturan yang lebih baru | Ambang golongan dikumpulkan di satu kelas aplikasi agar mudah diubah |
 | R-04 | Latensi basis data jarak jauh (Neon) | Halaman lambat | Eager loading, indeks, pagination, cache dashboard bila perlu |
 | R-05 | Nomor urut NPV ganda pada penetapan bersamaan | Data tidak valid | Kunci baris penomoran dalam transaksi dan unique pada NPV |
 | R-06 | Konsistensi status dan riwayat terputus | Riwayat tidak sesuai kondisi | Satu transaksi untuk ubah status dan tulis riwayat |
@@ -774,12 +838,12 @@ Asumsi berikut dipakai untuk membangun ERD v3.2 karena jawaban resminya belum ad
 | No | Pertanyaan | Terkait |
 |---|---|---|
 | Q-01 | Kunci tabel cavet memakai NIK atau id sendiri? Catatan seminar menyarankan NIK sebagai primary key, sedangkan TMS boleh mendaftar ulang sehingga NIK tidak unik pada rancangan saat ini | FR-003, A-01 |
-| Q-02 | Setelah DITOLAK, apakah NIK boleh mendaftar sebagai cavet baru? | BR-09, BR-11 |
+| Q-02 | **Diputuskan Pusvet, Desember 2026 (versi 1.2):** setelah DITOLAK, NIK boleh mendaftar sebagai cavet baru. Ini menjadi jalur pengajuan kembali pengganti pengembalian berkas. | BR-09, BR-11 |
 | Q-03 | Penghapusan cavet DRAFT: hapus permanen atau soft delete? Apakah fitur hapus dipertahankan? | FR-005 |
-| Q-04 | Penolakan setelah lewat 14 hari kerja: manual oleh TP-II atau TP-I, atau otomatis oleh sistem (penjadwal)? | FR-011, FR-022 |
+| Q-04 | Gugur pada versi 1.2: tidak ada lagi batas perbaikan 14 hari kerja. | - |
 | Q-05 | Apakah data sidang (tanggal, nomor berita acara), input batch, dan koreksi hasil penetapan masuk scope? Perlu tabel sidang terpisah? | FR-013, A-05 |
-| Q-06 | **Sebagian diputuskan 1 Des 2026:** alur ahli waris sama seperti cavet (TP-II, TP-I, Pusat, termasuk kembalikan, tolak, dan 14 hari kerja). Sisa: daftar status final, apakah verifikasi akhir Pusat dipisah dari penetapan seperti di cavet (saat ini digabung di UC-15, tanpa status MENUNGGU_PENETAPAN), dan apakah pengembalian dan penolakan cukup berada di UC-14 | FR-018 sampai FR-020 |
-| Q-07 | Batasan masalah: veteran pindah, penelusuran Dukcapil, dan cavet yang meninggal sebelum terdaftar. Disetujui sebagai di luar scope? | Scope |
+| Q-06 | **Sebagian diputuskan 1 Des 2026:** alur ahli waris sama seperti cavet (TP-II, TP-I, Pusat, termasuk tolak; pengembalian dihapus pada versi 1.2). Sisa: daftar status final, apakah verifikasi akhir Pusat dipisah dari penetapan seperti di cavet (saat ini digabung di UC-15, tanpa status MENUNGGU_PENETAPAN), dan apakah penolakan cukup berada di UC-14 | FR-018 sampai FR-020 |
+| Q-07 | Batasan masalah: veteran pindah dan penelusuran Dukcapil. Disetujui sebagai di luar scope? Cavet yang meninggal sebelum terdaftar sudah masuk scope sebagai Cavet Anumerta (versi 1.3) | Scope |
 | Q-08 | UC-11 Kelola Akun Operator dipertahankan atau dihapus? | FR-017 |
 | Q-09 | Metode pengembangan: Waterfall (proposal) atau RAD atau lainnya? | Constraints |
 | Q-10 | UAT: lokasi dan peserta (pusat dan daerah di luar Jabodetabek)? | SC-08 |
@@ -790,13 +854,13 @@ Asumsi berikut dipakai untuk membangun ERD v3.2 karena jawaban resminya belum ad
 
 | No | Pertanyaan | Terkait |
 |---|---|---|
-| Q-13 | Sebagian terjawab dari materi Direktorat Veteran (isian FV-1 dan daftar dokumen cavet). Sisa: arti isian predikat, apakah FV-7 dan syarat tiap jenis veteran sama, dan cara menentukan kategori pemohon (AD, AL, AU, Polri, Umum) | FR-003, FR-006 |
+| Q-13 | **Terjawab pada versi 1.3:** predikat adalah jenis veteran (sepuluh pilihan, BR-27). Syarat dokumen mengikuti blanko litring bagian A, B, dan C. Kategori pemohon mengikuti jenis pendaftaran di sistem Pusvet (AD, AL, AU, Polri, PNS, Umum) | FR-003, FR-006 |
 | Q-14 | FV-7: dibuat di sistem atau diunggah? Pada tahap mana diunggah (saat teruskan atau saat tolak)? | FR-009 |
 | Q-15 | Checklist tanda tangan atasan: cukup centang atau perlu unggah scan? Apakah ada pejabat penandatangan yang perlu dicatat? | FR-009, A-10 |
-| Q-16 | Apakah TP-II boleh mengembalikan berkas kepada pemohon lewat sistem (status DIKEMBALIKAN) dan apakah batas 14 hari kerja berlaku sama? | FR-010, A-11 |
+| Q-16 | **Diputuskan Pusvet, Desember 2026 (versi 1.2):** berkas tidak dikembalikan lewat sistem, baik oleh TP-II maupun TP-I. Berkas yang salah ditolak lalu diajukan kembali. | FR-010 (dihapus), A-11 |
 | Q-17 | Tabel kode wilayah NPV. Baris Papua Barat Daya (21) dan Maluku Utara (20) sudah diperiksa dan ada di CSV. Temuan: (a) satu kode dipakai bersama beberapa provinsi dalam satu Kodam (contoh 06 untuk Sumatera Selatan, Bengkulu, dan Bangka Belitung), sehingga kode wilayah tidak unik per provinsi. (b) CSV memberi TNI-AD 22, TNI-AL 23, TNI-AU 24 dan tidak memuat Polri, sedangkan keterangan Pusvet yang dipakai di PRD adalah AD 21, AL 22, AU 23, Polri 24. Kode 21 di CSV milik Papua Barat Daya. Mana yang berlaku, dan berapa kode Polri? Nomor urut berjalan per awalan atau global? Sampai ada jawaban, seeder kategori memakai nilai PRD dan diberi komentar TODO | FR-014, A-04 |
-| Q-18 | **Sebagian diputuskan 1 Des 2026:** jenis veteran terpisah dari golongan (lihat Q-23), cavet mengusulkan golongan (Q-22), Admin Pusat menetapkan golongan saat MS. Sisa: apakah Pusvet menghendaki Pembela lainnya dan Anumerta ikut dikelola | FR-013, FR-016 |
-| Q-19 | Ahli waris: daftar dokumen dan isian final, aturan lebih dari satu istri (keterangan Pusvet bertentangan dengan bunyi regulasi yang dibaca), kapan status veteran menjadi meninggal, siapa yang boleh melihat alasan penolakan, dan apakah Pusat boleh mengembalikan berkas | FR-018, FR-020 |
+| Q-18 | **Terjawab pada versi 1.3:** Anumerta dikelola (lima predikat Anumerta, golongan A). Golongan dihitung dari masa bakti, tidak diusulkan manual. Pembela lainnya di luar Trikora, Dwikora, dan Seroja tidak ada di pilihan predikat sistem Pusvet sehingga tidak di-seed | FR-013, FR-016, FR-024 |
+| Q-19 | Ahli waris: daftar dokumen terjawab pada versi 1.3 (FR-018). Pengembalian berkas terjawab pada versi 1.2. Sisa: aturan lebih dari satu istri, kapan status veteran menjadi meninggal, dan siapa yang boleh melihat alasan penolakan | FR-018, FR-020 |
 | Q-20 | Struktur satuan: berapa tingkat, apakah satu TP-II hanya berinduk ke satu TP-I, apakah satu TP-I mencakup lebih dari satu provinsi? | A-12 |
 | Q-21 | Apakah data veteran yang sudah ada (Sisinfovet, Excel, hardfile) perlu dimigrasikan ke sistem ini, atau sistem hanya menerima data baru? | Scope |
 
@@ -804,7 +868,7 @@ Asumsi berikut dipakai untuk membangun ERD v3.2 karena jawaban resminya belum ad
 
 | No | Temuan | Tindakan |
 |---|---|---|
-| Q-22 | **Diputuskan 1 Des 2026.** Golongan mengikuti UU 15/2012 dan PP 67/2014. Tabel cavet mendapat `usul_golongan_id` (FK ke golongan, boleh kosong di DB, wajib saat Teruskan) | Masuk ERD v3.2 |
+| Q-22 | **Diputuskan 1 Des 2026, diubah pada versi 1.3.** Usul golongan dihapus. Kolom `cavet.usul_golongan_id` menjadi `cavet.golongan_id` yang diisi sistem dari predikat dan masa bakti (FR-024) | Masuk ERD v3.4 |
 | Q-23 | **Diputuskan 1 Des 2026.** Jenis veteran dan golongan berbeda menurut UU 15/2012 dan PP 67/2014. Dibuat tabel master `jenis_veteran`, dan `golongan` memiliki `jenis_veteran_id` | Masuk ERD v3.2 |
 
 # Appendix
@@ -817,8 +881,8 @@ Asumsi berikut dipakai untuk membangun ERD v3.2 karena jawaban resminya belum ad
 | UC-02 | Kelola Data Cavet | TP-II | - |
 | UC-03 | Upload Dokumen Cavet | TP-II | - |
 | UC-04 | Lihat Data Cavet | TP-II, TP-I, Admin Pusat | - |
-| UC-05 | Verifikasi Berkas Cavet | TP-II, TP-I | Diperluas UC-06 dan UC-12 |
-| UC-06 | Kembalikan Berkas untuk Perbaikan Administrasi | TP-II, TP-I | Extend UC-05 |
+| UC-05 | Verifikasi Berkas Cavet | TP-II, TP-I | Diperluas UC-12 |
+| UC-06 | Kembalikan Berkas untuk Perbaikan Administrasi (dihapus pada versi 1.2) | - | - |
 | UC-07 | Verifikasi Akhir Berkas Cavet | Admin Pusat | - |
 | UC-08 | Kelola Hasil Penetapan | Admin Pusat | - |
 | UC-09 | Lihat Data Veteran Hasil Penetapan | TP-II, TP-I, Admin Pusat | - |
@@ -831,7 +895,7 @@ Asumsi berikut dipakai untuk membangun ERD v3.2 karena jawaban resminya belum ad
 
 Sumber rinci langkah per use case: dokumen "Skenario Use Case Sistem Informasi Terpusat Data Veteran (Draf Bimbingan)". Diagram: `uc_col.png`.
 
-## Appendix B. Skema basis data (ERD v3.3)
+## Appendix B. Skema basis data (ERD v3.4)
 
 Konvensi: nama tabel tunggal, snake_case. Semua tabel memiliki `id` (bigint, primary key) dan `created_at`, `updated_at`, kecuali tabel riwayat yang hanya memiliki `created_at`. `deleted_at` hanya pada `cavet`. FK = foreign key. UQ = unique. NULL = boleh kosong.
 
@@ -841,11 +905,11 @@ Konvensi: nama tabel tunggal, snake_case. Semua tabel memiliki `id` (bigint, pri
 |---|---|
 | peran | kode (UQ), nama |
 | provinsi | kode_npv (char 2, tidak unik karena satu kode dipakai beberapa provinsi dalam satu Kodam), nama |
-| satuan | induk_id (FK satuan, NULL), provinsi_id (FK provinsi, NULL untuk Pusat), tingkat (PUSAT, TP1, TP2), nama |
+| satuan | induk_id (FK satuan, NULL), provinsi_id (FK provinsi, NULL untuk Pusat), tingkat (PUSAT, TP1, TP2), nama, kode_pendaftaran (NULL, wajib bagi satuan pendaftar, contoh PMPP), nomor_urut_pendaftaran (integer, bawaan 0) |
 | kategori | kode (UQ), awalan_npv (char 2, NULL untuk Umum), nama |
 | jenis_veteran | kode (UQ), nama |
 | golongan | jenis_veteran_id (FK), kode, nama. Unik gabungan (jenis_veteran_id, kode) |
-| jenis_dokumen | nama, peruntukan (CAVET atau AHLI_WARIS), wajib (boolean) |
+| jenis_dokumen | nama, peruntukan (CAVET, CAVET_ANUMERTA, atau AHLI_WARIS), wajib (boolean) |
 | hubungan_keluarga | nama |
 | status_cavet | kode (UQ), nama |
 | status_pengajuan | kode (UQ), nama |
@@ -855,29 +919,33 @@ Konvensi: nama tabel tunggal, snake_case. Semua tabel memiliki `id` (bigint, pri
 | Tabel | Kolom |
 |---|---|
 | pengguna | peran_id (FK), satuan_id (FK), nama, username (UQ), password, aktif, remember_token (NULL) |
-| cavet | satuan_id (FK), kategori_id (FK), provinsi_id (FK, domisili), usul_golongan_id (FK golongan, NULL), status_cavet_id (FK), nik (char 16, tidak unik), nama, tempat_lahir, tanggal_lahir, jenis_kelamin, alamat, nrp_nip (NULL), pekerjaan (NULL), status_pendaftar (NULL, PENSIUNAN atau VETERAN_MURNI), predikat (NULL), riwayat_perjuangan (NULL), deleted_at (NULL). Wajib terisi saat Teruskan, divalidasi di aplikasi |
+| cavet | satuan_id (FK), kategori_id (FK), provinsi_id (FK, domisili), golongan_id (FK golongan, diisi sistem), status_cavet_id (FK), nomor_pendaftaran (UQ), nomor_urut_pendaftaran, tanggal_pendaftaran, nik (char 16, tidak unik), nama, tempat_lahir, tanggal_lahir, jenis_kelamin, alamat, nrp_nip (NULL), pekerjaan (NULL), status_pendaftar (NULL, PENSIUNAN atau VETERAN_MURNI), masa_bakti_tahun (NULL), masa_bakti_bulan (NULL), tanggal_meninggal (NULL, wajib untuk Anumerta), riwayat_perjuangan (NULL), deleted_at (NULL). Unik gabungan (satuan_id, nomor_urut_pendaftaran). Kolom `predikat` dan `usul_golongan_id` dihapus pada versi 1.3. Kolom baru boleh NULL di basis data. Migration mengisi data lama: tanggal pendaftaran dari tanggal dibuat, nomor urut menurut urutan id per satuan, dan golongan dari usul golongan atau golongan veteran. Masa bakti data lama tetap kosong |
 | dokumen_cavet | cavet_id (FK), jenis_dokumen_id (FK), nama_file, path, mime_type, ukuran |
-| riwayat_status_cavet | cavet_id (FK), status_asal_id (FK, NULL), status_tujuan_id (FK), pengguna_id (FK), catatan (NULL), batas_perbaikan (NULL) |
+| riwayat_status_cavet | cavet_id (FK), status_asal_id (FK, NULL), status_tujuan_id (FK), pengguna_id (FK), catatan (NULL) |
 | verifikasi_cavet | cavet_id (FK), pengguna_id (FK), tingkat (TP2 atau TP1), ttd_atasan (boolean) |
 | penetapan_cavet | cavet_id (FK, UQ), pengguna_id (FK), hasil (MS atau TMS), tanggal_sidang, nomor_berita_acara, alasan_tms (NULL) |
-| veteran | cavet_id (FK, UQ), golongan_id (FK), npv (UQ), hidup (boolean), tanggal_meninggal (NULL) |
+| veteran | cavet_id (FK, UQ), golongan_id (FK), npv (UQ), hidup (boolean), tanggal_meninggal (NULL), nomor_kep (NULL), tanggal_kep (NULL), nomor_urut_kep (NULL). Unik gabungan (nomor_kep, nomor_urut_kep) |
 | urutan_npv | awalan (UQ, char 2), nomor_terakhir |
 | pengajuan_ahli_waris | veteran_id (FK), status_pengajuan_id (FK), tanggal_meninggal (NULL di DB, wajib saat Teruskan TP-II, D-5), catatan (NULL) |
 | ahli_waris | nik (UQ, char 16), nama, tanggal_lahir, alamat |
 | detail_pengajuan_ahli_waris | pengajuan_ahli_waris_id (FK), ahli_waris_id (FK), hubungan_keluarga_id (FK). Unik gabungan (pengajuan_ahli_waris_id, ahli_waris_id) |
+| ahli_waris_cavet | cavet_id (FK), ahli_waris_id (FK), hubungan_keluarga_id (FK). Unik gabungan (cavet_id, ahli_waris_id). Ahli waris Cavet Anumerta (versi 1.3) |
 | dokumen_pengajuan | pengajuan_ahli_waris_id (FK), jenis_dokumen_id (FK), nama_file, path, mime_type, ukuran |
-| riwayat_status_pengajuan | pengajuan_ahli_waris_id (FK), status_asal_id (FK, NULL), status_tujuan_id (FK), pengguna_id (FK), catatan (NULL), batas_perbaikan (NULL) |
+| riwayat_status_pengajuan | pengajuan_ahli_waris_id (FK), status_asal_id (FK, NULL), status_tujuan_id (FK), pengguna_id (FK), catatan (NULL) |
 | verifikasi_pengajuan | pengajuan_ahli_waris_id (FK), pengguna_id (FK), tingkat (TP2 atau TP1), ttd_atasan (boolean) |
 
 Catatan implementasi:
-- FV-7 disimpan sebagai `dokumen_cavet` dengan jenis dokumen "FV-7" (tidak wajib).
-- Kategori Umum memakai `provinsi.kode_npv` dari domisili untuk awalan NPV.
+- FV-7 disimpan sebagai `dokumen_cavet` dengan jenis dokumen "FV-7" (tidak wajib). Surat keterangan Dukcapil juga jenis dokumen cavet tidak wajib, yang menjadi wajib di aplikasi bila NIK tidak cocok dengan tanggal lahir (FR-027).
+- Dokumen berperuntukan CAVET_ANUMERTA hanya ditampilkan dan diwajibkan untuk cavet berpredikat Anumerta (FR-025).
+- Predikat tidak disimpan sebagai kolom. Predikat adalah jenis veteran dan diturunkan lewat `cavet.golongan_id`. Form menerima predikat dan masa bakti, lalu aplikasi menentukan golongannya (FR-024).
+- Kategori Umum dan PNS memakai `provinsi.kode_npv` dari domisili untuk awalan NPV dan kode wilayah nomor pendaftaran.
+- Nomor urut pendaftaran diambil dengan kunci baris pada `satuan` dalam transaksi penyimpanan cavet (FR-023).
 - Jenis veteran tidak disimpan di `cavet` maupun `veteran`. Jenis diturunkan lewat `golongan.jenis_veteran_id` agar tidak ada data ganda (3NF). Dashboard mengelompokkan lewat join golongan ke jenis_veteran.
-- PostgreSQL tidak membuat indeks otomatis pada kolom FK. Indeks dibuat manual: cavet (satuan_id, status_cavet_id), cavet (provinsi_id), cavet (nik), riwayat (id induk, created_at), dokumen (id induk), pengajuan (veteran_id, status_pengajuan_id), satuan (induk_id), golongan (jenis_veteran_id), cavet (usul_golongan_id).
+- PostgreSQL tidak membuat indeks otomatis pada kolom FK. Indeks dibuat manual: cavet (satuan_id, status_cavet_id), cavet (provinsi_id), cavet (nik), riwayat (id induk, created_at), dokumen (id induk), pengajuan (veteran_id, status_pengajuan_id), satuan (induk_id), golongan (jenis_veteran_id), cavet (golongan_id), veteran (tanggal_kep), ahli_waris_cavet (cavet_id).
 - Indeks unik parsial pada `cavet.nik` untuk pendaftaran aktif (status belum final dan belum dihapus), dibuat lewat pernyataan SQL pada migration. Daftar status final mengikuti jawaban Q-02.
 - Enum disimpan sebagai string dan dipetakan ke enum PHP.
 - Penerbitan NPV memakai kunci baris `urutan_npv` dalam transaksi yang sama dengan penetapan MS.
-- Gambar diagram: `erd33.png`. Kode sumber: `erd33.puml`.
+- Gambar diagram: `erd33.png`. Kode sumber: `erd33.puml` (isi sudah v3.4, nama berkas tetap).
 
 ## Appendix C. Daftar halaman dan menu per peran
 
@@ -887,12 +955,12 @@ Catatan implementasi:
 | Dashboard | UC-10 | Ya | Ya | Ya |
 | Data Cavet (daftar, tambah, ubah, hapus) | UC-02, UC-03 | Ya | Lihat | Lihat |
 | Data Cavet (detail, dokumen, riwayat) | UC-04 | Ya | Ya | Ya |
-| Verifikasi Berkas | UC-05, UC-06, UC-12 | Ya | Ya | - |
+| Penelitian dan Penyaringan (litring) | UC-05, UC-12 | Ya | Ya | - |
 | Verifikasi Akhir | UC-07 | - | - | Ya |
-| Penetapan | UC-08 | - | - | Ya |
+| Penetapan, dan Catat KEP pada detail veteran | UC-08 | - | - | Ya |
 | Data Veteran (daftar, filter, unduh Excel dan CSV, cetak, detail) | UC-09 | Ya | Ya | Ya |
 | Ajukan Ahli Waris | UC-13 | Ya | - | - |
-| Verifikasi Ahli Waris | UC-14 | Ya | Ya | - |
+| Litring Ahli Waris | UC-14 | Ya | Ya | - |
 | Penetapan Ahli Waris | UC-15 | - | - | Ya |
 | Manajemen User | UC-11 | - | - | Ya |
 
@@ -903,15 +971,15 @@ Catatan: halaman Theme Guide (`/theme-guide`) sengaja tidak ada di tabel ini. Ha
 | Data | Isi | Sumber atau status |
 |---|---|---|
 | peran | TP-II, TP-I, Admin Pusat | Keputusan proyek |
-| kategori | AD (21), AL (22), AU (23), Polri (24), Umum (tanpa awalan, memakai kode provinsi) | Keterangan Pusvet |
+| kategori | AD (21), AL (22), AU (23), Polri (24), PNS dan Umum (tanpa awalan, memakai kode provinsi) | Keterangan Pusvet, jenis pendaftaran sistem Pusvet (versi 1.3) |
 | provinsi | 38 provinsi beserta kode wilayah NPV, dibaca dari `data/npv_wilayah.csv` (kolom no, kodam, provinsi, kode_npv). Berkas berawalan BOM, buang BOM saat membaca. Kode disimpan sebagai teks agar angka nol di depan tidak hilang. Tiga baris "SEMUA PROVINSI" (TNI-AD, TNI-AL, TNI-AU) bukan provinsi dan tidak di-seed ke tabel provinsi | Tabel NPV Wilayah Kodam dari Pusvet. **[Perlu Validasi Pusvet]** (lihat Q-17) |
-| jenis_veteran | PKRI, Pembela Trikora, Pembela Dwikora, Pembela Seroja, Perdamaian | UU 15/2012 Pasal 3 sampai 4 dan PP 67/2014. Pembela lainnya (Keputusan Presiden) dan Anumerta tidak di-seed **[Perlu Validasi Pusvet]** |
-| golongan | Golongan A sampai E untuk PKRI, Trikora, Dwikora, dan Seroja (masing-masing lima). Satu golongan tunggal untuk Perdamaian | PP 67/2014 Pasal 3 sampai 8. Cek versi terbaru karena PP 67/2014 telah diubah PP 23/2016 dan PP 31/2018 **[Perlu Validasi Pusvet]** |
-| jenis_dokumen | Cavet wajib: FV-1 (scan bertanda tangan dan cap jempol), FV-2, FV-3, fotokopi piagam saksi (minimal 2 orang), fotokopi surat perintah, SKCK, fotokopi KTP, fotokopi KK, pas foto 4x6 (3 lembar). Cavet tidak wajib: FV-4 (sponsorsip komandan satuan), fotokopi tanda anggota kesatuan, fotokopi piagam Tahor jenis bintang dari angkatan, fotokopi piagam Satyalencana GOM, FV-7 (diunggah TP-I). Ahli waris: surat kematian, KK, KEP veteran, dokumen Tundayatu | Materi Direktorat Veteran Kemhan (laman resmi kemhan.go.id, URL dan tanggal akses dicatat Sabira) dan Standar Pelayanan PPID Kemhan. Piagam saksi dan FV-3 tidak berlaku untuk Cavet Perdamaian, ditandai tidak wajib di basis data dan dicek TP-II di checklist. FV-7 dan dokumen ahli waris **[Perlu Validasi Pusvet]** |
+| jenis_veteran | PKRI, TRIKORA, DWIKORA, SEROJA, PERDAMAIAN, ANUMERTA_PKRI, ANUMERTA_TRIKORA, ANUMERTA_DWIKORA, ANUMERTA_SEROJA, ANUMERTA_PERDAMAIAN. Kode berawalan ANUMERTA_ dikelompokkan sebagai Anumerta di dashboard (BR-19) | Pilihan predikat sistem Pusvet dan Pasal 2 sampai 3 Permenhan 10/2016 (versi 1.3) |
+| golongan | Golongan A sampai E untuk PKRI, Trikora, Dwikora, dan Seroja (masing-masing lima). Golongan A saja untuk Perdamaian dan kelima Anumerta. Golongan tunggal Perdamaian yang lama diganti kode A | Pasal 4 Permenhan 10/2016 (versi 1.3) |
+| jenis_dokumen | Cavet wajib (bagian A): FV-1 (scan bertanda tangan dan cap jempol), FV-2, FV-3, fotokopi piagam saksi (minimal 2 orang), fotokopi surat perintah, SKCK, fotokopi KTP, fotokopi KK, pas foto 4x6 (3 lembar). Cavet tidak wajib (bagian B): FV-4 (sponsorsip komandan satuan), fotokopi tanda anggota kesatuan, fotokopi piagam Tahor jenis bintang dari angkatan, fotokopi piagam Satyalencana GOM, FV-7 (diunggah TP-I), surat keterangan Dukcapil (wajib bila NIK tidak cocok, FR-027). Cavet Anumerta (bagian C, peruntukan CAVET_ANUMERTA) wajib: fotokopi KTP ahli waris, fotokopi surat nikah, fotokopi KK ahli waris, surat keterangan ahli waris dari kelurahan atau desa, pas foto ahli waris 4x6 (4 lembar). Bagian C tidak wajib: surat keterangan gugur dari komandan satuan, surat keterangan kematian dari kelurahan atau desa, fotokopi SK pensiun warakawuri atau tunjangan yatim piatu. Ahli waris (wajib semua): KEP atau piagam veteran, surat kematian, KK, surat nikah, pas foto ahli waris. Dokumen Tundayatu dihapus pada versi 1.3 | Blanko litring dan Pasal 6 Permenhan 10/2016. Piagam saksi dan FV-3 tidak berlaku untuk Cavet Perdamaian, ditandai tidak wajib di basis data dan dicek TP-II di checklist. Dokumen ahli waris: keterangan Pusvet 16 Desember 2026 dan Pasal 14 ayat (2) Permenhan 10/2016 |
 | hubungan_keluarga | Suami atau istri, anak kandung, orang tua kandung | Sesuai regulasi yang dibaca. Aturan lebih dari satu istri menunggu validasi |
-| status_cavet | DRAFT, DIAJUKAN_KE_TP1, DIKEMBALIKAN, DITOLAK, DITERUSKAN_KE_PUSAT, MENUNGGU_PENETAPAN, MS, TMS | UC-02 dan seterusnya |
-| status_pengajuan | DRAFT, DIAJUKAN_KE_TP1, DIKEMBALIKAN, DITERUSKAN_KE_PUSAT, DISETUJUI, DITOLAK | **[Perlu Validasi Dosen]** |
-| satuan | Contoh: 1 Pusat, beberapa TP-I, dan TP-II di bawahnya | Data contoh fiktif |
+| status_cavet | DRAFT, DIAJUKAN_KE_TP1, DITOLAK, DITERUSKAN_KE_PUSAT, MENUNGGU_PENETAPAN, MS, TMS | UC-02 dan seterusnya |
+| status_pengajuan | DRAFT, DIAJUKAN_KE_TP1, DITERUSKAN_KE_PUSAT, DISETUJUI, DITOLAK | **[Perlu Validasi Dosen]** |
+| satuan | Contoh: 1 Pusat, beberapa TP-I, dan TP-II di bawahnya. Setiap TP-II diberi kode tempat pendaftaran fiktif | Data contoh fiktif |
 | pengguna | 3 akun demo (masing-masing satu peran) | Data contoh fiktif |
 
 ## Appendix E. Glosarium
@@ -919,26 +987,32 @@ Catatan: halaman Theme Guide (`/theme-guide`) sengaja tidak ada di tabel ini. Ha
 | Istilah | Arti |
 |---|---|
 | Cavet | Calon veteran |
-| Litring | Penelitian dan penyaringan administrasi berkas oleh TP-II sebelum data diinput, di luar sistem |
+| Litring | Penelitian dan penyaringan administrasi berkas oleh TP-II dan TP-I (Pasal 11 Permenhan 10/2016). Hasilnya dicatat di sistem sebagai verifikasi |
+| Predikat | Jenis veteran pada formulir dan sistem Pusvet: PKRI, Trikora, Dwikora, Seroja, Perdamaian, dan Anumerta untuk kelimanya |
+| Anumerta | Veteran yang gugur. Didaftarkan oleh ahli warisnya sebagai Cavet Anumerta. Selalu golongan A |
+| Masa bakti | Lama keikutsertaan dalam peristiwa perjuangan, dalam tahun dan bulan. Menentukan golongan |
+| Nomor pendaftaran | Nomor yang diberikan saat berkas diterima, berformat `kode wilayah/kode tempat/nomor urut/bulan/tahun` |
 | TP-II, TP-I | Tingkat pelaksana pendaftaran di bawah Pusat. TP-II mengajukan ke TP-I |
 | Pusat atau Pusvet | Pusat Veteran Kementerian Pertahanan |
 | MS, TMS | Memenuhi Syarat, Tidak Memenuhi Syarat (hasil sidang penetapan) |
 | NPV | Nomor Pokok Veteran |
-| KEP Menhan | Keputusan Menteri Pertahanan, pengantar pengesahan NPV. Di luar sistem |
+| KEP Menhan | Keputusan Menteri Pertahanan, pengantar pengesahan NPV. Terbit di luar sistem sekitar satu bulan setelah sidang. Nomor, tanggal, dan nomor urutnya dicatat Admin Pusat |
 | Sidang penetapan | Sidang untuk memastikan syarat sesuai regulasi. Dilaksanakan di Pusat, di luar sistem |
 | Tundayatu | Tunjangan janda, duda, atau yatim piatu (bukan dokumen) |
 | Ahli waris | Pihak yang berhak mengajukan hak setelah veteran meninggal. Menurut regulasi yang dibaca: suami atau istri, anak kandung sah, atau orang tua kandung **[Perlu Validasi Pusvet]** |
 | FV-1, FV-2 | Formulir pendaftaran cavet |
 | FV-7 | Berita acara litring TP-I **[Perlu Validasi Pusvet]** |
-| PKRI, Trikora, Dwikora, Seroja, Perdamaian | Jenis veteran yang dikelompokkan pada dashboard |
+| PKRI, Trikora, Dwikora, Seroja, Perdamaian, Anumerta | Kelompok jenis veteran pada dashboard |
 | Taspen | Pembayar tunjangan. Di luar sistem |
 
 ## Appendix F. Dokumen rujukan
 
 1. Skenario Use Case Sistem Informasi Terpusat Data Veteran (Draf Bimbingan), UC-01 sampai UC-15.
-2. Diagram use case (`uc_col.png`) dan ERD v3.3 (`erd33.png`, `erd33.puml`).
+2. Diagram use case (`uc_col.png`) dan ERD v3.4 (`erd33.png`, `erd33.puml`).
 3. Proposal skripsi, Maret 2026.
 4. Hasil wawancara dengan petugas Direktorat Veteran.
 5. Catatan revisi seminar proposal dan catatan bimbingan.
 6. Tampilan dashboard website Pusvet (acuan tampilan dashboard).
 7. Bagan Mekanisme Pendaftaran Cavet RI dan tabel NPV Wilayah Kodam dari Pusvet.
+8. Peraturan Menteri Pertahanan Nomor 10 Tahun 2016 tentang Tanda Kehormatan Veteran Republik Indonesia (Berita Negara 2016 Nomor 529), Pasal 3, 4, 6, 8, 11, 12, 13, dan 14.
+9. Blanko litring, formulir FV-1 sampai FV-12, contoh piagam, tabel penggolongan, dan tangkapan layar sistem Pusvet dari wawancara 16 Desember 2026.

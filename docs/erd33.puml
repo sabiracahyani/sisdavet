@@ -38,6 +38,8 @@ entity "satuan" <<master>> {
   provinsi_id : bigint <<FK>> NULL
   tingkat : enum(PUSAT,TP1,TP2)
   nama : varchar(150)
+  kode_pendaftaran : varchar(20) NULL
+  nomor_urut_pendaftaran : integer
   created_at : timestamp
   updated_at : timestamp
 }
@@ -72,7 +74,7 @@ entity "jenis_dokumen" <<master>> {
   *id : bigint <<PK>>
   --
   nama : varchar(100)
-  peruntukan : enum(CAVET,AHLI_WARIS)
+  peruntukan : enum(CAVET,CAVET_ANUMERTA,AHLI_WARIS)
   wajib : boolean
   created_at : timestamp
   updated_at : timestamp
@@ -121,8 +123,11 @@ entity "cavet" <<trx>> {
   satuan_id : bigint <<FK>>
   kategori_id : bigint <<FK>>
   provinsi_id : bigint <<FK>>
-  usul_golongan_id : bigint <<FK>> NULL
+  golongan_id : bigint <<FK>> NULL
   status_cavet_id : bigint <<FK>>
+  nomor_pendaftaran : varchar(60) <<UQ>> NULL
+  nomor_urut_pendaftaran : integer NULL
+  tanggal_pendaftaran : date NULL
   nik : char(16)
   nama : varchar(150)
   tempat_lahir : varchar(100)
@@ -132,7 +137,9 @@ entity "cavet" <<trx>> {
   nrp_nip : varchar(30) NULL
   pekerjaan : varchar(100) NULL
   status_pendaftar : varchar(20) NULL
-  predikat : varchar(100) NULL
+  masa_bakti_tahun : smallint NULL
+  masa_bakti_bulan : smallint NULL
+  tanggal_meninggal : date NULL
   riwayat_perjuangan : text NULL
   deleted_at : timestamp NULL
   created_at : timestamp
@@ -158,7 +165,6 @@ entity "riwayat_status_cavet" <<trx>> {
   status_tujuan_id : bigint <<FK>>
   pengguna_id : bigint <<FK>>
   catatan : text NULL
-  batas_perbaikan : date NULL
   created_at : timestamp
 }
 entity "verifikasi_cavet" <<trx>> {
@@ -191,6 +197,9 @@ entity "veteran" <<trx>> {
   npv : varchar(20) <<UQ>>
   hidup : boolean
   tanggal_meninggal : date NULL
+  nomor_kep : varchar(60) NULL
+  tanggal_kep : date NULL
+  nomor_urut_kep : integer NULL
   created_at : timestamp
   updated_at : timestamp
 }
@@ -231,6 +240,15 @@ entity "detail_pengajuan_ahli_waris" <<trx>> {
   created_at : timestamp
   updated_at : timestamp
 }
+entity "ahli_waris_cavet" <<trx>> {
+  *id : bigint <<PK>>
+  --
+  cavet_id : bigint <<FK>>
+  ahli_waris_id : bigint <<FK>>
+  hubungan_keluarga_id : bigint <<FK>>
+  created_at : timestamp
+  updated_at : timestamp
+}
 entity "dokumen_pengajuan" <<trx>> {
   *id : bigint <<PK>>
   --
@@ -251,7 +269,6 @@ entity "riwayat_status_pengajuan" <<trx>> {
   status_tujuan_id : bigint <<FK>>
   pengguna_id : bigint <<FK>>
   catatan : text NULL
-  batas_perbaikan : date NULL
   created_at : timestamp
 }
 entity "verifikasi_pengajuan" <<trx>> {
@@ -286,7 +303,10 @@ pengguna ||--o{ penetapan_cavet
 cavet ||--o| veteran
 jenis_veteran ||--o{ golongan
 golongan ||--o{ veteran
-golongan |o--o{ cavet : usul
+golongan |o--o{ cavet
+cavet ||--o{ ahli_waris_cavet
+ahli_waris ||--o{ ahli_waris_cavet
+hubungan_keluarga ||--o{ ahli_waris_cavet
 veteran ||--o{ pengajuan_ahli_waris
 status_pengajuan ||--o{ pengajuan_ahli_waris
 pengajuan_ahli_waris ||--o{ detail_pengajuan_ahli_waris

@@ -8,7 +8,7 @@ use App\Enums\KodeStatusCavet as S;
 /**
  * Matriks alur status cavet, disalin dari PRD bagian "Matriks alur status".
  * Transisi yang tidak tercantum di sini ditolak oleh CavetService.
- * Syarat tiap transisi (catatan, centang, dokumen, batas waktu) diperiksa di CavetService.
+ * Syarat tiap transisi (catatan, centang, dokumen) diperiksa di CavetService.
  */
 class MatriksStatusCavet
 {
@@ -16,17 +16,11 @@ class MatriksStatusCavet
     private const MATRIKS = [
         'DRAFT' => [
             'DIAJUKAN_KE_TP1' => [KodePeran::TP2],
-            'DIKEMBALIKAN' => [KodePeran::TP2], // TODO validasi: Q-16
             'DITOLAK' => [KodePeran::TP2],
         ],
         'DIAJUKAN_KE_TP1' => [
             'DITERUSKAN_KE_PUSAT' => [KodePeran::TP1],
-            'DIKEMBALIKAN' => [KodePeran::TP1],
             'DITOLAK' => [KodePeran::TP1],
-        ],
-        'DIKEMBALIKAN' => [
-            'DIAJUKAN_KE_TP1' => [KodePeran::TP2],
-            'DITOLAK' => [KodePeran::TP2, KodePeran::TP1], // TODO validasi: Q-04
         ],
         'DITERUSKAN_KE_PUSAT' => [
             'MENUNGGU_PENETAPAN' => [KodePeran::PUSAT],

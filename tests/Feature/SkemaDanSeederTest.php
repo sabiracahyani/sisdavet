@@ -56,8 +56,9 @@ class SkemaDanSeederTest extends TestCase
         $this->assertSame(21, DB::table('golongan')->count());
         $this->assertSame(18, DB::table('jenis_dokumen')->count());
         $this->assertSame(3, DB::table('hubungan_keluarga')->count());
-        $this->assertSame(8, DB::table('status_cavet')->count());
-        $this->assertSame(6, DB::table('status_pengajuan')->count());
+        // Tanpa DIKEMBALIKAN sejak PRD 1.2.
+        $this->assertSame(7, DB::table('status_cavet')->count());
+        $this->assertSame(5, DB::table('status_pengajuan')->count());
     }
 
     public function test_kode_npv_provinsi_disimpan_sebagai_teks_tanpa_kehilangan_nol(): void

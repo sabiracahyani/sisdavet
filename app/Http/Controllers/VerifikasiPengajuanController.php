@@ -10,7 +10,6 @@ use App\Services\PengajuanAhliWarisService;
 use App\Support\AntreanPengajuan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -29,8 +28,8 @@ class VerifikasiPengajuanController extends Controller
             'ringkasan' => AntreanPengajuan::ringkasan($request->user()),
             'judul' => 'Verifikasi ahli waris',
             'keterangan' => $tp1
-                ? 'Pengajuan yang diajukan TP-II di bawah satuan Anda, dan pengajuan yang sedang diperbaiki.'
-                : 'Pengajuan draft di satuan Anda, dan pengajuan yang sedang diperbaiki.',
+                ? 'Pengajuan yang diajukan TP-II di bawah satuan Anda.'
+                : 'Pengajuan draft di satuan Anda.',
             'ruteIndex' => 'ahli-waris.verifikasi.index',
             'kosongJudul' => $tp1 ? 'Tidak ada pengajuan yang menunggu verifikasi TP-I.' : 'Tidak ada pengajuan yang menunggu verifikasi.',
             'kosongKeterangan' => $tp1
@@ -41,9 +40,10 @@ class VerifikasiPengajuanController extends Controller
 
     public function teruskan(KeputusanVerifikasiRequest $request, PengajuanAhliWaris $pengajuan): RedirectResponse
     {
+        // Nama dimuat sebelum otorisasi: policy hanya memuat cavet:id,satuan_id sehingga nama kosong di pesan hasil.
+        $nama = $this->namaVeteran($pengajuan);
         Gate::authorize('verifikasi', $pengajuan);
         $pengguna = $request->user();
-        $nama = $pengajuan->veteran->cavet->nama;
 
         if ($pengguna->punyaPeran(KodePeran::TP1)) {
             $this->layanan->teruskanTp1($pengajuan, $pengguna, $request->ttdAtasan());
@@ -56,39 +56,19 @@ class VerifikasiPengajuanController extends Controller
         return redirect()->route('ahli-waris.verifikasi.index')->with('berhasil', $pesan);
     }
 
-    public function kembalikan(KeputusanVerifikasiRequest $request, PengajuanAhliWaris $pengajuan): RedirectResponse
-    {
-        Gate::authorize('verifikasi', $pengajuan);
-        $pengguna = $request->user();
-
-        $hasil = $this->layanan->kembalikan($pengajuan, $pengguna, $request->ttdAtasan(), $request->validated('catatan'));
-        $tujuan = $pengguna->punyaPeran(KodePeran::TP1) ? 'TP-II' : 'pemohon';
-        $batas = $hasil->riwayatTerakhir()->value('batas_perbaikan');
-
-        return redirect()->route('ahli-waris.verifikasi.index')->with(
-            'berhasil',
-            "Pengajuan ahli waris {$pengajuan->veteran->cavet->nama} dikembalikan ke {$tujuan}. Batas perbaikan "
-                .Carbon::parse($batas)->translatedFormat('j F Y').'.',
-        );
-    }
-
     public function tolak(KeputusanVerifikasiRequest $request, PengajuanAhliWaris $pengajuan): RedirectResponse
     {
+        $nama = $this->namaVeteran($pengajuan);
         Gate::authorize('verifikasi', $pengajuan);
 
         $this->layanan->tolak($pengajuan, $request->user(), $request->ttdAtasan(), $request->validated('catatan'));
 
         return redirect()->route('ahli-waris.verifikasi.index')
-            ->with('berhasil', "Pengajuan ahli waris {$pengajuan->veteran->cavet->nama} ditolak.");
+            ->with('berhasil', "Pengajuan ahli waris {$nama} ditolak. TP-II dapat mengajukannya kembali sebagai pengajuan baru.");
     }
 
-    public function ajukanUlang(Request $request, PengajuanAhliWaris $pengajuan): RedirectResponse
+    private function namaVeteran(PengajuanAhliWaris $pengajuan): string
     {
-        Gate::authorize('verifikasi', $pengajuan);
-
-        $this->layanan->ajukanUlang($pengajuan, $request->user());
-
-        return redirect()->route('ahli-waris.verifikasi.index')
-            ->with('berhasil', "Perbaikan pengajuan ahli waris {$pengajuan->veteran->cavet->nama} berhasil diajukan ulang ke TP-I.");
+        return $pengajuan->load('veteran.cavet:id,nama,satuan_id')->veteran->cavet->nama;
     }
 }

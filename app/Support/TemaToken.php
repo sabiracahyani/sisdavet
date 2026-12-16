@@ -80,8 +80,8 @@ class TemaToken
         'status-draft-foreground' => ['grup' => 'status', 'label' => 'Draft, teks', 'jenis' => 'warna', 'bawaan' => '#374151'],
         'status-proses' => ['grup' => 'status', 'label' => 'Dalam proses, latar', 'jenis' => 'warna', 'bawaan' => '#D0E2FF'],
         'status-proses-foreground' => ['grup' => 'status', 'label' => 'Dalam proses, teks', 'jenis' => 'warna', 'bawaan' => '#0043CE'],
-        'status-kembali' => ['grup' => 'status', 'label' => 'Dikembalikan, latar', 'jenis' => 'warna', 'bawaan' => '#FCF4D6'],
-        'status-kembali-foreground' => ['grup' => 'status', 'label' => 'Dikembalikan, teks', 'jenis' => 'warna', 'bawaan' => '#5C4300'],
+        'status-peringatan' => ['grup' => 'status', 'label' => 'Peringatan, latar', 'jenis' => 'warna', 'bawaan' => '#FCF4D6'],
+        'status-peringatan-foreground' => ['grup' => 'status', 'label' => 'Peringatan, teks', 'jenis' => 'warna', 'bawaan' => '#5C4300'],
         'status-tolak' => ['grup' => 'status', 'label' => 'Ditolak dan TMS, latar', 'jenis' => 'warna', 'bawaan' => '#FFD7D9'],
         'status-tolak-foreground' => ['grup' => 'status', 'label' => 'Ditolak dan TMS, teks', 'jenis' => 'warna', 'bawaan' => '#A2191F'],
         'status-ms' => ['grup' => 'status', 'label' => 'MS, latar', 'jenis' => 'warna', 'bawaan' => '#DEFBE6'],
@@ -108,7 +108,7 @@ class TemaToken
     private const STATUS_DESIGN = [
         'draft' => 'Draft',
         'proses' => 'Diajukan ke TP-I, Diteruskan ke Pusat, Menunggu penetapan',
-        'kembali' => 'Dikembalikan',
+        'peringatan' => 'Peringatan (bukan status)',
         'tolak' => 'Ditolak, Tidak memenuhi syarat',
         'ms' => 'Memenuhi syarat, Disetujui',
     ];

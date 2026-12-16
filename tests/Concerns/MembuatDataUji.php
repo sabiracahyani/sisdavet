@@ -12,7 +12,6 @@ use App\Models\JenisDokumen;
 use App\Models\Kategori;
 use App\Models\Pengguna;
 use App\Models\Provinsi;
-use App\Models\RiwayatStatusCavet;
 use App\Models\Satuan;
 use App\Models\StatusCavet;
 use App\Models\Veteran;
@@ -71,27 +70,6 @@ trait MembuatDataUji
             ]));
 
         return $cavet;
-    }
-
-    /**
-     * Ubah cavet menjadi DIKEMBALIKAN dengan baris riwayat dan batas perbaikan tertentu.
-     */
-    protected function jadikanDikembalikan(Cavet $cavet, string $batas, Pengguna $pelaku): Cavet
-    {
-        $asal = $cavet->status_cavet_id;
-        $tujuan = StatusCavet::idDari(KodeStatusCavet::DIKEMBALIKAN);
-        $cavet->update(['status_cavet_id' => $tujuan]);
-
-        RiwayatStatusCavet::create([
-            'cavet_id' => $cavet->id,
-            'status_asal_id' => $asal,
-            'status_tujuan_id' => $tujuan,
-            'pengguna_id' => $pelaku->id,
-            'catatan' => 'Catatan pengembalian fiktif.',
-            'batas_perbaikan' => $batas,
-        ]);
-
-        return $cavet->fresh();
     }
 
     /**

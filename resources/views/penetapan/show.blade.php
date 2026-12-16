@@ -107,7 +107,7 @@
             <dt class="text-muted-foreground">Tanggal sidang</dt><dd data-ringkasan="tanggal_sidang"></dd>
             <dt class="text-muted-foreground">Berita acara</dt><dd data-ringkasan="nomor_berita_acara"></dd>
         </dl>
-        <p class="mt-4 rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
+        <p class="mt-4 rounded-md bg-status-peringatan p-3 text-sm text-status-peringatan-foreground">
             Hasil penetapan tidak dapat diubah setelah disimpan. Untuk MS, data veteran dan NPV langsung terbit.
         </p>
         <x-slot:kaki>

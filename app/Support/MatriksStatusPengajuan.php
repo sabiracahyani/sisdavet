@@ -17,17 +17,11 @@ class MatriksStatusPengajuan
     private const MATRIKS = [
         'DRAFT' => [
             'DIAJUKAN_KE_TP1' => [KodePeran::TP2],
-            'DIKEMBALIKAN' => [KodePeran::TP2], // TODO validasi: Q-16
             'DITOLAK' => [KodePeran::TP2],
         ],
         'DIAJUKAN_KE_TP1' => [
             'DITERUSKAN_KE_PUSAT' => [KodePeran::TP1],
-            'DIKEMBALIKAN' => [KodePeran::TP1],
             'DITOLAK' => [KodePeran::TP1],
-        ],
-        'DIKEMBALIKAN' => [
-            'DIAJUKAN_KE_TP1' => [KodePeran::TP2],
-            'DITOLAK' => [KodePeran::TP2, KodePeran::TP1], // TODO validasi: Q-04
         ],
         'DITERUSKAN_KE_PUSAT' => [
             'DISETUJUI' => [KodePeran::PUSAT],
@@ -47,6 +41,6 @@ class MatriksStatusPengajuan
      */
     public static function statusAktif(): array
     {
-        return [S::DRAFT, S::DIAJUKAN_KE_TP1, S::DIKEMBALIKAN, S::DITERUSKAN_KE_PUSAT];
+        return [S::DRAFT, S::DIAJUKAN_KE_TP1, S::DITERUSKAN_KE_PUSAT];
     }
 }

@@ -115,7 +115,7 @@ class CavetTest extends TestCase
 
         $this->actingAs($tp2)->post(route('cavet.store'), $this->isianValid(['nik' => '3273000000000201']))
             ->assertSessionHasNoErrors();
-        // TODO validasi: Q-02
+        // Q-02 diputuskan Pusvet: berkas DITOLAK diajukan kembali sebagai cavet baru (BR-03).
         $this->actingAs($tp2)->post(route('cavet.store'), $this->isianValid(['nik' => '3273000000000202']))
             ->assertSessionHasNoErrors();
 
@@ -237,7 +237,7 @@ class CavetTest extends TestCase
         // Ubah data tidak mengubah status, jadi tidak ada baris riwayat baru.
         $this->assertSame(0, RiwayatStatusCavet::where('cavet_id', $draft->id)->count());
 
-        // DITOLAK baca saja (BR-11) dan status lain di luar DRAFT atau DIKEMBALIKAN tidak bisa diubah.
+        // DITOLAK baca saja (BR-11) dan status lain di luar DRAFT tidak bisa diubah.
         $ditolak = $this->buatCavetUji($bandung, '3273000000000602', KodeStatusCavet::DITOLAK);
         $diajukan = $this->buatCavetUji($bandung, '3273000000000603', KodeStatusCavet::DIAJUKAN_KE_TP1);
         foreach ([$ditolak, $diajukan] as $cavet) {
@@ -245,7 +245,7 @@ class CavetTest extends TestCase
             $this->actingAs($tp2)->put(route('cavet.update', $cavet), $this->isianValid(['nik' => $cavet->nik]))->assertForbidden();
         }
         $this->actingAs($tp2)->get(route('cavet.show', $ditolak))
-            ->assertSee('Berkas ini ditolak dan tidak dapat diubah atau diajukan ulang.')
+            ->assertSee('Berkas ini ditolak dan tidak dapat diubah.')
             ->assertDontSee('Ubah data');
 
         // TP-II satuan lain tidak bisa mengubah.

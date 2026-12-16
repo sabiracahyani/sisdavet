@@ -8,7 +8,6 @@ enum KodeStatusPengajuan: string
 {
     case DRAFT = 'DRAFT';
     case DIAJUKAN_KE_TP1 = 'DIAJUKAN_KE_TP1';
-    case DIKEMBALIKAN = 'DIKEMBALIKAN';
     case DITERUSKAN_KE_PUSAT = 'DITERUSKAN_KE_PUSAT';
     case DISETUJUI = 'DISETUJUI';
     case DITOLAK = 'DITOLAK';
@@ -18,7 +17,6 @@ enum KodeStatusPengajuan: string
         return match ($this) {
             self::DRAFT => 'Draft',
             self::DIAJUKAN_KE_TP1 => 'Diajukan ke TP-I',
-            self::DIKEMBALIKAN => 'Dikembalikan',
             self::DITERUSKAN_KE_PUSAT => 'Diteruskan ke Pusat',
             self::DISETUJUI => 'Disetujui',
             self::DITOLAK => 'Ditolak',

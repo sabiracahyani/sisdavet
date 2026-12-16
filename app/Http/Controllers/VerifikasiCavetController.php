@@ -11,14 +11,12 @@ use App\Models\JenisDokumen;
 use App\Policies\CavetPolicy;
 use App\Services\CavetService;
 use App\Support\AntreanCavet;
-use App\Support\HariKerja;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
-// Verifikasi berkas cavet TP-II dan TP-I (UC-05, UC-06, UC-12).
+// Verifikasi berkas cavet TP-II dan TP-I (UC-05, UC-12).
 class VerifikasiCavetController extends Controller
 {
     public function __construct(private CavetService $layanan) {}
@@ -43,12 +41,10 @@ class VerifikasiCavetController extends Controller
         return view('verifikasi.show', [
             'cavet' => $cavet,
             'tingkat' => $pengguna->kodePeran(),
-            'kekurangan' => in_array($status, [KodeStatusCavet::DRAFT, KodeStatusCavet::DIKEMBALIKAN], true)
+            'kekurangan' => $status === KodeStatusCavet::DRAFT
                 ? $this->layanan->kekurangan($cavet)
                 : [],
             'jenisDokumen' => JenisDokumen::where('peruntukan', PeruntukanDokumen::CAVET)->orderBy('id')->get(),
-            // Tanggal batas yang akan berlaku bila berkas dikembalikan hari ini.
-            'batasBaru' => HariKerja::tambah(Carbon::today(), config('sisdavet.batas_perbaikan_hari_kerja')),
         ]);
     }
 
@@ -68,36 +64,12 @@ class VerifikasiCavetController extends Controller
         return redirect()->route('verifikasi.index')->with('berhasil', $pesan);
     }
 
-    public function kembalikan(KeputusanVerifikasiRequest $request, Cavet $cavet): RedirectResponse
-    {
-        Gate::authorize('verifikasi', $cavet);
-        $pengguna = $request->user();
-
-        $hasil = $this->layanan->kembalikan($cavet, $pengguna, $request->ttdAtasan(), $request->validated('catatan'));
-        $tujuan = $pengguna->punyaPeran(KodePeran::TP1) ? 'TP-II' : 'pemohon';
-        $batas = $hasil->riwayatTerakhir()->value('batas_perbaikan');
-
-        return redirect()->route('verifikasi.index')->with(
-            'berhasil',
-            "Berkas {$cavet->nama} dikembalikan ke {$tujuan}. Batas perbaikan ".Carbon::parse($batas)->translatedFormat('j F Y').'.',
-        );
-    }
-
     public function tolak(KeputusanVerifikasiRequest $request, Cavet $cavet): RedirectResponse
     {
         Gate::authorize('verifikasi', $cavet);
 
         $this->layanan->tolak($cavet, $request->user(), $request->ttdAtasan(), $request->validated('catatan'));
 
-        return redirect()->route('verifikasi.index')->with('berhasil', "Berkas {$cavet->nama} ditolak.");
-    }
-
-    public function ajukanUlang(Request $request, Cavet $cavet): RedirectResponse
-    {
-        Gate::authorize('verifikasi', $cavet);
-
-        $this->layanan->ajukanUlang($cavet, $request->user());
-
-        return redirect()->route('verifikasi.index')->with('berhasil', "Perbaikan cavet {$cavet->nama} berhasil diajukan ulang ke TP-I.");
+        return redirect()->route('verifikasi.index')->with('berhasil', "Berkas {$cavet->nama} ditolak. TP-II dapat mengajukannya kembali sebagai cavet baru.");
     }
 }

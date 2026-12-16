@@ -23,7 +23,7 @@ class AntreanCavet
 
         return Cavet::dalamCakupan($request->user())
             ->whereIn('status_cavet_id', $idStatus)
-            ->with(['satuan:id,nama', 'status', 'riwayatTerakhir'])
+            ->with(['satuan:id,nama', 'status'])
             ->when($cari !== '', function ($q) use ($cari) {
                 $pola = addcslashes($cari, '%_\\');
                 $q->where(fn ($q) => $q->where('nama', 'ilike', "%{$pola}%")->orWhere('nik', 'like', "{$pola}%"));

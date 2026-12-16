@@ -41,7 +41,7 @@
         @endif
     </x-page-header>
 
-    @include('cavet._pengembalian')
+    @include('cavet._penolakan')
 
     <nav aria-label="Bagian detail cavet" class="mb-6 flex gap-1 border-b border-border">
         @foreach ($daftarTab as $kunci => $label)
@@ -213,9 +213,6 @@
                         </p>
                         @if ($riwayat->catatan)
                             <p class="mt-1 text-sm whitespace-pre-line">Catatan: {{ $riwayat->catatan }}</p>
-                        @endif
-                        @if ($riwayat->batas_perbaikan)
-                            <p class="mt-1 text-sm">Batas perbaikan: {{ $riwayat->batas_perbaikan->translatedFormat('j F Y') }}</p>
                         @endif
                     </li>
                 @endforeach

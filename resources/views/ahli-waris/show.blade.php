@@ -1,12 +1,11 @@
 {{--
-    Detail pengajuan ahli waris (FR-018 sampai FR-022). Kiri: veteran, tanggal meninggal, ahli waris, dokumen, riwayat.
+    Detail pengajuan ahli waris (FR-018 sampai FR-021). Kiri: veteran, tanggal meninggal, ahli waris, dokumen, riwayat.
     Kanan: panel keputusan verifikasi TP-II atau TP-I, atau pencatatan hasil sidang Admin Pusat.
     Setiap aksi yang mengubah status membuka dialog konfirmasi. Transisi diperiksa ulang di PengajuanAhliWarisService.
-    Variabel: $pengajuan, $kekurangan, $jenisDokumen, $hubungan, $batasBaru.
+    Variabel: $pengajuan, $kekurangan, $jenisDokumen, $hubungan.
 --}}
 @use('App\Enums\KodeStatusPengajuan', 'S')
 @use('App\Enums\KodePeran')
-@use('App\Support\HariKerja')
 
 <x-layouts.app :judul="'Ahli waris '.$pengajuan->veteran->cavet->nama">
     @php
@@ -21,11 +20,8 @@
         $adaPanel = $bolehVerifikasi || $bolehTetapkan;
 
         $riwayatTerakhir = $pengajuan->riwayatTerakhir;
-        $batasPerbaikan = $status === S::DIKEMBALIKAN ? $riwayatTerakhir?->batas_perbaikan : null;
-        $lewatBatas = $batasPerbaikan && HariKerja::lewatBatas($batasPerbaikan);
         $diAntrean = $bolehVerifikasi && in_array($status, [S::DRAFT, S::DIAJUKAN_KE_TP1], true);
         $tujuanTeruskan = $tp1 ? 'Pusat' : 'TP-I';
-        $tujuanKembali = $tp1 ? 'TP-II' : 'pemohon';
         $dokumenPerJenis = $pengajuan->dokumen->keyBy('jenis_dokumen_id');
 
         $galatKeputusan = collect(['status', 'kelengkapan', 'ttd_atasan', 'hasil'])->flatMap(fn ($kunci) => $errors->get($kunci));
@@ -53,36 +49,22 @@
         </x-slot:aksi>
     </x-page-header>
 
-    {{-- Pemberitahuan status (FR-019, FR-020, FR-022). --}}
-    @if ($status === S::DIKEMBALIKAN && $riwayatTerakhir)
-        <div @class([
-            'mb-6 rounded-(--radius-kartu) border p-4 text-sm',
-            'border-destructive bg-status-tolak text-destructive' => $lewatBatas,
-            'border-status-kembali-foreground/40 bg-status-kembali text-status-kembali-foreground' => ! $lewatBatas,
-        ])>
-            <div class="flex flex-wrap items-center gap-3">
-                <p class="font-semibold">Pengajuan dikembalikan untuk diperbaiki.</p>
-                <x-sisa-hari :batas="$batasPerbaikan" />
-            </div>
-            <p class="mt-1 whitespace-pre-line">Catatan: {{ $riwayatTerakhir->catatan }}</p>
-            @if ($batasPerbaikan)
-                <p class="mt-1">Batas perbaikan {{ $batasPerbaikan->translatedFormat('l, j F Y') }}.</p>
-            @endif
-            @if ($lewatBatas)
-                {{-- TODO validasi: Q-04 (penolakan manual setelah lewat batas) --}}
-                <p class="mt-1">Batas sudah terlampaui. Pengajuan tidak dapat diubah atau diajukan ulang, dan dapat ditolak oleh TP-II atau TP-I.</p>
-            @endif
-        </div>
-    @elseif ($status === S::DITOLAK)
+    {{-- Pemberitahuan status (FR-019, FR-020). --}}
+    @if ($status === S::DITOLAK)
         <div class="mb-6 rounded-(--radius-kartu) border border-destructive bg-status-tolak p-4 text-sm text-destructive">
-            <p class="font-semibold">Pengajuan ini ditolak dan tidak dapat diubah atau diajukan ulang.</p>
+            <p class="font-semibold">Pengajuan ini ditolak dan tidak dapat diubah.</p>
             @if ($riwayatTerakhir?->catatan)
                 <p class="mt-1 whitespace-pre-line">Catatan penolakan: {{ $riwayatTerakhir->catatan }}</p>
             @endif
             @if ($pengajuan->catatan)
                 <p class="mt-1 whitespace-pre-line">Alasan penolakan Pusat (hanya terlihat oleh Admin Pusat): {{ $pengajuan->catatan }}</p>
             @endif
-            <p class="mt-1">Pengajuan baru untuk veteran ini dapat dibuat lewat menu Ajukan ahli waris.</p>
+            <p class="mt-1">
+                Bila berkas sudah dibenahi, ajukan kembali sebagai pengajuan baru untuk veteran ini.
+                @can('create', [App\Models\PengajuanAhliWaris::class, $veteran])
+                    <x-button varian="tautan" :href="route('ahli-waris.create', ['veteran' => $veteran->id])">Buat pengajuan baru</x-button>
+                @endcan
+            </p>
         </div>
     @elseif ($status === S::DISETUJUI)
         <div class="mb-6 rounded-(--radius-kartu) border border-status-ms-foreground/40 bg-status-ms p-4 text-sm text-status-ms-foreground">
@@ -290,9 +272,6 @@
                             @if ($riwayat->catatan)
                                 <p class="mt-1 text-sm whitespace-pre-line">Catatan: {{ $riwayat->catatan }}</p>
                             @endif
-                            @if ($riwayat->batas_perbaikan)
-                                <p class="mt-1 text-sm">Batas perbaikan: {{ $riwayat->batas_perbaikan->translatedFormat('j F Y') }}</p>
-                            @endif
                         </li>
                     @endforeach
                 </ol>
@@ -323,7 +302,7 @@
                     </div>
                 @elseif ($diAntrean)
                     @if ($kekurangan !== [])
-                        <div class="mt-4 rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
+                        <div class="mt-4 rounded-md bg-status-peringatan p-3 text-sm text-status-peringatan-foreground">
                             <p class="font-semibold">Belum dapat diteruskan ke {{ $tujuanTeruskan }}:</p>
                             <ul class="mt-1 list-disc space-y-0.5 pl-5">
                                 @foreach ($kekurangan as $butir)
@@ -346,35 +325,8 @@
                     <div class="mt-4 flex flex-col gap-3">
                         <x-button data-buka-dialog="dialog-teruskan" data-perlu-ttd disabled
                                   :data-terkunci="$kekurangan !== [] ? '' : null">Teruskan ke {{ $tujuanTeruskan }}</x-button>
-                        <x-button varian="sekunder" data-buka-dialog="dialog-kembalikan" data-perlu-ttd disabled>Kembalikan ke {{ $tujuanKembali }}</x-button>
                         <x-button varian="bahaya" data-buka-dialog="dialog-tolak" data-perlu-ttd disabled>Tolak pengajuan</x-button>
                     </div>
-                @elseif ($status === S::DIKEMBALIKAN)
-                    @if (! $lewatBatas && ! $tp1)
-                        @if ($kekurangan !== [])
-                            <div class="mt-4 rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
-                                <p class="font-semibold">Belum dapat diajukan ulang:</p>
-                                <ul class="mt-1 list-disc space-y-0.5 pl-5">
-                                    @foreach ($kekurangan as $butir)
-                                        <li>{{ $butir }}</li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        @endif
-                        <p class="mt-4 text-sm">Perbaiki isian atau dokumen sesuai catatan, lalu ajukan ulang ke TP-I sebelum batas perbaikan.</p>
-                        <div class="mt-4">
-                            <x-button data-buka-dialog="dialog-ajukan-ulang" :disabled="$kekurangan !== []">Ajukan ulang ke TP-I</x-button>
-                        </div>
-                    @elseif (! $lewatBatas)
-                        <p class="mt-4 text-sm">Menunggu perbaikan dari TP-II sampai {{ $batasPerbaikan?->translatedFormat('j F Y') }}.</p>
-                        <p class="mt-1 text-sm text-muted-foreground">Pengajuan dapat ditolak bila batas perbaikan terlampaui tanpa diajukan ulang.</p>
-                    @else
-                        {{-- TODO validasi: Q-04 (penolakan manual setelah lewat batas) --}}
-                        <p class="mt-4 text-sm">Batas perbaikan sudah terlampaui. Pengajuan dapat ditolak dengan catatan.</p>
-                        <div class="mt-4">
-                            <x-button varian="bahaya" data-buka-dialog="dialog-tolak">Tolak pengajuan</x-button>
-                        </div>
-                    @endif
                 @endif
             </section>
         @endif
@@ -415,37 +367,14 @@
             </x-slot:kaki>
         </x-dialog>
 
-        <x-dialog id="dialog-kembalikan" judul="Kembalikan ke {{ $tujuanKembali }}" :data-buka-otomatis="$dialogTerakhir === 'kembalikan' ? '' : null">
-            <form id="form-kembalikan" method="post" action="{{ route('ahli-waris.verifikasi.kembalikan', $pengajuan) }}" data-kirim-sekali novalidate>
-                @csrf
-                <input type="hidden" name="_dialog" value="kembalikan">
-                <input type="hidden" name="ttd_atasan" value="0" data-salin-ttd>
-                <p class="rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
-                    Batas perbaikan {{ config('sisdavet.batas_perbaikan_hari_kerja') }} hari kerja, sampai
-                    <strong>{{ $batasBaru->translatedFormat('l, j F Y') }}</strong>.
-                </p>
-                <div class="mt-4">
-                    <x-field label="Catatan" name="catatan" wajib bantuan="Sebutkan bagian yang perlu diperbaiki.">
-                        <textarea id="catatan" name="catatan" rows="4" maxlength="2000" required class="{{ $kelasIsian('catatan') }} py-2"
-                                  aria-describedby="catatan-bantuan @error('catatan') catatan-galat @enderror" @error('catatan') aria-invalid="true" @enderror>{{ $dialogTerakhir === 'kembalikan' ? old('catatan') : '' }}</textarea>
-                    </x-field>
-                </div>
-            </form>
-            <x-slot:kaki>
-                <x-button varian="sekunder" data-tutup-dialog>Batal</x-button>
-                <x-button type="submit" form="form-kembalikan" data-teks-proses="Mengembalikan">Kembalikan ke {{ $tujuanKembali }}</x-button>
-            </x-slot:kaki>
-        </x-dialog>
-    @endif
 
-    @if ($diAntrean || ($bolehVerifikasi && $lewatBatas))
         <x-dialog id="dialog-tolak" judul="Tolak pengajuan" :data-buka-otomatis="$dialogTerakhir === 'tolak' ? '' : null">
             <form id="form-tolak" method="post" action="{{ route('ahli-waris.verifikasi.tolak', $pengajuan) }}" data-kirim-sekali novalidate>
                 @csrf
                 <input type="hidden" name="_dialog" value="tolak">
                 <input type="hidden" name="ttd_atasan" value="0" data-salin-ttd>
                 <p class="rounded-md bg-status-tolak p-3 text-sm text-destructive">
-                    Pengajuan yang ditolak tidak dapat diubah atau diajukan ulang. Pengajuan berikutnya dibuat sebagai pengajuan baru.
+                    Pengajuan yang ditolak tidak dapat diubah. Setelah dibenahi, TP-II mengajukannya kembali sebagai pengajuan baru.
                 </p>
                 <div class="mt-4">
                     <x-field label="Catatan penolakan" name="catatan" id="catatan-tolak" wajib bantuan="Sebutkan alasan penolakan.">
@@ -461,20 +390,6 @@
         </x-dialog>
     @endif
 
-    @if ($bolehVerifikasi && $status === S::DIKEMBALIKAN && ! $lewatBatas && ! $tp1)
-        <x-dialog id="dialog-ajukan-ulang" judul="Ajukan ulang ke TP-I">
-            <form id="form-ajukan-ulang" method="post" action="{{ route('ahli-waris.verifikasi.ajukan-ulang', $pengajuan) }}" data-kirim-sekali>
-                @csrf
-                <p class="text-sm">Perbaikan pengajuan ahli waris <strong>{{ $cavet->nama }}</strong> akan diajukan ulang dan berstatus <strong>Diajukan ke TP-I</strong>.</p>
-                <p class="mt-2 text-sm text-muted-foreground">Pastikan isian dan dokumen sudah diperbaiki sesuai catatan.</p>
-            </form>
-            <x-slot:kaki>
-                <x-button varian="sekunder" data-tutup-dialog>Batal</x-button>
-                <x-button type="submit" form="form-ajukan-ulang" data-teks-proses="Mengajukan">Ajukan ulang ke TP-I</x-button>
-            </x-slot:kaki>
-        </x-dialog>
-    @endif
-
     {{-- Dialog hasil sidang Pusat (FR-020, D-5). --}}
     @if ($bolehTetapkan)
         <x-dialog id="dialog-setujui" judul="Setujui pengajuan">
@@ -482,7 +397,7 @@
                 @csrf
                 <input type="hidden" name="hasil" value="DISETUJUI">
                 <p class="text-sm">Pengajuan ahli waris <strong>{{ $cavet->nama }}</strong> akan berstatus <strong>Disetujui</strong>.</p>
-                <p class="mt-2 rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
+                <p class="mt-2 rounded-md bg-status-peringatan p-3 text-sm text-status-peringatan-foreground">
                     Data veteran akan berubah: status menjadi meninggal dengan tanggal meninggal
                     <strong>{{ $pengajuan->tanggal_meninggal?->translatedFormat('j F Y') ?? 'belum diisi' }}</strong>.
                     Hasil tidak dapat diubah setelah tersimpan.

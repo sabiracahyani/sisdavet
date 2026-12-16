@@ -13,11 +13,9 @@ use App\Models\Pengguna;
 use App\Models\RiwayatStatusCavet;
 use App\Models\StatusCavet;
 use App\Models\VerifikasiCavet;
-use App\Support\HariKerja;
 use App\Support\MatriksStatusCavet;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -130,7 +128,7 @@ class CavetService
 
     /*
     |--------------------------------------------------------------------------
-    | Verifikasi TP-II dan TP-I (FR-006, FR-009, FR-010, FR-011, FR-022)
+    | Verifikasi TP-II dan TP-I (FR-006, FR-009, FR-011)
     |--------------------------------------------------------------------------
     */
 
@@ -173,63 +171,17 @@ class CavetService
     }
 
     /**
-     * Kembalikan berkas dengan catatan dan batas 14 hari kerja (BR-03).
-     * TP-II mengembalikan ke pemohon, TP-I mengembalikan ke TP-II. TODO validasi: Q-16
+     * Tolak berkas dengan catatan (BR-04). Berkas yang salah tidak dikembalikan untuk diperbaiki.
+     * TP-II mendaftarkannya lagi sebagai cavet baru dengan NIK yang sama (BR-03, BR-09).
      */
-    public function kembalikan(Cavet $cavet, Pengguna $pengguna, bool $ttdAtasan, string $catatan): Cavet
+    public function tolak(Cavet $cavet, Pengguna $pengguna, bool $ttdAtasan, string $catatan): Cavet
     {
         $this->pastikanTtdAtasan($ttdAtasan);
         $this->pastikanCatatan($catatan);
 
-        $batas = HariKerja::tambah(Carbon::today(), config('sisdavet.batas_perbaikan_hari_kerja'));
-
-        return $this->ubahStatus($cavet, $pengguna, KodeStatusCavet::DIKEMBALIKAN, function (Cavet $terkunci) use ($pengguna) {
+        return $this->ubahStatus($cavet, $pengguna, KodeStatusCavet::DITOLAK, function (Cavet $terkunci) use ($pengguna) {
             $this->catatVerifikasi($terkunci, $pengguna);
-        }, catatan: $catatan, batas: $batas);
-    }
-
-    /**
-     * Tolak berkas dengan catatan (BR-04).
-     * Dari antrean (DRAFT atau DIAJUKAN_KE_TP1) perlu centang tanda tangan atasan.
-     * Dari DIKEMBALIKAN hanya bila batas perbaikan sudah lewat, tanpa centang. TODO validasi: Q-04
-     */
-    public function tolak(Cavet $cavet, Pengguna $pengguna, bool $ttdAtasan, string $catatan): Cavet
-    {
-        $this->pastikanCatatan($catatan);
-
-        return $this->ubahStatus($cavet, $pengguna, KodeStatusCavet::DITOLAK, function (Cavet $terkunci) use ($pengguna, $ttdAtasan) {
-            // Jalur ditentukan dari status yang sudah dikunci, bukan dari data halaman yang mungkin usang.
-            if ($terkunci->status->kode === KodeStatusCavet::DIKEMBALIKAN) {
-                $batas = $terkunci->riwayatTerakhir->batas_perbaikan;
-                if ($batas === null || ! HariKerja::lewatBatas($batas)) {
-                    throw ValidationException::withMessages([
-                        'status' => 'Berkas yang dikembalikan baru dapat ditolak setelah batas perbaikan '
-                            .$batas?->translatedFormat('j F Y').' terlampaui.',
-                    ]);
-                }
-            } else {
-                $this->pastikanTtdAtasan($ttdAtasan);
-                $this->catatVerifikasi($terkunci, $pengguna);
-            }
         }, catatan: $catatan);
-    }
-
-    /**
-     * TP-II mengajukan ulang cavet DIKEMBALIKAN ke TP-I dalam batas perbaikan.
-     * Sesuai matriks, langkah ini tidak memerlukan centang tanda tangan atasan TP-II lagi.
-     */
-    // TODO validasi: perlu dicek ke Pusvet apakah ajukan ulang harus melewati centang TP-II
-    public function ajukanUlang(Cavet $cavet, Pengguna $pengguna): Cavet
-    {
-        return $this->ubahStatus($cavet, $pengguna, KodeStatusCavet::DIAJUKAN_KE_TP1, function (Cavet $terkunci) {
-            $batas = $terkunci->riwayatTerakhir->batas_perbaikan;
-            if ($batas !== null && HariKerja::lewatBatas($batas)) {
-                throw ValidationException::withMessages([
-                    'status' => 'Batas perbaikan '.$batas->translatedFormat('j F Y').' sudah terlampaui. Berkas tidak dapat diajukan ulang.',
-                ]);
-            }
-            $this->pastikanLengkap($terkunci);
-        }, asalHarus: KodeStatusCavet::DIKEMBALIKAN);
     }
 
     /**
@@ -275,10 +227,9 @@ class CavetService
         KodeStatusCavet $tujuan,
         ?callable $syarat = null,
         ?string $catatan = null,
-        ?Carbon $batas = null,
         ?KodeStatusCavet $asalHarus = null,
     ): Cavet {
-        return DB::transaction(function () use ($cavet, $pengguna, $tujuan, $syarat, $catatan, $batas, $asalHarus) {
+        return DB::transaction(function () use ($cavet, $pengguna, $tujuan, $syarat, $catatan, $asalHarus) {
             $terkunci = Cavet::whereKey($cavet->id)->lockForUpdate()->firstOrFail();
             $terkunci->load('status', 'riwayatTerakhir');
             $asal = $terkunci->status->kode;
@@ -302,7 +253,6 @@ class CavetService
                 'status_tujuan_id' => $idTujuan,
                 'pengguna_id' => $pengguna->id,
                 'catatan' => $catatan,
-                'batas_perbaikan' => $batas,
             ]);
 
             return $terkunci->refresh();
@@ -367,7 +317,7 @@ class CavetService
      * BR-09: NIK yang masih diproses atau sudah MS ditolak sambil menyebut status yang ada.
      * NIK dengan pendaftaran TMS atau DITOLAK boleh didaftarkan lagi.
      */
-    // TODO validasi: Q-02
+    // Q-02 diputuskan Pusvet (Desember 2026): DITOLAK boleh didaftarkan ulang.
     public function pastikanNikBolehDipakai(string $nik, ?int $kecualiCavetId = null): void
     {
         $idBebas = array_map(

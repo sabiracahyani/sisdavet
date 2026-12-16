@@ -47,7 +47,7 @@ return new class extends Migration
         // Indeks unik parsial: satu NIK hanya boleh punya satu pendaftaran aktif.
         // Aktif berarti belum dihapus dan statusnya bukan status yang membolehkan daftar ulang.
         // MS tetap terkunci sehingga NIK yang sudah MS tidak bisa mendaftar lagi (BR-09).
-        // TODO validasi: Q-02
+        // Q-02 diputuskan Pusvet (Desember 2026): TMS dan DITOLAK boleh didaftarkan ulang.
         $kodeBebas = array_map(fn ($s) => $s->value, KodeStatusCavet::bolehDaftarUlang());
         $idBebas = DB::table('status_cavet')->whereIn('kode', $kodeBebas)->pluck('id')->implode(', ');
 

@@ -92,7 +92,7 @@ class CavetController extends Controller
             'veteran:id,cavet_id,npv',
         ]);
 
-        // Riwayat terakhir memuat catatan untuk cavet DIKEMBALIKAN atau DITOLAK.
+        // Riwayat terakhir memuat catatan untuk cavet DITOLAK.
         $cavet->setRelation('riwayatTerakhir', $cavet->riwayatStatus->first());
 
         return view('cavet.show', [

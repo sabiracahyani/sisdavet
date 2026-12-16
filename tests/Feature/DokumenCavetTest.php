@@ -122,7 +122,7 @@ class DokumenCavetTest extends TestCase
         $this->assertSame(0, DokumenCavet::count());
     }
 
-    public function test_unggah_hanya_untuk_draft_atau_dikembalikan_milik_satuan_sendiri(): void
+    public function test_unggah_hanya_untuk_draft_milik_satuan_sendiri(): void
     {
         $tp2 = $this->pengguna('operator.tp2');
         $isian = fn () => [
@@ -133,8 +133,11 @@ class DokumenCavetTest extends TestCase
         $ditolak = $this->buatCavetUji($this->satuan('TP-II Bandung (contoh)'), '3273000000001004', KodeStatusCavet::DITOLAK);
         $this->actingAs($tp2)->post(route('cavet.dokumen.store', $ditolak), $isian())->assertForbidden();
 
-        $dikembalikan = $this->buatCavetUji($this->satuan('TP-II Bandung (contoh)'), '3273000000001005', KodeStatusCavet::DIKEMBALIKAN);
-        $this->actingAs($tp2)->post(route('cavet.dokumen.store', $dikembalikan), $isian())->assertSessionHasNoErrors();
+        $diajukan = $this->buatCavetUji($this->satuan('TP-II Bandung (contoh)'), '3273000000001005', KodeStatusCavet::DIAJUKAN_KE_TP1);
+        $this->actingAs($tp2)->post(route('cavet.dokumen.store', $diajukan), $isian())->assertForbidden();
+
+        $draft = $this->buatCavetUji($this->satuan('TP-II Bandung (contoh)'), '3273000000001007');
+        $this->actingAs($tp2)->post(route('cavet.dokumen.store', $draft), $isian())->assertSessionHasNoErrors();
 
         $bogor = $this->buatCavetUji($this->satuan('TP-II Bogor (contoh)'), '3201000000001006');
         $this->actingAs($tp2)->post(route('cavet.dokumen.store', $bogor), $isian())->assertForbidden();

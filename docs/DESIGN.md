@@ -62,7 +62,7 @@ Warna tag status. Latar tint, teks gelap, sudut 2 px, selalu bertulisan.
 |---|---|---|---|---|
 | Draft | `--status-draft` | `#E5E7EB` | `#374151` | 8,3 |
 | Diajukan ke TP-I, Diteruskan ke Pusat, Menunggu penetapan | `--status-proses` | `#D0E2FF` | `#0043CE` | 5,9 |
-| Dikembalikan | `--status-kembali` | `#FCF4D6` | `#5C4300` | 8,4 |
+| Peringatan (bukan status) | `--status-peringatan` | `#FCF4D6` | `#5C4300` | 8,4 |
 | Ditolak, Tidak memenuhi syarat | `--status-tolak` | `#FFD7D9` | `#A2191F` | 5,9 |
 | Memenuhi syarat, Disetujui | `--status-ms` | `#DEFBE6` | `#0E6027` | 7,0 |
 
@@ -81,7 +81,7 @@ Kontras (WCAG: teks butuh 4,5 atau lebih, batas kontrol 3 atau lebih):
 | Input di atas card (batas isian) | 1,5 | 3,0 | Kurang |
 | Tag Draft | 8,3 | 4,5 | Lolos |
 | Tag Diajukan ke TP-I | 5,9 | 4,5 | Lolos |
-| Tag Dikembalikan | 8,4 | 4,5 | Lolos |
+| Tag Peringatan (bukan status) | 8,4 | 4,5 | Lolos |
 | Tag Ditolak | 5,9 | 4,5 | Lolos |
 | Tag Memenuhi syarat | 7,0 | 4,5 | Lolos |
 
@@ -94,14 +94,14 @@ Kontras (WCAG: teks butuh 4,5 atau lebih, batas kontrol 3 atau lebih):
 
 ### Tag status
 
-Setiap status tampil sebagai komponen `x-status-tag` berisi label manusia dari enum. Lima nada:
+Setiap status tampil sebagai komponen `x-status-tag` berisi label manusia dari enum. Empat nada status, ditambah satu nada peringatan:
 
 | Status | Nada (`nada`) |
 |---|---|
-| DRAFT, juga "Sisa N hari kerja" bila 6 atau lebih, dan veteran Meninggal | `draft` |
+| DRAFT, dan veteran Meninggal | `draft` |
 | DIAJUKAN_KE_TP1, DITERUSKAN_KE_PUSAT, MENUNGGU_PENETAPAN | `proses` |
-| DIKEMBALIKAN, juga "Sisa N hari kerja" bila 0 sampai 5 | `kembali` |
-| DITOLAK, TMS, juga "Lewat batas" | `tolak` |
+| Bukan status. Kotak kekurangan berkas dan peringatan pada dialog konfirmasi | `peringatan` |
+| DITOLAK, TMS | `tolak` |
 | MS, DISETUJUI (ahli waris), juga veteran Hidup | `ms` |
 
 ## 3. Tipografi
@@ -135,7 +135,7 @@ Setiap status tampil sebagai komponen `x-status-tag` berisi label manusia dari e
 
 ### Tombol
 - Utama: latar `--primary`, teks `--primary-foreground`. Sekunder: garis `--input`, teks `--foreground`, latar putih, hover `--secondary`. Bahaya: garis dan teks `--destructive`, latar putih, hover tint merah. Tautan: teks `--primary`, bergaris bawah saat hover.
-- Tinggi 36 px (tombol Masuk 40 px), padding horizontal 16 px, bobot 500. Label berupa kata kerja dan objek: "Simpan sebagai draft", "Teruskan ke TP-I", "Kembalikan ke TP-II", "Tolak berkas", "Tetapkan hasil".
+- Tinggi 36 px (tombol Masuk 40 px), padding horizontal 16 px, bobot 500. Label berupa kata kerja dan objek: "Simpan sebagai draft", "Teruskan ke TP-I", "Tolak berkas", "Tetapkan hasil".
 - Tombol nonaktif tetap terbaca dan disertai alasan di teks bantu bila tidak jelas.
 - Tombol berikon saja tidak dipakai. Ikon selalu menyertai label.
 
@@ -160,7 +160,7 @@ Setiap status tampil sebagai komponen `x-status-tag` berisi label manusia dari e
 - Chip filter tampil di bawah toolbar hanya bila filter aktif (kata kunci, status, jenis, provinsi). Setiap chip menulis nama dan nilai filter ("Status: Draft") dan berupa tautan yang menghapus filter itu.
 - Header 40 px berlatar `--background`, teks `--muted-foreground` 12 px bobot 500 (bukan kapital). Baris 44 px, garis antarbaris `--border`, tanpa zebra, hover `--muted`.
 - Kolom Aksi di paling kanan, menempel saat tabel digulir mendatar sehingga tidak pernah terpotong. Isinya tautan berlabel ("Lihat", "Ubah", "Verifikasi"), bukan ikon saja. Tabel tanpa kolom Aksi memakai `:aksi="false"`.
-- Tidak ada kolom "dibuat pada". Tanggal hanya tampil bila bermakna bagi alur (tanggal pengajuan, menunggu sejak, batas perbaikan).
+- Tidak ada kolom "dibuat pada". Tanggal hanya tampil bila bermakna bagi alur (tanggal pengajuan, menunggu sejak).
 - Aksi hapus atau tolak tidak pernah berupa tautan di baris tabel. Aksi itu hanya ada di layar detail, di balik dialog konfirmasi.
 - Footer: "Menampilkan 1 sampai 15 dari N data" dan tautan Sebelumnya dan Berikutnya. Penomoran di server.
 - Keadaan kosong menyebut penyebab dan langkah berikutnya, misalnya "Belum ada cavet di satuan ini. Pilih Tambah cavet untuk memulai." Hasil pencarian kosong menyebut kata kunci dan menawarkan Atur ulang.
@@ -176,10 +176,9 @@ Setiap status tampil sebagai komponen `x-status-tag` berisi label manusia dari e
 
 ### Layar verifikasi (TP-II, TP-I, juga ahli waris)
 - Atas: ringkasan data dan daftar dokumen (baca saja). Bawah: panel keputusan.
-- Panel keputusan memuat kotak centang "Tanda tangan atasan pada berkas fisik sudah ada" (checklist, bentuk bawaan centang sesuai A-10). Tombol Teruskan, Kembalikan, dan Tolak nonaktif sebelum kotak dicentang.
-- Kembalikan dan Tolak membuka dialog dengan isian Catatan (wajib). Dialog Kembalikan menampilkan batas perbaikan 14 hari kerja beserta tanggalnya. Aturan hari kerja tunduk pada validasi Pusvet.
-- Penanda sisa waktu pada berkas DIKEMBALIKAN: "Sisa N hari kerja" (netral bila 6 atau lebih, peringatan bila 1 sampai 5, bahaya "Lewat batas" bila terlampaui). Ambang ini usulan dan bisa diubah.
-- Setelah lewat batas, tombol Ubah data, Ajukan ulang, dan formulir unggah dokumen tidak tampil bagi TP-II. Kotak pengembalian menulis "Batas sudah terlampaui. Berkas tidak dapat diubah atau diajukan ulang, dan dapat ditolak oleh TP-II atau TP-I." (pada ahli waris: "Pengajuan tidak dapat ..."). Hanya Tolak yang tersisa.
+- Panel keputusan memuat kotak centang "Tanda tangan atasan pada berkas fisik sudah ada" (checklist, bentuk bawaan centang sesuai A-10). Tombol Teruskan dan Tolak nonaktif sebelum kotak dicentang. Tidak ada tombol Kembalikan: berkas yang salah ditolak, lalu diajukan kembali sebagai berkas baru (BR-03, revisi PRD 1.2).
+- Tolak membuka dialog dengan isian Catatan penolakan (wajib). Dialog menjelaskan bahwa berkas yang ditolak tidak dapat diubah, dan TP-II mengajukannya kembali sebagai cavet baru dengan NIK yang sama (pada ahli waris: sebagai pengajuan baru).
+- Berkas DITOLAK menampilkan kotak merah berisi catatan penolakan dan tautan "Daftarkan cavet baru" (pada ahli waris: "Buat pengajuan baru" yang langsung memilih veteran yang sama). Tautan hanya tampil bagi TP-II.
 - FV-7 diunggah TP-I pada panel yang sama sebelum Teruskan **[Perlu Validasi Pusvet]**.
 
 ### Layar ajukan ahli waris
@@ -212,7 +211,7 @@ Setiap status tampil sebagai komponen `x-status-tag` berisi label manusia dari e
 - Warna peta dashboard (`App\Support\PetaProvinsi`) ditulis sebagai hex karena atribut `fill` SVG tidak membaca variabel CSS. Samakan dengan tangan bila `--accent` atau `--primary` diubah.
 
 ### Umpan balik
-- Pesan hasil (flash) di atas konten, latar tint hijau untuk berhasil dan tint merah untuk gagal, bertahan sampai ditutup, tidak hilang sendiri. Satu kalimat, menyebut apa yang terjadi. Contoh: "Cavet berhasil diteruskan ke TP-I." dan "Berkas dikembalikan ke TP-II. Batas perbaikan 22 Desember 2026."
+- Pesan hasil (flash) di atas konten, latar tint hijau untuk berhasil dan tint merah untuk gagal, bertahan sampai ditutup, tidak hilang sendiri. Satu kalimat, menyebut apa yang terjadi. Contoh: "Cavet berhasil diteruskan ke TP-I." dan "Berkas Budi Santoso ditolak. TP-II dapat mengajukannya kembali sebagai cavet baru."
 - Keadaan memuat: penanda pada tombol yang sedang diproses dan tombol dinonaktifkan agar tidak terkirim dua kali.
 - Kesalahan server memakai halaman sederhana yang menyebut apa yang bisa dilakukan, tanpa istilah teknis.
 

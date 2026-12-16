@@ -1,6 +1,5 @@
 {{--
     Antrean verifikasi berkas (FR-009). TP-II: DRAFT di satuannya. TP-I: DIAJUKAN_KE_TP1 dari TP-II di bawahnya.
-    Cavet DIKEMBALIKAN ikut tampil untuk ajukan ulang atau tolak setelah lewat batas.
 --}}
 <x-layouts.app judul="Verifikasi berkas">
     @php
@@ -9,8 +8,8 @@
 
     <x-page-header judul="Verifikasi berkas"
                    :keterangan="$tp1
-                       ? 'Cavet yang diajukan TP-II di bawah satuan Anda, dan cavet yang sedang diperbaiki.'
-                       : 'Cavet draft yang siap diperiksa, dan cavet yang sedang diperbaiki.'" />
+                       ? 'Cavet yang diajukan TP-II di bawah satuan Anda.'
+                       : 'Cavet draft yang siap diperiksa.'" />
 
     @php
         $chip = $cari !== '' ? [['label' => 'Kata kunci: '.$cari, 'hapus' => request()->fullUrlWithoutQuery(['cari', 'page'])]] : [];
@@ -38,31 +37,19 @@
                     <th scope="col">NIK</th>
                     <th scope="col">Satuan</th>
                     <th scope="col">Status</th>
-                    <th scope="col">Batas perbaikan</th>
                     <th scope="col">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach ($cavet as $baris)
-                    @php $batas = $baris->status->kode === App\Enums\KodeStatusCavet::DIKEMBALIKAN ? $baris->riwayatTerakhir?->batas_perbaikan : null; @endphp
                     <tr>
                         <td class="font-medium">{{ $baris->nama }}</td>
                         <td class="angka-tetap whitespace-nowrap">{{ $baris->nik }}</td>
                         <td>{{ $baris->satuan->nama }}</td>
                         <td><x-status-tag :status="$baris->status->kode" /></td>
                         <td class="whitespace-nowrap">
-                            @if ($batas)
-                                <div class="flex flex-col items-start gap-1">
-                                    <span>{{ $batas->translatedFormat('j M Y') }}</span>
-                                    <x-sisa-hari :batas="$batas" />
-                                </div>
-                            @else
-                                <span class="text-muted-foreground">Tidak ada</span>
-                            @endif
-                        </td>
-                        <td class="whitespace-nowrap">
                             <x-button varian="tautan" :href="route('verifikasi.show', $baris)">
-                                {{ $batas ? 'Tindak lanjuti' : 'Verifikasi' }}<span class="sr-only"> {{ $baris->nama }}</span>
+                                Verifikasi<span class="sr-only"> {{ $baris->nama }}</span>
                             </x-button>
                         </td>
                     </tr>

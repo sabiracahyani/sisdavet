@@ -82,7 +82,7 @@ Rincian token, komponen, dan peta status ada di `docs/DESIGN.md`. Gunakan skill 
 0. Instal Laravel, koneksi Neon, migration seluruh 24 tabel, model beserta relasi, seeder data master dan data demo (tanpa logika proses)
 1. Login, peran, satuan berhierarki, pembatasan akses
 2. Data cavet dan dokumen
-3. Verifikasi TP-II dan TP-I, kembalikan, tolak, 14 hari kerja, riwayat
+3. Verifikasi TP-II dan TP-I, tolak (tanpa kembalikan sejak PRD 1.2), riwayat
 4. Verifikasi akhir Pusat, penetapan MS atau TMS, NPV, data veteran
 5. Dashboard dan sebaran provinsi
 6. Ahli waris (mengulang pola sprint 3 dan 4)

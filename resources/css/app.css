@@ -50,8 +50,8 @@
   --status-draft-foreground: #374151;
   --status-proses: #D0E2FF;
   --status-proses-foreground: #0043CE;
-  --status-kembali: #FCF4D6;
-  --status-kembali-foreground: #5C4300;
+  --status-peringatan: #FCF4D6;
+  --status-peringatan-foreground: #5C4300;
   --status-tolak: #FFD7D9;
   --status-tolak-foreground: #A2191F;
   --status-ms: #DEFBE6;
@@ -112,8 +112,8 @@
   --color-status-draft-foreground: var(--status-draft-foreground);
   --color-status-proses: var(--status-proses);
   --color-status-proses-foreground: var(--status-proses-foreground);
-  --color-status-kembali: var(--status-kembali);
-  --color-status-kembali-foreground: var(--status-kembali-foreground);
+  --color-status-peringatan: var(--status-peringatan);
+  --color-status-peringatan-foreground: var(--status-peringatan-foreground);
   --color-status-tolak: var(--status-tolak);
   --color-status-tolak-foreground: var(--status-tolak-foreground);
   --color-status-ms: var(--status-ms);

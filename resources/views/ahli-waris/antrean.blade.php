@@ -17,13 +17,13 @@
         <h2 id="judul-ringkasan-pengajuan" class="sr-only">Ringkasan pengajuan ahli waris</h2>
         <x-ringkasan judul="Ringkasan pengajuan ahli waris" :item="[
             ['label' => 'Total pengajuan', 'keterangan' => 'Semua status', 'nilai' => $ringkasan['total']],
-            ['label' => 'Dalam proses', 'keterangan' => 'Draft, diverifikasi, dikembalikan', 'nilai' => $ringkasan['proses']],
+            ['label' => 'Dalam proses', 'keterangan' => 'Draft dan sedang diverifikasi', 'nilai' => $ringkasan['proses']],
             ['label' => 'Disetujui', 'nilai' => $ringkasan['disetujui']],
             ['label' => 'Ditolak', 'nilai' => $ringkasan['ditolak']],
         ]" />
         <p class="mt-2 text-xs text-muted-foreground">
             Seluruh pengajuan ahli waris {{ auth()->user()->satuanTerjangkauIds() === null ? 'di semua satuan' : 'dari satuan dalam cakupan Anda' }}.
-            Dalam proses mencakup draft, yang sedang diverifikasi, dan yang dikembalikan untuk perbaikan.
+            Dalam proses mencakup draft dan yang sedang diverifikasi.
         </p>
     </section>
 
@@ -50,16 +50,12 @@
                     <th scope="col">NPV</th>
                     <th scope="col">Satuan</th>
                     <th scope="col">Status</th>
-                    <th scope="col">Batas perbaikan</th>
                     <th scope="col">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach ($pengajuan as $baris)
-                    @php
-                        $cavet = $baris->veteran->cavet;
-                        $batas = $baris->status->kode === App\Enums\KodeStatusPengajuan::DIKEMBALIKAN ? $baris->riwayatTerakhir?->batas_perbaikan : null;
-                    @endphp
+                    @php $cavet = $baris->veteran->cavet; @endphp
                     <tr>
                         <td>
                             <span class="font-semibold">{{ $cavet->nama }}</span>
@@ -68,16 +64,6 @@
                         <td class="angka-tetap whitespace-nowrap">{{ $baris->veteran->npv_tampil }}</td>
                         <td>{{ $cavet->satuan->nama }}</td>
                         <td><x-status-tag :status="$baris->status->kode" /></td>
-                        <td class="whitespace-nowrap">
-                            @if ($batas)
-                                <div class="flex flex-col items-start gap-1">
-                                    <span>{{ $batas->translatedFormat('j M Y') }}</span>
-                                    <x-sisa-hari :batas="$batas" />
-                                </div>
-                            @else
-                                <span class="text-muted-foreground">Tidak ada</span>
-                            @endif
-                        </td>
                         <td class="whitespace-nowrap">
                             <x-button varian="tautan" :href="route('ahli-waris.show', $baris)">
                                 Buka<span class="sr-only"> pengajuan {{ $cavet->nama }}</span>

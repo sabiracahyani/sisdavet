@@ -17,10 +17,8 @@ use App\Models\RiwayatStatusPengajuan;
 use App\Models\StatusPengajuan;
 use App\Models\VerifikasiPengajuan;
 use App\Models\Veteran;
-use App\Support\HariKerja;
 use App\Support\MatriksStatusPengajuan;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -28,7 +26,7 @@ use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * Proses pengajuan ahli waris (FR-018 sampai FR-022, BR-21, BR-22).
+ * Proses pengajuan ahli waris (FR-018 sampai FR-021, BR-21, BR-22).
  * Pola sama dengan CavetService: setiap perubahan status lewat ubahStatus() agar sesuai matriks
  * dan tercatat di riwayat dalam satu transaksi.
  */
@@ -204,7 +202,7 @@ class PengajuanAhliWarisService
 
     /*
     |--------------------------------------------------------------------------
-    | Verifikasi TP-II dan TP-I (FR-019, FR-022)
+    | Verifikasi TP-II dan TP-I (FR-019)
     |--------------------------------------------------------------------------
     */
 
@@ -228,59 +226,23 @@ class PengajuanAhliWarisService
         }, asalHarus: KodeStatusPengajuan::DIAJUKAN_KE_TP1);
     }
 
-    // Kembalikan dengan catatan dan batas 14 hari kerja (FR-019, FR-022). TODO validasi: Q-16
-    public function kembalikan(PengajuanAhliWaris $pengajuan, Pengguna $pengguna, bool $ttdAtasan, string $catatan): PengajuanAhliWaris
+    /**
+     * Tolak oleh TP-II atau TP-I dengan catatan dan centang tanda tangan atasan.
+     * Pengajuan yang salah tidak dikembalikan untuk diperbaiki. TP-II membuat pengajuan baru
+     * untuk veteran yang sama (BR-03, BR-21).
+     */
+    public function tolak(PengajuanAhliWaris $pengajuan, Pengguna $pengguna, bool $ttdAtasan, string $catatan): PengajuanAhliWaris
     {
         $this->pastikanTtdAtasan($ttdAtasan);
         $this->pastikanCatatan($catatan);
 
-        $batas = HariKerja::tambah(Carbon::today(), config('sisdavet.batas_perbaikan_hari_kerja'));
-
-        return $this->ubahStatus($pengajuan, $pengguna, KodeStatusPengajuan::DIKEMBALIKAN, function (PengajuanAhliWaris $terkunci) use ($pengguna) {
-            $this->catatVerifikasi($terkunci, $pengguna);
-        }, catatan: $catatan, batas: $batas);
-    }
-
-    /**
-     * Tolak oleh TP-II atau TP-I dengan catatan. Dari antrean perlu centang tanda tangan atasan.
-     * Dari DIKEMBALIKAN hanya bila batas perbaikan sudah lewat, tanpa centang. TODO validasi: Q-04
-     */
-    public function tolak(PengajuanAhliWaris $pengajuan, Pengguna $pengguna, bool $ttdAtasan, string $catatan): PengajuanAhliWaris
-    {
-        $this->pastikanCatatan($catatan);
-
-        return $this->ubahStatus($pengajuan, $pengguna, KodeStatusPengajuan::DITOLAK, function (PengajuanAhliWaris $terkunci) use ($pengguna, $ttdAtasan) {
-            if ($terkunci->status->kode === KodeStatusPengajuan::DIKEMBALIKAN) {
-                $batas = $terkunci->riwayatTerakhir->batas_perbaikan;
-                if ($batas === null || ! HariKerja::lewatBatas($batas)) {
-                    throw ValidationException::withMessages([
-                        'status' => 'Pengajuan yang dikembalikan baru dapat ditolak setelah batas perbaikan '
-                            .$batas?->translatedFormat('j F Y').' terlampaui.',
-                    ]);
-                }
-            } elseif ($terkunci->status->kode === KodeStatusPengajuan::DITERUSKAN_KE_PUSAT) {
+        return $this->ubahStatus($pengajuan, $pengguna, KodeStatusPengajuan::DITOLAK, function (PengajuanAhliWaris $terkunci) use ($pengguna) {
+            if ($terkunci->status->kode === KodeStatusPengajuan::DITERUSKAN_KE_PUSAT) {
                 // Penolakan Pusat lewat tetapkan(), bukan lewat jalur verifikasi TP.
                 $this->tolakTransisi($terkunci->status->kode, KodeStatusPengajuan::DITOLAK);
-            } else {
-                $this->pastikanTtdAtasan($ttdAtasan);
-                $this->catatVerifikasi($terkunci, $pengguna);
             }
+            $this->catatVerifikasi($terkunci, $pengguna);
         }, catatan: $catatan);
-    }
-
-    // TP-II mengajukan ulang pengajuan DIKEMBALIKAN ke TP-I dalam batas perbaikan.
-    // TODO validasi: perlu dicek ke Pusvet apakah ajukan ulang harus melewati centang TP-II
-    public function ajukanUlang(PengajuanAhliWaris $pengajuan, Pengguna $pengguna): PengajuanAhliWaris
-    {
-        return $this->ubahStatus($pengajuan, $pengguna, KodeStatusPengajuan::DIAJUKAN_KE_TP1, function (PengajuanAhliWaris $terkunci) {
-            $batas = $terkunci->riwayatTerakhir->batas_perbaikan;
-            if ($batas !== null && HariKerja::lewatBatas($batas)) {
-                throw ValidationException::withMessages([
-                    'status' => 'Batas perbaikan '.$batas->translatedFormat('j F Y').' sudah terlampaui. Pengajuan tidak dapat diajukan ulang.',
-                ]);
-            }
-            $this->pastikanLengkap($terkunci);
-        }, asalHarus: KodeStatusPengajuan::DIKEMBALIKAN);
     }
 
     /*
@@ -369,10 +331,9 @@ class PengajuanAhliWarisService
         KodeStatusPengajuan $tujuan,
         ?callable $syarat = null,
         ?string $catatan = null,
-        ?Carbon $batas = null,
         ?KodeStatusPengajuan $asalHarus = null,
     ): PengajuanAhliWaris {
-        return DB::transaction(function () use ($pengajuan, $pengguna, $tujuan, $syarat, $catatan, $batas, $asalHarus) {
+        return DB::transaction(function () use ($pengajuan, $pengguna, $tujuan, $syarat, $catatan, $asalHarus) {
             $terkunci = PengajuanAhliWaris::whereKey($pengajuan->id)->lockForUpdate()->firstOrFail();
             $terkunci->load('status', 'riwayatTerakhir', 'veteran.cavet:id,satuan_id');
             $asal = $terkunci->status->kode;
@@ -396,7 +357,6 @@ class PengajuanAhliWarisService
                 'status_tujuan_id' => $idTujuan,
                 'pengguna_id' => $pengguna->id,
                 'catatan' => $catatan,
-                'batas_perbaikan' => $batas,
             ]);
 
             return $terkunci->refresh();

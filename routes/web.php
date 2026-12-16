@@ -46,12 +46,10 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/{cavet}', 'show')->name('show');
             Route::post('/{cavet}/teruskan', 'teruskan')->name('teruskan');
-            Route::post('/{cavet}/kembalikan', 'kembalikan')->name('kembalikan');
             Route::post('/{cavet}/tolak', 'tolak')->name('tolak');
-            Route::post('/{cavet}/ajukan-ulang', 'ajukanUlang')->name('ajukan-ulang');
         });
 
-    // Verifikasi akhir dan penetapan hanya Admin Pusat. Pusat tidak mengembalikan berkas (BR-05).
+    // Verifikasi akhir dan penetapan hanya Admin Pusat (BR-05).
     Route::middleware('peran:PUSAT')->where(['cavet' => '[0-9]+'])->group(function () {
         Route::get('/verifikasi-akhir', [VerifikasiAkhirController::class, 'index'])->name('verifikasi-akhir.index');
         Route::get('/verifikasi-akhir/{cavet}', [VerifikasiAkhirController::class, 'show'])->name('verifikasi-akhir.show');
@@ -86,12 +84,10 @@ Route::middleware('auth')->group(function () {
                 ->controller(VerifikasiPengajuanController::class)->group(function () {
                     Route::get('/', 'index')->name('index');
                     Route::post('/{pengajuan}/teruskan', 'teruskan')->name('teruskan');
-                    Route::post('/{pengajuan}/kembalikan', 'kembalikan')->name('kembalikan');
                     Route::post('/{pengajuan}/tolak', 'tolak')->name('tolak');
-                    Route::post('/{pengajuan}/ajukan-ulang', 'ajukanUlang')->name('ajukan-ulang');
                 });
 
-            // Pusat tidak mengembalikan berkas pengajuan (BR-22).
+            // Hasil sidang Pusat untuk pengajuan ahli waris (BR-22).
             Route::middleware('peran:PUSAT')->prefix('penetapan')->name('penetapan.')->group(function () {
                 Route::get('/', [PenetapanPengajuanController::class, 'index'])->name('index');
                 Route::post('/{pengajuan}', [PenetapanPengajuanController::class, 'store'])->name('store');

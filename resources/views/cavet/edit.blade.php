@@ -9,9 +9,6 @@
         <x-slot:lencana><x-status-tag :status="$cavet->status->kode" /></x-slot:lencana>
     </x-page-header>
 
-    {{-- Untuk status DIKEMBALIKAN tampil catatan pengembali dan sisa hari kerja (FR-004, FR-022). --}}
-    @include('cavet._pengembalian')
-
     @include('cavet._form', [
         'aksi' => route('cavet.update', $cavet),
         'metode' => 'PUT',

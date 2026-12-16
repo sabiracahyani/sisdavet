@@ -35,17 +35,11 @@ class PengajuanAhliWarisPolicy
         return $veteran === null || $veteran->cavet->satuan_id === $pengguna->satuan_id;
     }
 
-    // Ubah isian, ahli waris, dan dokumen hanya oleh TP-II satuan pendaftar selama DRAFT atau DIKEMBALIKAN.
-    // DIKEMBALIKAN hanya bisa diperbaiki dalam batas 14 hari kerja (FR-019, FR-022). Temuan uji T-02.
+    // Ubah isian, ahli waris, dan dokumen hanya oleh TP-II satuan pendaftar selama DRAFT (FR-018).
+    // Pengajuan yang ditolak tidak diperbaiki, tetapi diajukan baru (BR-03).
     public function update(Pengguna $pengguna, PengajuanAhliWaris $pengajuan): bool
     {
-        $statusBolehUbah = match ($pengajuan->status->kode) {
-            KodeStatusPengajuan::DRAFT => true,
-            KodeStatusPengajuan::DIKEMBALIKAN => ! CavetPolicy::lewatBatasPerbaikan($pengajuan->riwayatTerakhir?->batas_perbaikan),
-            default => false,
-        };
-
-        return $statusBolehUbah
+        return $pengajuan->status->kode === KodeStatusPengajuan::DRAFT
             && $pengguna->punyaPeran(KodePeran::TP2)
             && $pengajuan->satuanPendaftarId() === $pengguna->satuan_id;
     }
@@ -66,8 +60,8 @@ class PengajuanAhliWarisPolicy
     public static function statusAntrean(KodePeran $peran): array
     {
         return match ($peran) {
-            KodePeran::TP2 => [KodeStatusPengajuan::DRAFT, KodeStatusPengajuan::DIKEMBALIKAN],
-            KodePeran::TP1 => [KodeStatusPengajuan::DIAJUKAN_KE_TP1, KodeStatusPengajuan::DIKEMBALIKAN],
+            KodePeran::TP2 => [KodeStatusPengajuan::DRAFT],
+            KodePeran::TP1 => [KodeStatusPengajuan::DIAJUKAN_KE_TP1],
             KodePeran::PUSAT => [KodeStatusPengajuan::DITERUSKAN_KE_PUSAT],
         };
     }

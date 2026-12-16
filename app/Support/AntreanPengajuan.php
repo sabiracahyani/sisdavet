@@ -30,7 +30,6 @@ class AntreanPengajuan
                 'veteran.cavet:id,nama,nik,satuan_id',
                 'veteran.cavet.satuan:id,nama',
                 'status',
-                'riwayatTerakhir',
             ])
             ->when($cari !== '', function ($q) use ($cari, $angka) {
                 $pola = addcslashes($cari, '%_\\');
@@ -47,7 +46,7 @@ class AntreanPengajuan
 
     /**
      * Jumlah seluruh pengajuan dalam cakupan pengguna, tidak hanya yang ada di antrean.
-     * Dalam proses berarti belum ditetapkan dan belum ditolak (termasuk draft dan yang dikembalikan).
+     * Dalam proses berarti belum ditetapkan dan belum ditolak (termasuk draft).
      *
      * @return array{total: int, disetujui: int, ditolak: int, proses: int}
      */

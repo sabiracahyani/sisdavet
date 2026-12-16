@@ -13,13 +13,8 @@ class RiwayatStatusPengajuan extends Model
     const UPDATED_AT = null;
 
     protected $fillable = [
-        'pengajuan_ahli_waris_id', 'status_asal_id', 'status_tujuan_id', 'pengguna_id', 'catatan', 'batas_perbaikan',
+        'pengajuan_ahli_waris_id', 'status_asal_id', 'status_tujuan_id', 'pengguna_id', 'catatan',
     ];
-
-    protected function casts(): array
-    {
-        return ['batas_perbaikan' => 'date'];
-    }
 
     public function pengajuan(): BelongsTo
     {

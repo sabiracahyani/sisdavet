@@ -199,7 +199,7 @@
                             <x-status-tag label="Diajukan ke TP-I" nada="proses" />
                             <x-status-tag label="Diteruskan ke Pusat" nada="proses" />
                             <x-status-tag label="Menunggu penetapan" nada="proses" />
-                            <x-status-tag label="Dikembalikan" nada="kembali" />
+                            <x-status-tag label="Peringatan" nada="peringatan" />
                             <x-status-tag label="Ditolak" nada="tolak" />
                             <x-status-tag label="Tidak memenuhi syarat" nada="tolak" />
                             <x-status-tag label="Memenuhi syarat" nada="ms" />

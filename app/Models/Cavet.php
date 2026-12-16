@@ -73,8 +73,8 @@ class Cavet extends Model
     }
 
     /**
-     * Baris riwayat terbaru. Untuk cavet DIKEMBALIKAN atau DITOLAK, baris ini memuat
-     * catatan dan batas perbaikan karena statusnya belum berubah sejak itu.
+     * Baris riwayat terbaru. Untuk cavet DITOLAK, baris ini memuat catatan penolakan
+     * karena statusnya belum berubah sejak itu.
      */
     public function riwayatTerakhir(): HasOne
     {

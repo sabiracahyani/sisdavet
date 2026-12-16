@@ -1,8 +1,8 @@
 {{--
     Layar verifikasi (DESIGN.md, layar verifikasi): atas ringkasan data dan dokumen (baca saja),
-    bawah panel keputusan. Teruskan, Kembalikan, dan Tolak aktif setelah centang tanda tangan atasan.
+    bawah panel keputusan. Teruskan dan Tolak aktif setelah centang tanda tangan atasan.
     Setiap aksi membuka dialog konfirmasi. Transisi yang sah diperiksa ulang di CavetService.
-    Variabel: $cavet, $tingkat (KodePeran), $kekurangan, $jenisDokumen, $batasBaru.
+    Variabel: $cavet, $tingkat (KodePeran), $kekurangan, $jenisDokumen.
 --}}
 <x-layouts.app :judul="'Verifikasi '.$cavet->nama">
     @php
@@ -10,10 +10,7 @@
         $tp1 = $tingkat === App\Enums\KodePeran::TP1;
         $status = $cavet->status->kode;
         $diAntrean = in_array($status, [$S::DRAFT, $S::DIAJUKAN_KE_TP1], true);
-        $batasPerbaikan = $cavet->riwayatTerakhir?->batas_perbaikan;
-        $lewatBatas = $status === $S::DIKEMBALIKAN && $batasPerbaikan && App\Support\HariKerja::lewatBatas($batasPerbaikan);
         $tujuanTeruskan = $tp1 ? 'Pusat' : 'TP-I';
-        $tujuanKembali = $tp1 ? 'TP-II' : 'pemohon';
         $galatKeputusan = collect(['status', 'kelengkapan', 'ttd_atasan', 'berkas_fv7'])
             ->flatMap(fn ($kunci) => $errors->get($kunci));
         $kelasIsian = fn (string $nama) => 'block w-full rounded-md border bg-card px-3 text-sm text-foreground '
@@ -33,7 +30,7 @@
         </x-slot:aksi>
     </x-page-header>
 
-    @include('cavet._pengembalian')
+    @include('cavet._penolakan')
 
     <div class="grid gap-4 xl:grid-cols-[1fr_380px]">
         @include('cavet._ringkasan')
@@ -55,7 +52,7 @@
             @if ($diAntrean)
                 {{-- Kekurangan isian atau dokumen wajib membuat Teruskan nonaktif (FR-006). --}}
                 @if ($kekurangan !== [])
-                    <div class="mt-4 rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
+                    <div class="mt-4 rounded-md bg-status-peringatan p-3 text-sm text-status-peringatan-foreground">
                         <p class="font-semibold">Belum dapat diteruskan ke {{ $tujuanTeruskan }}:</p>
                         <ul class="mt-1 list-disc space-y-0.5 pl-5">
                             @foreach ($kekurangan as $butir)
@@ -82,37 +79,8 @@
                 <div class="mt-4 flex flex-col gap-3">
                     <x-button data-buka-dialog="dialog-teruskan" data-perlu-ttd disabled
                               :data-terkunci="$kekurangan !== [] ? '' : null">Teruskan ke {{ $tujuanTeruskan }}</x-button>
-                    <x-button varian="sekunder" data-buka-dialog="dialog-kembalikan" data-perlu-ttd disabled>Kembalikan ke {{ $tujuanKembali }}</x-button>
                     <x-button varian="bahaya" data-buka-dialog="dialog-tolak" data-perlu-ttd disabled>Tolak berkas</x-button>
                 </div>
-            @elseif ($status === $S::DIKEMBALIKAN)
-                @if (! $lewatBatas && ! $tp1)
-                    @if ($kekurangan !== [])
-                        <div class="mt-4 rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
-                            <p class="font-semibold">Belum dapat diajukan ulang:</p>
-                            <ul class="mt-1 list-disc space-y-0.5 pl-5">
-                                @foreach ($kekurangan as $butir)
-                                    <li>{{ $butir }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-                    <p class="mt-4 text-sm">Perbaiki data atau dokumen sesuai catatan, lalu ajukan ulang ke TP-I sebelum batas perbaikan.</p>
-                    <div class="mt-4 flex flex-col gap-3">
-                        <x-button data-buka-dialog="dialog-ajukan-ulang" :disabled="$kekurangan !== []">Ajukan ulang ke TP-I</x-button>
-                        <x-button varian="sekunder" :href="route('cavet.edit', $cavet)">Ubah data</x-button>
-                        <x-button varian="sekunder" :href="route('cavet.show', [$cavet, 'tab' => 'dokumen'])">Unggah dokumen</x-button>
-                    </div>
-                @elseif (! $lewatBatas)
-                    <p class="mt-4 text-sm">Menunggu perbaikan dari TP-II sampai {{ $batasPerbaikan?->translatedFormat('j F Y') }}.</p>
-                    <p class="mt-1 text-sm text-muted-foreground">Berkas dapat ditolak bila batas perbaikan terlampaui tanpa diajukan ulang.</p>
-                @else
-                    {{-- TODO validasi: Q-04 (penolakan manual setelah lewat batas) --}}
-                    <p class="mt-4 text-sm">Batas perbaikan sudah terlampaui. Berkas dapat ditolak dengan catatan.</p>
-                    <div class="mt-4">
-                        <x-button varian="bahaya" data-buka-dialog="dialog-tolak">Tolak berkas</x-button>
-                    </div>
-                @endif
             @endif
         </section>
     </div>
@@ -147,41 +115,16 @@
             </x-slot:kaki>
         </x-dialog>
 
-        <x-dialog id="dialog-kembalikan" judul="Kembalikan ke {{ $tujuanKembali }}" :data-buka-otomatis="$dialogTerakhir === 'kembalikan' ? '' : null">
-            <form id="form-kembalikan" method="post" action="{{ route('verifikasi.kembalikan', $cavet) }}" data-kirim-sekali novalidate>
-                @csrf
-                <input type="hidden" name="_dialog" value="kembalikan">
-                <input type="hidden" name="ttd_atasan" value="0" data-salin-ttd>
-                {{-- Batas 14 hari kerja (BR-03). Aturan hari kerja tunduk pada validasi Pusvet. --}}
-                <p class="rounded-md bg-status-kembali p-3 text-sm text-status-kembali-foreground">
-                    Batas perbaikan {{ config('sisdavet.batas_perbaikan_hari_kerja') }} hari kerja, sampai
-                    <strong>{{ $batasBaru->translatedFormat('l, j F Y') }}</strong>.
-                </p>
-                <div class="mt-4">
-                    <x-field label="Catatan" name="catatan" wajib bantuan="Sebutkan bagian yang perlu diperbaiki.">
-                        <textarea id="catatan" name="catatan" rows="4" maxlength="2000" required class="{{ $kelasIsian('catatan') }} py-2"
-                                  aria-describedby="catatan-bantuan @error('catatan') catatan-galat @enderror" @error('catatan') aria-invalid="true" @enderror>{{ $dialogTerakhir === 'kembalikan' ? old('catatan') : '' }}</textarea>
-                    </x-field>
-                </div>
-            </form>
-            <x-slot:kaki>
-                <x-button varian="sekunder" data-tutup-dialog>Batal</x-button>
-                <x-button type="submit" form="form-kembalikan" data-teks-proses="Mengembalikan">Kembalikan ke {{ $tujuanKembali }}</x-button>
-            </x-slot:kaki>
-        </x-dialog>
-    @endif
-
-    @if ($diAntrean || $lewatBatas)
         <x-dialog id="dialog-tolak" judul="Tolak berkas" :data-buka-otomatis="$dialogTerakhir === 'tolak' ? '' : null">
             <form id="form-tolak" method="post" action="{{ route('verifikasi.tolak', $cavet) }}" data-kirim-sekali novalidate>
                 @csrf
                 <input type="hidden" name="_dialog" value="tolak">
                 <input type="hidden" name="ttd_atasan" value="0" data-salin-ttd>
                 <p class="rounded-md bg-status-tolak p-3 text-sm text-destructive">
-                    Berkas yang ditolak tidak dapat diubah atau diajukan ulang. Pendaftaran berikutnya dilakukan sebagai cavet baru.
+                    Berkas yang ditolak tidak dapat diubah. Setelah dibenahi, TP-II mengajukannya kembali sebagai cavet baru dengan NIK yang sama.
                 </p>
                 <div class="mt-4">
-                    <x-field label="Catatan penolakan" name="catatan" id="catatan-tolak" wajib bantuan="Sebutkan alasan penolakan.">
+                    <x-field label="Catatan penolakan" name="catatan" id="catatan-tolak" wajib bantuan="Sebutkan alasan penolakan dan bagian yang perlu dibenahi.">
                         <textarea id="catatan-tolak" name="catatan" rows="4" maxlength="2000" required class="{{ $kelasIsian('catatan') }} py-2"
                                   aria-describedby="catatan-tolak-bantuan @error('catatan') catatan-tolak-galat @enderror" @error('catatan') aria-invalid="true" @enderror>{{ $dialogTerakhir === 'tolak' ? old('catatan') : '' }}</textarea>
                     </x-field>
@@ -190,20 +133,6 @@
             <x-slot:kaki>
                 <x-button varian="sekunder" data-tutup-dialog>Batal</x-button>
                 <x-button varian="bahaya" type="submit" form="form-tolak" data-teks-proses="Menolak">Tolak berkas</x-button>
-            </x-slot:kaki>
-        </x-dialog>
-    @endif
-
-    @if ($status === $S::DIKEMBALIKAN && ! $lewatBatas && ! $tp1)
-        <x-dialog id="dialog-ajukan-ulang" judul="Ajukan ulang ke TP-I">
-            <form id="form-ajukan-ulang" method="post" action="{{ route('verifikasi.ajukan-ulang', $cavet) }}" data-kirim-sekali>
-                @csrf
-                <p class="text-sm">Perbaikan berkas <strong>{{ $cavet->nama }}</strong> akan diajukan ulang dan berstatus <strong>Diajukan ke TP-I</strong>.</p>
-                <p class="mt-2 text-sm text-muted-foreground">Pastikan data dan dokumen sudah diperbaiki sesuai catatan.</p>
-            </form>
-            <x-slot:kaki>
-                <x-button varian="sekunder" data-tutup-dialog>Batal</x-button>
-                <x-button type="submit" form="form-ajukan-ulang" data-teks-proses="Mengajukan">Ajukan ulang ke TP-I</x-button>
             </x-slot:kaki>
         </x-dialog>
     @endif

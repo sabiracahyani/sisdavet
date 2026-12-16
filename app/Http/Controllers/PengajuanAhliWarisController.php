@@ -12,10 +12,8 @@ use App\Models\JenisDokumen;
 use App\Models\PengajuanAhliWaris;
 use App\Models\Veteran;
 use App\Services\PengajuanAhliWarisService;
-use App\Support\HariKerja;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -118,12 +116,11 @@ class PengajuanAhliWarisController extends Controller
 
         return view('ahli-waris.show', [
             'pengajuan' => $pengajuan,
-            'kekurangan' => in_array($status, [KodeStatusPengajuan::DRAFT, KodeStatusPengajuan::DIKEMBALIKAN], true)
+            'kekurangan' => $status === KodeStatusPengajuan::DRAFT
                 ? $this->layanan->kekurangan($pengajuan)
                 : [],
             'jenisDokumen' => JenisDokumen::where('peruntukan', PeruntukanDokumen::AHLI_WARIS)->orderBy('id')->get(),
             'hubungan' => HubunganKeluarga::orderBy('id')->get(),
-            'batasBaru' => HariKerja::tambah(Carbon::today(), config('sisdavet.batas_perbaikan_hari_kerja')),
         ]);
     }
 

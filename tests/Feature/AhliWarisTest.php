@@ -117,8 +117,8 @@ class AhliWarisTest extends TestCase
             ])->assertRedirect()->assertSessionHasNoErrors());
 
         // Verifikasi berjenjang.
-        $this->actingAs($tp2)->post(route('ahli-waris.verifikasi.teruskan', $pengajuan), ['ttd_atasan' => '1'])->assertSessionHasNoErrors();
-        $this->actingAs($tp1)->post(route('ahli-waris.verifikasi.teruskan', $pengajuan), ['ttd_atasan' => '1'])->assertSessionHasNoErrors();
+        $this->actingAs($tp2)->post(route('ahli-waris.verifikasi.teruskan', $pengajuan))->assertSessionHasNoErrors();
+        $this->actingAs($tp1)->post(route('ahli-waris.verifikasi.teruskan', $pengajuan))->assertSessionHasNoErrors();
         $this->actingAs($pusat)->get(route('ahli-waris.penetapan.index'))->assertSee($veteran->cavet->nama);
         $this->actingAs($pusat)->post(route('ahli-waris.penetapan.store', $pengajuan), ['hasil' => 'DISETUJUI'])
             ->assertSessionHasNoErrors()
@@ -137,7 +137,7 @@ class AhliWarisTest extends TestCase
             $riwayat->map(fn ($r) => $r->statusTujuan->kode->value)->all(),
         );
         $this->assertSame(['operator.tp2', 'operator.tp2', 'operator.tp1', 'admin.pusat'], $riwayat->pluck('pengguna.username')->all());
-        $this->assertSame(2, VerifikasiPengajuan::where('pengajuan_ahli_waris_id', $pengajuan->id)->where('ttd_atasan', true)->count());
+        $this->assertSame(2, VerifikasiPengajuan::where('pengajuan_ahli_waris_id', $pengajuan->id)->count());
 
         // Ahli waris tercatat pada data veteran.
         $this->actingAs($tp2)->get(route('veteran.show', $veteran))->assertOk()
@@ -237,7 +237,7 @@ class AhliWarisTest extends TestCase
         $this->actingAs($tp2)->get(route('ahli-waris.show', $pengajuan))->assertForbidden();
         $this->actingAs($tp1)->get(route('ahli-waris.show', $pengajuan))->assertForbidden();
         $this->actingAs($tp2)->get(route('ahli-waris.dokumen.unduh', [$pengajuan, $dokumen]))->assertForbidden();
-        $this->actingAs($tp2)->post(route('ahli-waris.verifikasi.teruskan', $pengajuan), ['ttd_atasan' => '1'])->assertForbidden();
+        $this->actingAs($tp2)->post(route('ahli-waris.verifikasi.teruskan', $pengajuan))->assertForbidden();
         $this->actingAs($tp2)->get(route('ahli-waris.verifikasi.index'))->assertDontSee($surabaya->cavet->nama);
 
         // TP-I tidak boleh membuat pengajuan sama sekali, Pusat melihat semuanya.
@@ -262,7 +262,7 @@ class AhliWarisTest extends TestCase
 
         // TP-I tidak boleh meneruskan DRAFT. TP-II tidak boleh langsung ke DITERUSKAN_KE_PUSAT.
         $this->actingAs($this->pengguna('operator.tp1'))
-            ->post(route('ahli-waris.verifikasi.teruskan', $pengajuan), ['ttd_atasan' => '1'])->assertForbidden();
+            ->post(route('ahli-waris.verifikasi.teruskan', $pengajuan))->assertForbidden();
         $this->expectException(ValidationException::class);
         try {
             app(PengajuanAhliWarisService::class)->ubahStatus($pengajuan, $this->pengguna('operator.tp2'), KodeStatusPengajuan::DITERUSKAN_KE_PUSAT);
@@ -272,15 +272,13 @@ class AhliWarisTest extends TestCase
         }
     }
 
-    public function test_teruskan_tp2_butuh_ttd_dan_kelengkapan(): void
+    public function test_teruskan_tp2_butuh_kelengkapan(): void
     {
         $veteran = $this->veteranBandung();
         $tp2 = $this->pengguna('operator.tp2');
         $pengajuan = app(PengajuanAhliWarisService::class)->buat($tp2, $veteran, $this->isian('3273000000007201'));
 
-        $this->actingAs($tp2)->post(route('ahli-waris.verifikasi.teruskan', $pengajuan), ['ttd_atasan' => '0'])
-            ->assertSessionHasErrors('ttd_atasan');
-        $this->actingAs($tp2)->post(route('ahli-waris.verifikasi.teruskan', $pengajuan), ['ttd_atasan' => '1'])
+        $this->actingAs($tp2)->post(route('ahli-waris.verifikasi.teruskan', $pengajuan))
             ->assertSessionHasErrors('kelengkapan');
 
         $galat = session('errors')->get('kelengkapan');
@@ -299,14 +297,14 @@ class AhliWarisTest extends TestCase
         $this->aturStatus($lama, KodeStatusPengajuan::DIAJUKAN_KE_TP1);
 
         // Rute kembalikan dan ajukan ulang sudah tidak ada (revisi PRD 1.2).
-        $this->actingAs($tp1)->post("/ahli-waris/verifikasi/{$lama->id}/kembalikan", ['ttd_atasan' => '1', 'catatan' => 'x'])
+        $this->actingAs($tp1)->post("/ahli-waris/verifikasi/{$lama->id}/kembalikan", ['catatan' => 'x'])
             ->assertNotFound();
         $this->actingAs($tp2)->post("/ahli-waris/verifikasi/{$lama->id}/ajukan-ulang")->assertNotFound();
 
-        // Tolak wajib centang dan catatan.
+        // Tolak wajib catatan.
+        $this->actingAs($tp1)->post(route('ahli-waris.verifikasi.tolak', $lama), ['catatan' => ''])
+            ->assertSessionHasErrors('catatan');
         $this->actingAs($tp1)->post(route('ahli-waris.verifikasi.tolak', $lama), ['catatan' => 'KK kurang jelas.'])
-            ->assertSessionHasErrors('ttd_atasan');
-        $this->actingAs($tp1)->post(route('ahli-waris.verifikasi.tolak', $lama), ['ttd_atasan' => '1', 'catatan' => 'KK kurang jelas.'])
             ->assertSessionHas('berhasil', "Pengajuan ahli waris {$veteran->cavet->nama} ditolak. TP-II dapat mengajukannya kembali sebagai pengajuan baru.");
         $this->assertSame(KodeStatusPengajuan::DITOLAK, $lama->fresh()->status->kode);
 

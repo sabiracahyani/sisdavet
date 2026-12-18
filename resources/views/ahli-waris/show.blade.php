@@ -24,7 +24,7 @@
         $tujuanTeruskan = $tp1 ? 'Pusat' : 'TP-I';
         $dokumenPerJenis = $pengajuan->dokumen->keyBy('jenis_dokumen_id');
 
-        $galatKeputusan = collect(['status', 'kelengkapan', 'ttd_atasan', 'hasil'])->flatMap(fn ($kunci) => $errors->get($kunci));
+        $galatKeputusan = collect(['status', 'kelengkapan', 'hasil'])->flatMap(fn ($kunci) => $errors->get($kunci));
         $kelasIsian = fn (string $nama) => 'block w-full rounded-md border bg-card px-3 text-sm text-foreground '
             .($errors->has($nama) ? 'border-destructive' : 'border-input');
         $isianAhliWarisGagal = $errors->hasAny(['nama', 'nik', 'tanggal_lahir', 'alamat', 'hubungan_keluarga_id']);
@@ -312,20 +312,10 @@
                         </div>
                     @endif
 
-                    {{-- Checklist tanda tangan atasan (A-10). TODO validasi: Q-15 --}}
-                    <label class="mt-4 flex items-start gap-3 rounded-md border border-input p-3 text-sm">
-                        <input type="checkbox" id="ttd-atasan" data-ttd-atasan class="mt-0.5 size-5 shrink-0 accent-primary"
-                               aria-describedby="ttd-atasan-bantuan">
-                        <span>
-                            <span class="font-semibold">Tanda tangan atasan pada berkas fisik sudah ada</span>
-                            <span id="ttd-atasan-bantuan" class="mt-0.5 block text-muted-foreground">Tombol keputusan aktif setelah kotak ini dicentang.</span>
-                        </span>
-                    </label>
-
+                    {{-- Teruskan nonaktif selama masih ada kekurangan. Server tetap memeriksanya ulang. --}}
                     <div class="mt-4 flex flex-col gap-3">
-                        <x-button data-buka-dialog="dialog-teruskan" data-perlu-ttd disabled
-                                  :data-terkunci="$kekurangan !== [] ? '' : null">Teruskan ke {{ $tujuanTeruskan }}</x-button>
-                        <x-button varian="bahaya" data-buka-dialog="dialog-tolak" data-perlu-ttd disabled>Tolak pengajuan</x-button>
+                        <x-button data-buka-dialog="dialog-teruskan" :disabled="$kekurangan !== []">Teruskan ke {{ $tujuanTeruskan }}</x-button>
+                        <x-button varian="bahaya" data-buka-dialog="dialog-tolak">Tolak pengajuan</x-button>
                     </div>
                 @endif
             </section>
@@ -355,7 +345,6 @@
             <form id="form-teruskan" method="post" action="{{ route('ahli-waris.verifikasi.teruskan', $pengajuan) }}" data-kirim-sekali>
                 @csrf
                 <input type="hidden" name="_dialog" value="teruskan">
-                <input type="hidden" name="ttd_atasan" value="0" data-salin-ttd>
                 <p class="text-sm">
                     Pengajuan ahli waris <strong>{{ $cavet->nama }}</strong> akan berstatus
                     <strong>{{ $tp1 ? 'Diteruskan ke Pusat' : 'Diajukan ke TP-I' }}</strong> dan keluar dari antrean Anda.
@@ -372,7 +361,6 @@
             <form id="form-tolak" method="post" action="{{ route('ahli-waris.verifikasi.tolak', $pengajuan) }}" data-kirim-sekali novalidate>
                 @csrf
                 <input type="hidden" name="_dialog" value="tolak">
-                <input type="hidden" name="ttd_atasan" value="0" data-salin-ttd>
                 <p class="rounded-md bg-status-tolak p-3 text-sm text-destructive">
                     Pengajuan yang ditolak tidak dapat diubah. Setelah dibenahi, TP-II mengajukannya kembali sebagai pengajuan baru.
                 </p>

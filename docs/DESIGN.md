@@ -176,7 +176,7 @@ Setiap status tampil sebagai komponen `x-status-tag` berisi label manusia dari e
 
 ### Layar verifikasi (TP-II, TP-I, juga ahli waris)
 - Atas: ringkasan data dan daftar dokumen (baca saja). Bawah: panel keputusan.
-- Panel keputusan memuat kotak centang "Tanda tangan atasan pada berkas fisik sudah ada" (checklist, bentuk bawaan centang sesuai A-10). Tombol Teruskan dan Tolak nonaktif sebelum kotak dicentang. Tidak ada tombol Kembalikan: berkas yang salah ditolak, lalu diajukan kembali sebagai berkas baru (BR-03, revisi PRD 1.2).
+- Panel keputusan berisi tombol Teruskan dan Tolak, tanpa kotak centang tanda tangan atasan (A-10, revisi PRD 1.4). Teruskan nonaktif selama masih ada kekurangan, dan daftar kekurangannya tampil di atas tombol. Tidak ada tombol Kembalikan: berkas yang salah ditolak, lalu diajukan kembali sebagai berkas baru (BR-03, revisi PRD 1.2).
 - Tolak membuka dialog dengan isian Catatan penolakan (wajib). Dialog menjelaskan bahwa berkas yang ditolak tidak dapat diubah, dan TP-II mengajukannya kembali sebagai cavet baru dengan NIK yang sama (pada ahli waris: sebagai pengajuan baru).
 - Berkas DITOLAK menampilkan kotak merah berisi catatan penolakan dan tautan "Daftarkan cavet baru" (pada ahli waris: "Buat pengajuan baru" yang langsung memilih veteran yang sama). Tautan hanya tampil bagi TP-II.
 - FV-7 diunggah TP-I pada panel yang sama sebelum Teruskan **[Perlu Validasi Pusvet]**.

@@ -254,9 +254,8 @@ class CavetService
     /**
      * TP-II meneruskan DRAFT ke TP-I. Isian dan dokumen wajib harus lengkap.
      */
-    public function teruskanTp2(Cavet $cavet, Pengguna $pengguna, bool $ttdAtasan): Cavet
+    public function teruskanTp2(Cavet $cavet, Pengguna $pengguna): Cavet
     {
-        $this->pastikanTtdAtasan($ttdAtasan);
 
         return $this->ubahStatus($cavet, $pengguna, KodeStatusCavet::DIAJUKAN_KE_TP1, function (Cavet $terkunci) use ($pengguna) {
             $this->pastikanLengkap($terkunci);
@@ -277,9 +276,8 @@ class CavetService
      * TP-I meneruskan ke Pusat dengan mengunggah FV-7. TODO validasi: Q-14
      * FV-7 disimpan lebih dulu. Bila perubahan status gagal, FV-7 tetap tertaut sebagai dokumen.
      */
-    public function teruskanTp1(Cavet $cavet, Pengguna $pengguna, bool $ttdAtasan, UploadedFile $fv7): Cavet
+    public function teruskanTp1(Cavet $cavet, Pengguna $pengguna, UploadedFile $fv7): Cavet
     {
-        $this->pastikanTtdAtasan($ttdAtasan);
         $this->pastikanTransisi($cavet, $pengguna, KodeStatusCavet::DITERUSKAN_KE_PUSAT);
 
         $this->unggahDokumen($cavet, JenisDokumen::where('nama', JenisDokumen::NAMA_FV7)->value('id'), $fv7);
@@ -293,9 +291,8 @@ class CavetService
      * Tolak berkas dengan catatan (BR-04). Berkas yang salah tidak dikembalikan untuk diperbaiki.
      * TP-II mendaftarkannya lagi sebagai cavet baru dengan NIK yang sama (BR-03, BR-09).
      */
-    public function tolak(Cavet $cavet, Pengguna $pengguna, bool $ttdAtasan, string $catatan): Cavet
+    public function tolak(Cavet $cavet, Pengguna $pengguna, string $catatan): Cavet
     {
-        $this->pastikanTtdAtasan($ttdAtasan);
         $this->pastikanCatatan($catatan);
 
         return $this->ubahStatus($cavet, $pengguna, KodeStatusCavet::DITOLAK, function (Cavet $terkunci) use ($pengguna) {
@@ -419,15 +416,6 @@ class CavetService
         }
     }
 
-    private function pastikanTtdAtasan(bool $ttdAtasan): void
-    {
-        if (! $ttdAtasan) {
-            throw ValidationException::withMessages([
-                'ttd_atasan' => 'Centang tanda tangan atasan pada berkas fisik terlebih dahulu.',
-            ]);
-        }
-    }
-
     private function pastikanCatatan(string $catatan): void
     {
         if (trim($catatan) === '') {
@@ -435,14 +423,13 @@ class CavetService
         }
     }
 
-    // Checklist tanda tangan atasan per tingkat (A-10). TODO validasi: Q-15
+    // Satu baris per tingkat yang memutuskan. Tanda tangan berkas fisik di luar sistem (A-10, versi 1.4).
     private function catatVerifikasi(Cavet $cavet, Pengguna $pengguna): void
     {
         VerifikasiCavet::create([
             'cavet_id' => $cavet->id,
             'pengguna_id' => $pengguna->id,
             'tingkat' => $pengguna->kodePeran() === KodePeran::TP1 ? TingkatVerifikasi::TP1 : TingkatVerifikasi::TP2,
-            'ttd_atasan' => true,
         ]);
     }
 

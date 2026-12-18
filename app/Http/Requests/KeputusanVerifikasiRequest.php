@@ -8,7 +8,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * Validasi bentuk isian keputusan verifikasi: Teruskan dan Tolak (FR-009, FR-011).
  * Dipakai juga verifikasi pengajuan ahli waris (FR-019), yang tidak memerlukan FV-7.
- * Syarat alur (centang wajib, dokumen wajib) diperiksa di CavetService.
+ * Syarat alur (dokumen wajib) diperiksa di CavetService. Tanda tangan pada berkas fisik
+ * diperiksa di luar sistem, jadi tidak ada checklist tanda tangan atasan (A-10, versi 1.4).
  * Hak akses diperiksa di CavetPolicy::verifikasi.
  */
 class KeputusanVerifikasiRequest extends FormRequest
@@ -20,7 +21,7 @@ class KeputusanVerifikasiRequest extends FormRequest
 
     public function rules(): array
     {
-        $aturan = ['ttd_atasan' => ['nullable', 'boolean']];
+        $aturan = [];
 
         if ($this->routeIs('verifikasi.tolak', 'ahli-waris.verifikasi.tolak')) {
             $aturan['catatan'] = ['required', 'string', 'max:2000'];
@@ -52,10 +53,5 @@ class KeputusanVerifikasiRequest extends FormRequest
             'berkas_fv7.mimes' => 'Berkas FV-7 harus berupa PDF, JPG, atau PNG.',
             'berkas_fv7.max' => 'Ukuran berkas FV-7 paling besar '.$maksMb.' MB.',
         ];
-    }
-
-    public function ttdAtasan(): bool
-    {
-        return $this->boolean('ttd_atasan');
     }
 }

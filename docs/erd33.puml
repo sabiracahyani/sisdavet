@@ -173,7 +173,6 @@ entity "verifikasi_cavet" <<trx>> {
   cavet_id : bigint <<FK>>
   pengguna_id : bigint <<FK>>
   tingkat : enum(TP2,TP1)
-  ttd_atasan : boolean
   created_at : timestamp
   updated_at : timestamp
 }
@@ -277,7 +276,6 @@ entity "verifikasi_pengajuan" <<trx>> {
   pengajuan_ahli_waris_id : bigint <<FK>>
   pengguna_id : bigint <<FK>>
   tingkat : enum(TP2,TP1)
-  ttd_atasan : boolean
   created_at : timestamp
   updated_at : timestamp
 }

@@ -10,13 +10,12 @@ class VerifikasiCavet extends Model
 {
     protected $table = 'verifikasi_cavet';
 
-    protected $fillable = ['cavet_id', 'pengguna_id', 'tingkat', 'ttd_atasan'];
+    protected $fillable = ['cavet_id', 'pengguna_id', 'tingkat'];
 
     protected function casts(): array
     {
         return [
             'tingkat' => TingkatVerifikasi::class,
-            'ttd_atasan' => 'boolean',
         ];
     }
 

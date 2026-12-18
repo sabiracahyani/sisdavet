@@ -15,6 +15,7 @@ use App\Services\CavetService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Tests\Concerns\MembuatDataUji;
@@ -66,7 +67,7 @@ class VerifikasiCavetTest extends TestCase
         $tp2 = $this->pengguna('operator.tp2');
         $cavet = $this->lengkapiCavetUji($this->cavetBandung('3273000000002001'));
 
-        $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet), ['ttd_atasan' => '1'])
+        $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet))
             ->assertRedirect(route('verifikasi.index'))
             ->assertSessionHas('berhasil', "Cavet {$cavet->nama} berhasil diteruskan ke TP-I.");
 
@@ -78,20 +79,24 @@ class VerifikasiCavetTest extends TestCase
 
         $verifikasi = VerifikasiCavet::where('cavet_id', $cavet->id)->sole();
         $this->assertSame(TingkatVerifikasi::TP2, $verifikasi->tingkat);
-        $this->assertTrue($verifikasi->ttd_atasan);
     }
 
-    public function test_teruskan_ditolak_tanpa_centang_tanda_tangan_atasan(): void
+    // PRD 1.4: tanda tangan berkas fisik diperiksa di luar sistem, jadi tidak ada checklist maupun kolomnya (A-10).
+    public function test_litring_tanpa_checklist_tanda_tangan_atasan(): void
     {
-        $cavet = $this->lengkapiCavetUji($this->cavetBandung('3273000000002002'));
+        $this->assertFalse(Schema::hasColumn('verifikasi_cavet', 'ttd_atasan'));
+        $this->assertFalse(Schema::hasColumn('verifikasi_pengajuan', 'ttd_atasan'));
 
-        $this->actingAs($this->pengguna('operator.tp2'))
-            ->post(route('verifikasi.teruskan', $cavet), ['ttd_atasan' => '0'])
-            ->assertSessionHasErrors(['ttd_atasan' => 'Centang tanda tangan atasan pada berkas fisik terlebih dahulu.']);
+        $lengkap = $this->lengkapiCavetUji($this->cavetBandung('3273000000002002'));
+        $belumLengkap = $this->cavetBandung('3273000000002012');
+        $tp2 = $this->pengguna('operator.tp2');
 
-        $this->assertSame(KodeStatusCavet::DRAFT, $this->kode($cavet));
-        $this->assertSame(0, $this->jumlahRiwayat($cavet));
-        $this->assertSame(0, VerifikasiCavet::count());
+        // Teruskan langsung aktif bila berkas lengkap, nonaktif bila masih ada kekurangan.
+        $this->actingAs($tp2)->get(route('verifikasi.show', $lengkap))->assertOk()
+            ->assertDontSee('Tanda tangan atasan')
+            ->assertSee('data-buka-dialog="dialog-teruskan">', false);
+        $this->actingAs($tp2)->get(route('verifikasi.show', $belumLengkap))->assertOk()
+            ->assertSee('data-buka-dialog="dialog-teruskan" disabled', false);
     }
 
     public function test_teruskan_ditolak_dengan_daftar_kekurangan(): void
@@ -104,7 +109,7 @@ class VerifikasiCavetTest extends TestCase
         ]);
 
         $this->actingAs($this->pengguna('operator.tp2'))
-            ->post(route('verifikasi.teruskan', $cavet), ['ttd_atasan' => '1'])
+            ->post(route('verifikasi.teruskan', $cavet))
             ->assertSessionHasErrors('kelengkapan');
 
         $pesan = session('errors')->get('kelengkapan');
@@ -124,12 +129,11 @@ class VerifikasiCavetTest extends TestCase
         $cavet = $this->lengkapiCavetUji($this->cavetBandung('3273000000002004', KodeStatusCavet::DIAJUKAN_KE_TP1));
 
         // Tanpa FV-7 ditolak.
-        $this->actingAs($tp1)->post(route('verifikasi.teruskan', $cavet), ['ttd_atasan' => '1'])
+        $this->actingAs($tp1)->post(route('verifikasi.teruskan', $cavet))
             ->assertSessionHasErrors(['berkas_fv7' => 'Unggah berita acara litring (FV-7) sebelum meneruskan ke Pusat.']);
         $this->assertSame(KodeStatusCavet::DIAJUKAN_KE_TP1, $this->kode($cavet));
 
         $this->actingAs($tp1)->post(route('verifikasi.teruskan', $cavet), [
-            'ttd_atasan' => '1',
             'berkas_fv7' => UploadedFile::fake()->create('fv7-fiktif.pdf', 50, 'application/pdf'),
         ])->assertSessionHas('berhasil', "Cavet {$cavet->nama} berhasil diteruskan ke Pusat.");
 
@@ -143,15 +147,13 @@ class VerifikasiCavetTest extends TestCase
         Storage::disk(config('sisdavet.disk_dokumen'))->assertExists($fv7->path);
     }
 
-    public function test_tolak_tanpa_catatan_atau_tanpa_centang_ditolak(): void
+    public function test_tolak_tanpa_catatan_ditolak(): void
     {
         $cavet = $this->cavetBandung('3273000000002007');
         $tp2 = $this->pengguna('operator.tp2');
 
-        $this->actingAs($tp2)->post(route('verifikasi.tolak', $cavet), ['ttd_atasan' => '1', 'catatan' => '  '])
+        $this->actingAs($tp2)->post(route('verifikasi.tolak', $cavet), ['catatan' => '  '])
             ->assertSessionHasErrors(['catatan' => 'Catatan wajib diisi.']);
-        $this->actingAs($tp2)->post(route('verifikasi.tolak', $cavet), ['catatan' => 'Berkas tidak sesuai.'])
-            ->assertSessionHasErrors('ttd_atasan');
 
         $this->assertSame(KodeStatusCavet::DRAFT, $this->kode($cavet));
         $this->assertSame(0, $this->jumlahRiwayat($cavet));
@@ -163,7 +165,7 @@ class VerifikasiCavetTest extends TestCase
         $cavet = $this->cavetBandung('3273000000002006', KodeStatusCavet::DIAJUKAN_KE_TP1);
 
         $this->actingAs($this->pengguna('operator.tp1'))
-            ->post("/verifikasi/{$cavet->id}/kembalikan", ['ttd_atasan' => '1', 'catatan' => 'Perbaiki KTP.'])
+            ->post("/verifikasi/{$cavet->id}/kembalikan", ['catatan' => 'Perbaiki KTP.'])
             ->assertNotFound();
         $this->actingAs($this->pengguna('operator.tp2'))
             ->post("/verifikasi/{$cavet->id}/ajukan-ulang")
@@ -179,10 +181,10 @@ class VerifikasiCavetTest extends TestCase
         $diajukan = $this->cavetBandung('3273000000002009', KodeStatusCavet::DIAJUKAN_KE_TP1);
 
         $this->actingAs($this->pengguna('operator.tp2'))
-            ->post(route('verifikasi.tolak', $draft), ['ttd_atasan' => '1', 'catatan' => 'Bukan cavet.'])
+            ->post(route('verifikasi.tolak', $draft), ['catatan' => 'Bukan cavet.'])
             ->assertSessionHas('berhasil', "Berkas {$draft->nama} ditolak. TP-II dapat mengajukannya kembali sebagai cavet baru.");
         $this->actingAs($this->pengguna('operator.tp1'))
-            ->post(route('verifikasi.tolak', $diajukan), ['ttd_atasan' => '1', 'catatan' => 'Data tidak sesuai.'])
+            ->post(route('verifikasi.tolak', $diajukan), ['catatan' => 'Data tidak sesuai.'])
             ->assertSessionHas('berhasil');
 
         $this->assertSame(KodeStatusCavet::DITOLAK, $this->kode($draft));
@@ -193,7 +195,7 @@ class VerifikasiCavetTest extends TestCase
         // DITOLAK keluar dari antrean, tidak bisa diproses lagi.
         $this->actingAs($this->pengguna('operator.tp2'))->get(route('verifikasi.show', $draft))->assertForbidden();
         $this->actingAs($this->pengguna('operator.tp2'))
-            ->post(route('verifikasi.teruskan', $draft), ['ttd_atasan' => '1'])
+            ->post(route('verifikasi.teruskan', $draft))
             ->assertForbidden();
     }
 
@@ -205,7 +207,6 @@ class VerifikasiCavetTest extends TestCase
         $lama = $this->cavetBandung('3273000000002010', KodeStatusCavet::DIAJUKAN_KE_TP1);
 
         $this->actingAs($tp1)->post(route('verifikasi.tolak', $lama), [
-            'ttd_atasan' => '1',
             'catatan' => 'Fotokopi KTP tidak terbaca.',
         ])->assertSessionHasNoErrors();
 
@@ -291,8 +292,8 @@ class VerifikasiCavetTest extends TestCase
         $tp1JawaTimur = $this->penggunaDiSatuan('operator.tp1', 'TP-I Jawa Timur (contoh)');
 
         $this->actingAs($tp2Bogor)->get(route('verifikasi.show', $cavet))->assertForbidden();
-        $this->actingAs($tp2Bogor)->post(route('verifikasi.teruskan', $cavet), ['ttd_atasan' => '1'])->assertForbidden();
-        $this->actingAs($tp1JawaTimur)->post(route('verifikasi.tolak', $diajukan), ['ttd_atasan' => '1', 'catatan' => 'x'])->assertForbidden();
+        $this->actingAs($tp2Bogor)->post(route('verifikasi.teruskan', $cavet))->assertForbidden();
+        $this->actingAs($tp1JawaTimur)->post(route('verifikasi.tolak', $diajukan), ['catatan' => 'x'])->assertForbidden();
 
         // Admin Pusat tidak memakai layar verifikasi TP.
         $this->actingAs($this->pengguna('admin.pusat'))->get(route('verifikasi.index'))->assertForbidden();
@@ -316,9 +317,8 @@ class VerifikasiCavetTest extends TestCase
             ->assertDontSee('3273000000002301')
             ->assertDontSee('3578000000002303');
 
-        // Layar TP-II: centang, dua tombol (tanpa Kembalikan), dan daftar kekurangan karena dokumen belum ada.
+        // Layar TP-II: dua tombol (tanpa Kembalikan) dan daftar kekurangan karena dokumen belum ada.
         $this->actingAs($this->pengguna('operator.tp2'))->get(route('verifikasi.show', $draft))->assertOk()
-            ->assertSee('Tanda tangan atasan pada berkas fisik sudah ada')
             ->assertSee('Teruskan ke TP-I')
             ->assertSee('Tolak berkas')
             ->assertDontSee('Kembalikan')
@@ -337,9 +337,8 @@ class VerifikasiCavetTest extends TestCase
         $tp1 = $this->pengguna('operator.tp1');
         $cavet = $this->lengkapiCavetUji($this->cavetBandung('3273000000002401'));
 
-        $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet), ['ttd_atasan' => '1']);
+        $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet));
         $this->actingAs($tp1)->post(route('verifikasi.teruskan', $cavet), [
-            'ttd_atasan' => '1',
             'berkas_fv7' => UploadedFile::fake()->create('fv7.pdf', 10, 'application/pdf'),
         ]);
 

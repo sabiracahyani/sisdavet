@@ -255,9 +255,8 @@ class PenetapanTest extends TestCase
         $this->assertSame('XXI/BANDUNG/001/XII/2026', $cavet->nomor_pendaftaran);
         $this->lengkapiCavetUji($cavet);
 
-        $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet), ['ttd_atasan' => '1'])->assertSessionHasNoErrors();
+        $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet))->assertSessionHasNoErrors();
         $this->actingAs($tp1)->post(route('verifikasi.teruskan', $cavet), [
-            'ttd_atasan' => '1',
             'berkas_fv7' => UploadedFile::fake()->create('fv7.pdf', 10, 'application/pdf'),
         ])->assertSessionHasNoErrors();
         $this->actingAs($pusat)->post(route('verifikasi-akhir.selesai', $cavet))->assertSessionHasNoErrors();

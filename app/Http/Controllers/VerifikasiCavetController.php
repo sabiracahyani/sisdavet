@@ -53,10 +53,10 @@ class VerifikasiCavetController extends Controller
         $pengguna = $request->user();
 
         if ($pengguna->punyaPeran(KodePeran::TP1)) {
-            $this->layanan->teruskanTp1($cavet, $pengguna, $request->ttdAtasan(), $request->file('berkas_fv7'));
+            $this->layanan->teruskanTp1($cavet, $pengguna, $request->file('berkas_fv7'));
             $pesan = "Cavet {$cavet->nama} berhasil diteruskan ke Pusat.";
         } else {
-            $this->layanan->teruskanTp2($cavet, $pengguna, $request->ttdAtasan());
+            $this->layanan->teruskanTp2($cavet, $pengguna);
             $pesan = "Cavet {$cavet->nama} berhasil diteruskan ke TP-I.";
         }
 
@@ -67,7 +67,7 @@ class VerifikasiCavetController extends Controller
     {
         Gate::authorize('verifikasi', $cavet);
 
-        $this->layanan->tolak($cavet, $request->user(), $request->ttdAtasan(), $request->validated('catatan'));
+        $this->layanan->tolak($cavet, $request->user(), $request->validated('catatan'));
 
         return redirect()->route('verifikasi.index')->with('berhasil', "Berkas {$cavet->nama} ditolak. TP-II dapat mengajukannya kembali sebagai cavet baru.");
     }

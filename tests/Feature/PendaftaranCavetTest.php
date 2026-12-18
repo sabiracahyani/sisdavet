@@ -202,12 +202,12 @@ class PendaftaranCavetTest extends TestCase
         JenisDokumen::where('peruntukan', PeruntukanDokumen::CAVET)->where('wajib', true)->pluck('id')
             ->each(fn ($id) => $this->dokumenFiktif($cavet, $id));
 
-        $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet), ['ttd_atasan' => '1'])
+        $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet))
             ->assertSessionHasErrors('kelengkapan');
         $this->assertStringContainsString(JenisDokumen::NAMA_DUKCAPIL, implode(' ', session('errors')->get('kelengkapan')));
 
         $this->dokumenFiktif($cavet, JenisDokumen::where('nama', JenisDokumen::NAMA_DUKCAPIL)->value('id'));
-        $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet), ['ttd_atasan' => '1'])->assertSessionHasNoErrors();
+        $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet))->assertSessionHasNoErrors();
         $this->assertSame(KodeStatusCavet::DIAJUKAN_KE_TP1, $cavet->fresh()->status->kode);
 
         // Perempuan: hari pada NIK ditambah 40.
@@ -244,12 +244,12 @@ class PendaftaranCavetTest extends TestCase
         // Bagian A saja belum cukup: bagian C wajib untuk Anumerta.
         JenisDokumen::where('peruntukan', PeruntukanDokumen::CAVET)->where('wajib', true)->pluck('id')
             ->each(fn ($id) => $this->dokumenFiktif($cavet, $id));
-        $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet), ['ttd_atasan' => '1'])->assertSessionHasErrors('kelengkapan');
+        $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet))->assertSessionHasErrors('kelengkapan');
         $this->assertStringContainsString('Fotokopi KTP ahli waris', implode(' ', session('errors')->get('kelengkapan')));
 
         JenisDokumen::where('peruntukan', PeruntukanDokumen::CAVET_ANUMERTA)->where('wajib', true)->pluck('id')
             ->each(fn ($id) => $this->dokumenFiktif($cavet, $id));
-        $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet), ['ttd_atasan' => '1'])->assertSessionHasNoErrors();
+        $this->actingAs($tp2)->post(route('verifikasi.teruskan', $cavet))->assertSessionHasNoErrors();
 
         // Langsung lompat ke tahap Pusat: alur TP-I sudah diuji di tempat lain.
         $cavet->update(['status_cavet_id' => StatusCavet::idDari(KodeStatusCavet::MENUNGGU_PENETAPAN)]);

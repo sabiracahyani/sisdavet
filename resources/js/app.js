@@ -104,34 +104,8 @@ window.addEventListener('pageshow', (event) => {
     });
 });
 
-// Layar verifikasi: centang tanda tangan atasan mengaktifkan tombol keputusan (data-perlu-ttd)
-// dan nilainya disalin ke input tersembunyi di setiap form dialog (data-salin-ttd).
-// Tombol dengan data-terkunci tetap nonaktif, misalnya Teruskan saat dokumen wajib belum lengkap.
-// Server tetap memeriksa centang ini, jadi aturan tidak bergantung pada JavaScript.
-const centangTtd = document.querySelector('[data-ttd-atasan]');
-
-function sinkronTtd() {
-    const dicentang = centangTtd.checked;
-    document.querySelectorAll('[data-perlu-ttd]').forEach((tombol) => {
-        tombol.disabled = !dicentang || tombol.hasAttribute('data-terkunci');
-    });
-    document.querySelectorAll('[data-salin-ttd]').forEach((input) => {
-        input.value = dicentang ? '1' : '0';
-    });
-}
-
-if (centangTtd) {
-    centangTtd.addEventListener('change', sinkronTtd);
-    sinkronTtd();
-}
-
 // Dialog yang gagal divalidasi dibuka lagi setelah halaman dimuat ulang agar pesan galatnya terlihat.
-// Centang dipulihkan karena dialog keputusan hanya bisa dibuka setelah kotak dicentang.
 document.querySelectorAll('dialog[data-buka-otomatis]').forEach((dialog) => {
-    if (centangTtd) {
-        centangTtd.checked = true;
-        sinkronTtd();
-    }
     dialog.showModal();
 });
 

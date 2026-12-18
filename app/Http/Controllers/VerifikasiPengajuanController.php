@@ -46,10 +46,10 @@ class VerifikasiPengajuanController extends Controller
         $pengguna = $request->user();
 
         if ($pengguna->punyaPeran(KodePeran::TP1)) {
-            $this->layanan->teruskanTp1($pengajuan, $pengguna, $request->ttdAtasan());
+            $this->layanan->teruskanTp1($pengajuan, $pengguna);
             $pesan = "Pengajuan ahli waris {$nama} berhasil diteruskan ke Pusat.";
         } else {
-            $this->layanan->teruskanTp2($pengajuan, $pengguna, $request->ttdAtasan());
+            $this->layanan->teruskanTp2($pengajuan, $pengguna);
             $pesan = "Pengajuan ahli waris {$nama} berhasil diteruskan ke TP-I.";
         }
 
@@ -61,7 +61,7 @@ class VerifikasiPengajuanController extends Controller
         $nama = $this->namaVeteran($pengajuan);
         Gate::authorize('verifikasi', $pengajuan);
 
-        $this->layanan->tolak($pengajuan, $request->user(), $request->ttdAtasan(), $request->validated('catatan'));
+        $this->layanan->tolak($pengajuan, $request->user(), $request->validated('catatan'));
 
         return redirect()->route('ahli-waris.verifikasi.index')
             ->with('berhasil', "Pengajuan ahli waris {$nama} ditolak. TP-II dapat mengajukannya kembali sebagai pengajuan baru.");

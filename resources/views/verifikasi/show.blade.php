@@ -1,6 +1,6 @@
 {{--
     Layar verifikasi (DESIGN.md, layar verifikasi): atas ringkasan data dan dokumen (baca saja),
-    bawah panel keputusan. Teruskan dan Tolak aktif setelah centang tanda tangan atasan.
+    bawah panel keputusan. Tanda tangan pada berkas fisik diperiksa di luar sistem (A-10, versi 1.4).
     Setiap aksi membuka dialog konfirmasi. Transisi yang sah diperiksa ulang di CavetService.
     Variabel: $cavet, $tingkat (KodePeran), $kekurangan, $jenisDokumen.
 --}}
@@ -11,7 +11,7 @@
         $status = $cavet->status->kode;
         $diAntrean = in_array($status, [$S::DRAFT, $S::DIAJUKAN_KE_TP1], true);
         $tujuanTeruskan = $tp1 ? 'Pusat' : 'TP-I';
-        $galatKeputusan = collect(['status', 'kelengkapan', 'ttd_atasan', 'berkas_fv7'])
+        $galatKeputusan = collect(['status', 'kelengkapan', 'berkas_fv7'])
             ->flatMap(fn ($kunci) => $errors->get($kunci));
         $kelasIsian = fn (string $nama) => 'block w-full rounded-md border bg-card px-3 text-sm text-foreground '
             .($errors->has($nama) ? 'border-destructive' : 'border-input');
@@ -66,32 +66,21 @@
                     </div>
                 @endif
 
-                {{-- Checklist tanda tangan atasan (A-10). TODO validasi: Q-15 --}}
-                <label class="mt-4 flex items-start gap-3 rounded-md border border-input p-3 text-sm">
-                    <input type="checkbox" id="ttd-atasan" data-ttd-atasan class="mt-0.5 size-5 shrink-0 accent-primary"
-                           aria-describedby="ttd-atasan-bantuan">
-                    <span>
-                        <span class="font-semibold">Tanda tangan atasan pada berkas fisik sudah ada</span>
-                        <span id="ttd-atasan-bantuan" class="mt-0.5 block text-muted-foreground">Tombol keputusan aktif setelah kotak ini dicentang.</span>
-                    </span>
-                </label>
-
+                {{-- Teruskan nonaktif selama masih ada kekurangan. Server tetap memeriksanya ulang. --}}
                 <div class="mt-4 flex flex-col gap-3">
-                    <x-button data-buka-dialog="dialog-teruskan" data-perlu-ttd disabled
-                              :data-terkunci="$kekurangan !== [] ? '' : null">Teruskan ke {{ $tujuanTeruskan }}</x-button>
-                    <x-button varian="bahaya" data-buka-dialog="dialog-tolak" data-perlu-ttd disabled>Tolak berkas</x-button>
+                    <x-button data-buka-dialog="dialog-teruskan" :disabled="$kekurangan !== []">Teruskan ke {{ $tujuanTeruskan }}</x-button>
+                    <x-button varian="bahaya" data-buka-dialog="dialog-tolak">Tolak berkas</x-button>
                 </div>
             @endif
         </section>
     </div>
 
-    {{-- Dialog konfirmasi. Nilai centang disalin ke input tersembunyi oleh resources/js/app.js. --}}
+    {{-- Dialog konfirmasi. --}}
     @if ($diAntrean)
         <x-dialog id="dialog-teruskan" judul="Teruskan ke {{ $tujuanTeruskan }}" :data-buka-otomatis="$dialogTerakhir === 'teruskan' ? '' : null">
             <form id="form-teruskan" method="post" action="{{ route('verifikasi.teruskan', $cavet) }}" enctype="multipart/form-data" data-kirim-sekali novalidate>
                 @csrf
                 <input type="hidden" name="_dialog" value="teruskan">
-                <input type="hidden" name="ttd_atasan" value="0" data-salin-ttd>
                 <p class="text-sm">
                     Berkas <strong>{{ $cavet->nama }}</strong> akan berstatus
                     <strong>{{ $tp1 ? 'Diteruskan ke Pusat' : 'Diajukan ke TP-I' }}</strong> dan keluar dari antrean Anda.
@@ -119,7 +108,6 @@
             <form id="form-tolak" method="post" action="{{ route('verifikasi.tolak', $cavet) }}" data-kirim-sekali novalidate>
                 @csrf
                 <input type="hidden" name="_dialog" value="tolak">
-                <input type="hidden" name="ttd_atasan" value="0" data-salin-ttd>
                 <p class="rounded-md bg-status-tolak p-3 text-sm text-destructive">
                     Berkas yang ditolak tidak dapat diubah. Setelah dibenahi, TP-II mengajukannya kembali sebagai cavet baru dengan NIK yang sama.
                 </p>

@@ -215,9 +215,8 @@ class PengajuanAhliWarisService
     */
 
     // TP-II meneruskan DRAFT ke TP-I. Tanggal meninggal, ahli waris, dan dokumen wajib harus lengkap.
-    public function teruskanTp2(PengajuanAhliWaris $pengajuan, Pengguna $pengguna, bool $ttdAtasan): PengajuanAhliWaris
+    public function teruskanTp2(PengajuanAhliWaris $pengajuan, Pengguna $pengguna): PengajuanAhliWaris
     {
-        $this->pastikanTtdAtasan($ttdAtasan);
 
         return $this->ubahStatus($pengajuan, $pengguna, KodeStatusPengajuan::DIAJUKAN_KE_TP1, function (PengajuanAhliWaris $terkunci) use ($pengguna) {
             $this->pastikanLengkap($terkunci);
@@ -225,9 +224,8 @@ class PengajuanAhliWarisService
         }, asalHarus: KodeStatusPengajuan::DRAFT);
     }
 
-    public function teruskanTp1(PengajuanAhliWaris $pengajuan, Pengguna $pengguna, bool $ttdAtasan): PengajuanAhliWaris
+    public function teruskanTp1(PengajuanAhliWaris $pengajuan, Pengguna $pengguna): PengajuanAhliWaris
     {
-        $this->pastikanTtdAtasan($ttdAtasan);
 
         return $this->ubahStatus($pengajuan, $pengguna, KodeStatusPengajuan::DITERUSKAN_KE_PUSAT, function (PengajuanAhliWaris $terkunci) use ($pengguna) {
             $this->catatVerifikasi($terkunci, $pengguna);
@@ -235,13 +233,12 @@ class PengajuanAhliWarisService
     }
 
     /**
-     * Tolak oleh TP-II atau TP-I dengan catatan dan centang tanda tangan atasan.
+     * Tolak oleh TP-II atau TP-I dengan catatan.
      * Pengajuan yang salah tidak dikembalikan untuk diperbaiki. TP-II membuat pengajuan baru
      * untuk veteran yang sama (BR-03, BR-21).
      */
-    public function tolak(PengajuanAhliWaris $pengajuan, Pengguna $pengguna, bool $ttdAtasan, string $catatan): PengajuanAhliWaris
+    public function tolak(PengajuanAhliWaris $pengajuan, Pengguna $pengguna, string $catatan): PengajuanAhliWaris
     {
-        $this->pastikanTtdAtasan($ttdAtasan);
         $this->pastikanCatatan($catatan);
 
         return $this->ubahStatus($pengajuan, $pengguna, KodeStatusPengajuan::DITOLAK, function (PengajuanAhliWaris $terkunci) use ($pengguna) {
@@ -397,15 +394,6 @@ class PengajuanAhliWarisService
         }
     }
 
-    private function pastikanTtdAtasan(bool $ttdAtasan): void
-    {
-        if (! $ttdAtasan) {
-            throw ValidationException::withMessages([
-                'ttd_atasan' => 'Centang tanda tangan atasan pada berkas fisik terlebih dahulu.',
-            ]);
-        }
-    }
-
     private function pastikanCatatan(string $catatan): void
     {
         if (trim($catatan) === '') {
@@ -413,14 +401,13 @@ class PengajuanAhliWarisService
         }
     }
 
-    // Checklist tanda tangan atasan per tingkat (A-10). TODO validasi: Q-15
+    // Satu baris per tingkat yang memutuskan. Tanda tangan berkas fisik di luar sistem (A-10, versi 1.4).
     private function catatVerifikasi(PengajuanAhliWaris $pengajuan, Pengguna $pengguna): void
     {
         VerifikasiPengajuan::create([
             'pengajuan_ahli_waris_id' => $pengajuan->id,
             'pengguna_id' => $pengguna->id,
             'tingkat' => $pengguna->kodePeran() === KodePeran::TP1 ? TingkatVerifikasi::TP1 : TingkatVerifikasi::TP2,
-            'ttd_atasan' => true,
         ]);
     }
 }
